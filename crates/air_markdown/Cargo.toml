@@ -1,0 +1,30 @@
+[package]
+name = "air_markdown"
+version = "0.0.0"
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Format R code in Quarto Markdown documents"
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish = false
+
+[dependencies]
+air_r_formatter = { workspace = true }
+air_r_parser = { workspace = true }
+biome_formatter = { workspace = true }
+settings = { workspace = true }
+tracing = { workspace = true }
+tree-sitter = { workspace = true }
+tree-sitter-qmd = { workspace = true }
+
+[dev-dependencies]
+air_r_syntax = { workspace = true }
+insta = { workspace = true }
+line_ending = { workspace = true }
+
+[lints]
+workspace = true

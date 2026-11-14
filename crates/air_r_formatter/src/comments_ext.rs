@@ -1,7 +1,10 @@
 use air_r_syntax::RLanguage;
+use air_r_syntax::RRoot;
 use air_r_syntax::RSyntaxKind;
 use air_r_syntax::RSyntaxNode;
 use air_r_syntax::{AnyRExpression, AnyRSelector, RCall, RIdentifier};
+use biome_rowan::AstNode;
+use biome_rowan::AstNodeList;
 use biome_rowan::Language;
 use biome_rowan::SyntaxNode;
 use biome_rowan::SyntaxResult;
@@ -19,6 +22,8 @@ use crate::comments::RComments;
 pub trait CommentsExt {
     type Language: Language;
 
+    fn has_skip_file_directive(&self, root: &RRoot) -> bool;
+
     /// Does this node contain a `# fmt: skip` directive?
     fn has_skip_directive(&self, node: &SyntaxNode<Self::Language>) -> bool;
 
@@ -28,6 +33,29 @@ pub trait CommentsExt {
 
 impl CommentsExt for RComments {
     type Language = RLanguage;
+
+    fn has_skip_file_directive(&self, root: &RRoot) -> bool {
+        let Some(child) = root.statements().first() else {
+            return false;
+        };
+        let mut leading = self
+            .leading_comments(child.syntax())
+            .iter()
+            .map(|comment| comment.piece().text());
+        let Some(first) = leading.next() else {
+            return false;
+        };
+        let skip_file = |directive| {
+            matches!(
+                directive,
+                Some(Directive::Format(FormatDirective::SkipFile))
+            )
+        };
+        skip_file(
+            comments::parse_special_skip_file(first)
+                .or_else(|| comments::parse_comment_directive(first)),
+        ) || leading.any(|text| skip_file(comments::parse_comment_directive(text)))
+    }
 
     fn has_skip_directive(&self, node: &SyntaxNode<Self::Language>) -> bool {
         directives(self, node).any(|d| matches!(d, Directive::Format(FormatDirective::Skip)))

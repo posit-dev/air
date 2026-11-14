@@ -6,6 +6,7 @@ expression: AIR_CRATE_NAMES
     "aether_lsp_utils",
     "air",
     "air_formatter_test",
+    "air_markdown",
     "air_r_factory",
     "air_r_formatter",
     "air_r_parser",
