@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: languages/unlabeled.md
+---
+
+# Input
+
+````md
+```
+x=1
+```
+````
+
+
+# Output
+
+````md
+```
+x=1
+```
+````

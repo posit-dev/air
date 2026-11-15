@@ -1,0 +1,33 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: strings/math_boundary.md
+---
+
+# Input
+
+`````md
+````r
+x=r"(first
+$$
+last)"
+````
+
+```r
+y=2
+```
+`````
+
+
+# Output
+
+`````md
+````r
+x = r"(first
+$$
+last)"
+````
+
+```r
+y = 2
+```
+`````

@@ -1,0 +1,29 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: strings/indented_raw_string.md
+---
+
+# Input
+
+`````md
+  ````r
+  x=r"(first
+      second
+   third
+  	last)"
+  y=2
+  ````
+`````
+
+
+# Output
+
+`````md
+  ````r
+  x = r"(first
+      second
+   third
+  	last)"
+  y = 2
+  ````
+`````

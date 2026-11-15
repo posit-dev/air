@@ -1,8 +1,11 @@
 use std::ops::Range;
 
-use tree_sitter::Node;
-use tree_sitter::Parser;
-use tree_sitter::Tree;
+use pulldown_cmark::CodeBlockKind;
+use pulldown_cmark::Event;
+use pulldown_cmark::Options;
+use pulldown_cmark::Parser;
+use pulldown_cmark::Tag;
+use pulldown_cmark::TagEnd;
 
 use crate::FormatError;
 
@@ -39,247 +42,314 @@ pub(crate) fn source(lines: &[Line]) -> String {
     source
 }
 
-pub(crate) fn parse(source: &str) -> Result<Option<Tree>, FormatError> {
-    let mut parser = Parser::new();
-    parser
-        .set_language(&tree_sitter_qmd::LANGUAGE.into())
-        .map_err(FormatError::Language)?;
-    let tree = parser.parse(source, None).ok_or(FormatError::Parse)?;
-    if tree.root_node().has_error() || invalid_node(tree.root_node()) {
-        tracing::trace!("Skipping Markdown document with a parser error or missing node");
-        return Ok(None);
-    }
-    Ok(Some(tree))
+struct Piece {
+    range: Range<usize>,
+    spaces: usize,
 }
 
-fn invalid_node(node: Node) -> bool {
-    let mut cursor = node.walk();
-    loop {
-        let node = cursor.node();
-        if node.is_error() || node.is_missing() {
-            return true;
+struct Fence {
+    range: Range<usize>,
+    info: String,
+    pieces: Vec<Piece>,
+    supported: bool,
+}
+
+impl Fence {
+    fn finish(self, source: &str) -> Result<Block<'_>, FormatError> {
+        let Self {
+            range,
+            info,
+            pieces,
+            supported,
+        } = self;
+        let (marker, count, _) =
+            fence(&source[range.start..range.end]).ok_or(FormatError::Range)?;
+        let body_start = line_end(source, range.start);
+        let closing_start = line_start(source, range.end.saturating_sub(1));
+        let closing_line = source[closing_start..range.end].trim_start_matches([' ', '\t', '>']);
+        let has_closer = closing_start >= body_start
+            && closing(closing_line, marker, count)
+            && pieces
+                .last()
+                .is_none_or(|piece| piece.range.end <= closing_start);
+        let body_end = if has_closer { closing_start } else { range.end };
+        let body = body_start.min(body_end)..body_end;
+        let opening_prefix = &source[line_start(source, range.start)..range.start];
+        let prefix = opening_prefix
+            .chars()
+            .map(|ch| {
+                if matches!(ch, ' ' | '\t' | '>') {
+                    ch
+                } else {
+                    ' '
+                }
+            })
+            .collect();
+        let language = language(&info);
+        if language == Language::Other {
+            tracing::trace!(
+                offset = body.start,
+                "Skipping code block without an eligible R header"
+            );
         }
-        if cursor.goto_first_child() {
-            continue;
+        let mut block = Block {
+            body: body.clone(),
+            language,
+            prefix,
+            lines: None,
+        };
+        if !supported {
+            tracing::trace!(
+                offset = body.start,
+                "Skipping code block in a footnote or definition list"
+            );
+            return Ok(block);
         }
-        loop {
-            if cursor.goto_next_sibling() {
-                break;
+        if !has_closer {
+            tracing::trace!(
+                offset = body.start,
+                "Skipping code block without a matching closing fence"
+            );
+            return Ok(block);
+        }
+        let mut lines = Vec::new();
+        let mut start = body.start;
+        let mut index = 0;
+        for original in slice(source, body.clone())?.split_inclusive('\n') {
+            let end = start + original.len();
+            while index < pieces.len() && pieces[index].range.end < start {
+                index += 1;
             }
-            if !cursor.goto_parent() {
-                return false;
+            let mut text_start = end;
+            let mut leading_spaces = 0;
+            for piece in &pieces[index..] {
+                if piece.range.start >= end {
+                    break;
+                }
+                if piece.range.end > start || piece.range.is_empty() && piece.range.start >= start {
+                    text_start = text_start.min(piece.range.start.max(start));
+                    leading_spaces += piece.spaces;
+                }
             }
+            if text_start == end && original.ends_with('\n') {
+                text_start = end - 1;
+            }
+            if text_start > start
+                && source.as_bytes().get(text_start - 1) == Some(&b'\r')
+                && source.as_bytes().get(text_start) == Some(&b'\n')
+            {
+                text_start -= 1;
+            }
+            lines.push(Line {
+                original,
+                text: slice(source, text_start..end)?,
+                leading_spaces,
+            });
+            start = end;
         }
+        let engine_override = block.language == Language::ExecutableR
+            && lines
+                .iter()
+                .take_while(|line| line.leading_spaces == 0 && line.text.starts_with("#|"))
+                .any(|line| line.text[2..].trim_start().starts_with("engine:"));
+        if engine_override {
+            tracing::trace!(
+                offset = body.start,
+                "Skipping code block with a cell engine override"
+            );
+        } else {
+            block.lines = Some(lines);
+        }
+        Ok(block)
     }
 }
 
-pub(crate) fn blocks<'a>(tree: &Tree, source: &'a str) -> Result<Vec<Block<'a>>, FormatError> {
+pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
+    let input = source.strip_prefix('\u{feff}').unwrap_or(source);
+    let offset = source.len() - input.len();
+    let options = Options::ENABLE_YAML_STYLE_METADATA_BLOCKS
+        | Options::ENABLE_PLUSES_DELIMITED_METADATA_BLOCKS
+        | Options::ENABLE_FOOTNOTES
+        | Options::ENABLE_MATH
+        | Options::ENABLE_DEFINITION_LIST;
     let mut blocks = Vec::new();
-    let mut cursor = tree.walk();
-    loop {
-        let node = cursor.node();
-        if node.kind() == "pandoc_code_block" {
-            blocks.push(block(node, source)?);
-        } else if cursor.goto_first_child() {
-            continue;
+    let mut protected = Vec::new();
+    let mut current: Option<Fence> = None;
+    let mut unsupported = 0;
+    for (event, range) in Parser::new_ext(input, options).into_offset_iter() {
+        let range = range.start + offset..range.end + offset;
+        if matches!(
+            &event,
+            Event::Start(Tag::CodeBlock(_) | Tag::MetadataBlock(_) | Tag::HtmlBlock)
+        ) {
+            protected.push(range.clone());
         }
-        loop {
-            if cursor.goto_next_sibling() {
-                break;
+        match event {
+            Event::Start(Tag::FootnoteDefinition(_) | Tag::DefinitionList) => unsupported += 1,
+            Event::End(TagEnd::FootnoteDefinition | TagEnd::DefinitionList) => unsupported -= 1,
+            Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) => {
+                current = Some(Fence {
+                    range,
+                    info: info.into_string(),
+                    pieces: Vec::new(),
+                    supported: unsupported == 0,
+                });
             }
-            if !cursor.goto_parent() {
-                return Ok(blocks);
-            }
-        }
-    }
-}
-
-fn block<'a>(node: Node, source: &'a str) -> Result<Block<'a>, FormatError> {
-    let mut cursor = node.walk();
-    let mut delimiters = node
-        .children(&mut cursor)
-        .filter(|child| child.kind() == "fenced_code_block_delimiter");
-    let opening = delimiters.next().ok_or(FormatError::Range)?;
-    let closing = delimiters.next();
-    if delimiters.next().is_some() {
-        return Err(FormatError::Range);
-    }
-    let opener = slice(source, opening.byte_range())?;
-    let fence = opener.trim_start_matches([' ', '\t']);
-    let indent = columns(&opener[..opener.len() - fence.len()]);
-    let body_start = line_end(source, opening.end_byte());
-    let body_end = closing.map_or(node.end_byte(), |closing| {
-        line_start(source, closing.start_byte())
-    });
-    if body_start > body_end || !fence.bytes().all(|byte| byte == b'`') || fence.len() < 3 {
-        return Err(FormatError::Range);
-    }
-    let closer = closing
-        .map(|closing| slice(source, closing.byte_range()))
-        .transpose()?
-        .unwrap_or("")
-        .trim();
-    let prefix = closing
-        .map(|closing| slice(source, body_end..closing.start_byte()))
-        .transpose()?
-        .unwrap_or("");
-    let mut continuation_prefix = String::with_capacity(prefix.len() + indent);
-    continuation_prefix.push_str(prefix);
-    continuation_prefix.extend(std::iter::repeat_n(' ', indent));
-    let mut block = Block {
-        body: body_start..body_end,
-        language: language(node, source)?,
-        lines: None,
-        prefix: continuation_prefix,
-    };
-    if closing.is_none() || closer.len() < fence.len() || !closer.bytes().all(|byte| byte == b'`') {
-        tracing::trace!(
-            offset = body_start,
-            "Skipping code block without a matching closing fence"
-        );
-        return Ok(block);
-    }
-    let mut continuations = Vec::new();
-    collect_continuations(node, &mut continuations);
-    block.lines = extract_lines(source, block.body.clone(), &continuations, indent)?;
-    if block.lines.is_none() {
-        tracing::trace!(
-            offset = body_start,
-            "Skipping code block with unsafe container prefixes"
-        );
-    }
-    Ok(block)
-}
-
-fn language(node: Node, source: &str) -> Result<Language, FormatError> {
-    for child in node.children(&mut node.walk()) {
-        match child.kind() {
-            "info_string" => {
-                return Ok(
-                    if slice(source, child.byte_range())?.eq_ignore_ascii_case("r") {
-                        Language::R
+            Event::Text(text) => {
+                if let Some(fence) = &mut current {
+                    let spaces = if range.is_empty() && text.bytes().all(|byte| byte == b' ') {
+                        text.len()
                     } else {
-                        Language::Other
-                    },
-                );
+                        0
+                    };
+                    fence.pieces.push(Piece { range, spaces });
+                }
             }
-            "attribute_specifier" => {
-                for specifier in child.named_children(&mut child.walk()) {
-                    match specifier.kind() {
-                        "raw_specifier" => return Ok(Language::Other),
-                        "language_specifier" => {
-                            let text = slice(source, specifier.byte_range())?;
-                            let token = text.split_ascii_whitespace().next();
-                            return Ok(
-                                if token.is_some_and(|token| token.eq_ignore_ascii_case("r")) {
-                                    Language::ExecutableR
-                                } else {
-                                    Language::Other
-                                },
-                            );
-                        }
-                        "commonmark_specifier" => {
-                            let class = specifier
-                                .named_children(&mut specifier.walk())
-                                .find(|child| child.kind() == "attribute_class");
-                            if let Some(class) = class {
-                                return Ok(
-                                    if slice(source, class.byte_range())?.eq_ignore_ascii_case(".r")
-                                    {
-                                        Language::R
-                                    } else {
-                                        Language::Other
-                                    },
-                                );
-                            }
-                        }
-                        _ => {}
-                    }
+            Event::End(TagEnd::CodeBlock) => {
+                if let Some(fence) = current.take() {
+                    blocks.push(fence.finish(source)?);
                 }
             }
             _ => {}
         }
     }
-    Ok(Language::Other)
-}
-
-fn collect_continuations(node: Node, ranges: &mut Vec<Range<usize>>) {
-    for child in node.children(&mut node.walk()) {
-        match child.kind() {
-            "block_continuation" => ranges.push(child.byte_range()),
-            "code_fence_content" => collect_continuations(child, ranges),
-            _ => {}
+    let opaque = opaque_ranges(source, &protected);
+    for block in &mut blocks {
+        if opaque.iter().any(|range| range.contains(&block.body.start)) {
+            tracing::trace!(
+                offset = block.body.start,
+                "Skipping code block inside raw content"
+            );
+            block.lines = None;
         }
     }
+    Ok(blocks)
 }
 
-fn extract_lines<'a>(
-    source: &'a str,
-    body: Range<usize>,
-    continuations: &[Range<usize>],
-    indent: usize,
-) -> Result<Option<Vec<Line<'a>>>, FormatError> {
-    let mut lines = Vec::new();
-    let mut start = body.start;
-    let mut continuation_index = 0;
-    for original in slice(source, body)?.split_inclusive('\n') {
-        let end = start + original.len();
-        let content_end =
-            end - usize::from(original.ends_with('\n')) - usize::from(original.ends_with("\r\n"));
-        while continuation_index < continuations.len()
-            && continuations[continuation_index].end <= start
-        {
-            continuation_index += 1;
-        }
-        let mut prefix_end = start;
-        for continuation in &continuations[continuation_index..] {
-            if continuation.start >= content_end {
-                break;
+fn opaque_ranges(source: &str, protected: &[Range<usize>]) -> Vec<Range<usize>> {
+    let mut ranges = Vec::new();
+    let mut current: Option<(usize, String, String, usize)> = None;
+    let mut start = 0;
+    let mut index = 0;
+    for line in source.split_inclusive('\n') {
+        let end = start + line.len();
+        let text = line.trim_matches([' ', '\t', '>', '\r', '\n']);
+        if let Some((opening, closer, opener, depth)) = &mut current {
+            if text == closer {
+                *depth -= 1;
+                if *depth == 0 {
+                    ranges.push(*opening..end);
+                    current = None;
+                }
+            } else if closer != opener && text.starts_with(opener.as_str()) {
+                *depth += 1;
             }
-            if continuation.start > prefix_end {
-                return Ok(None);
+        } else {
+            while index < protected.len() && protected[index].end <= start {
+                index += 1;
             }
-            prefix_end = prefix_end.max(continuation.end.min(content_end));
+            let inside = protected
+                .get(index)
+                .is_some_and(|range| range.start < end && range.end > start);
+            if !inside {
+                let delimiters = if text == "$$" {
+                    Some((text.to_string(), text.to_string()))
+                } else if text == "\\[" {
+                    Some((text.to_string(), "\\]".to_string()))
+                } else if let Some(rest) = text.strip_prefix("\\begin{") {
+                    rest.split_once('}').and_then(|(name, _)| {
+                        (!name.is_empty()
+                            && name
+                                .bytes()
+                                .all(|byte| byte.is_ascii_alphabetic() || byte == b'*'))
+                        .then(|| (format!("\\begin{{{name}}}"), format!("\\end{{{name}}}")))
+                    })
+                } else {
+                    None
+                };
+                if let Some((opener, closer)) = delimiters {
+                    current = Some((start, closer, opener, 1));
+                }
+            }
         }
-        if !slice(source, start..prefix_end)?
-            .bytes()
-            .all(|byte| matches!(byte, b' ' | b'\t' | b'>'))
-        {
-            return Ok(None);
-        }
-        let text = slice(source, prefix_end..end)?;
-        let (removed, leading_spaces) = strip_indent(text, indent);
-        lines.push(Line {
-            original,
-            text: &text[removed..],
-            leading_spaces,
-        });
         start = end;
     }
-    Ok(Some(lines))
-}
-
-fn columns(text: &str) -> usize {
-    text.bytes().fold(0, |column, byte| {
-        column + if byte == b'\t' { 4 - column % 4 } else { 1 }
-    })
-}
-
-fn strip_indent(text: &str, indent: usize) -> (usize, usize) {
-    let mut column = 0;
-    let mut removed = 0;
-    for byte in text.bytes() {
-        if column >= indent {
-            break;
-        }
-        match byte {
-            b' ' => column += 1,
-            b'\t' => column += 4 - column % 4,
-            _ => break,
-        }
-        removed += 1;
+    if let Some((opening, _, _, _)) = current {
+        ranges.push(opening..source.len());
     }
-    (removed, column.saturating_sub(indent))
+    ranges
+}
+
+fn language(header: &str) -> Language {
+    let header = header.trim_matches([' ', '\t', '\r', '\n']);
+    if header.eq_ignore_ascii_case("r") {
+        return Language::R;
+    }
+    let Some(attributes) = header
+        .strip_prefix('{')
+        .and_then(|header| header.strip_suffix('}'))
+    else {
+        return Language::Other;
+    };
+    let attributes = attributes.trim_start_matches([' ', '\t']);
+    let token = attributes
+        .split(|ch: char| ch.is_ascii_whitespace() || ch == ',')
+        .next()
+        .unwrap_or("");
+    if token.eq_ignore_ascii_case("r") {
+        if attributes.split("engine").skip(1).any(|tail| {
+            tail.trim_start_matches([' ', '\t', '\'', '"'])
+                .starts_with('=')
+        }) {
+            tracing::trace!("Skipping executable R header with an engine override");
+            return Language::Other;
+        }
+        return Language::ExecutableR;
+    }
+    if !(token.starts_with('#')
+        || token.starts_with('.')
+        || token.contains('=') && !token.starts_with('='))
+    {
+        return Language::Other;
+    }
+    let mut quote = None;
+    let mut escaped = false;
+    let class = attributes
+        .split(|ch: char| {
+            if escaped {
+                escaped = false;
+                return false;
+            }
+            if ch == '\\' && quote.is_some() {
+                escaped = true;
+            } else if Some(ch) == quote {
+                quote = None;
+            } else if quote.is_none() && matches!(ch, '\'' | '"') {
+                quote = Some(ch);
+            }
+            quote.is_none() && ch.is_ascii_whitespace()
+        })
+        .find(|token| token.starts_with('.'));
+    if class.is_some_and(|class| class.eq_ignore_ascii_case(".r")) {
+        Language::R
+    } else {
+        Language::Other
+    }
+}
+
+fn fence(line: &str) -> Option<(u8, usize, &str)> {
+    let byte = *line.as_bytes().first()?;
+    if !matches!(byte, b'`' | b'~') {
+        return None;
+    }
+    let count = line.bytes().take_while(|ch| *ch == byte).count();
+    (count >= 3).then_some((byte, count, &line[count..]))
+}
+
+fn closing(line: &str, marker: u8, length: usize) -> bool {
+    fence(line).is_some_and(|(byte, count, rest)| {
+        byte == marker && count >= length && rest.trim_matches([' ', '\t', '\r', '\n']).is_empty()
+    })
 }
 
 fn slice(source: &str, range: Range<usize>) -> Result<&str, FormatError> {

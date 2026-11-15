@@ -1,0 +1,27 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: strings/split_tab.md
+---
+
+# Input
+
+````md
+  ```r
+  x=r"(first
+	second
+  )"
+  y=2
+  ```
+````
+
+
+# Output
+
+````md
+  ```r
+  x = r"(first
+    second
+  )"
+  y = 2
+  ```
+````

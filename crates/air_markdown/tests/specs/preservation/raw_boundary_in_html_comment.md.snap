@@ -1,0 +1,29 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/raw_boundary_in_html_comment.md
+---
+
+# Input
+
+````md
+<!--
+\begin{verbatim}
+-->
+
+```r
+y=2
+```
+````
+
+
+# Output
+
+````md
+<!--
+\begin{verbatim}
+-->
+
+```r
+y = 2
+```
+````

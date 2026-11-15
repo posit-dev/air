@@ -1,0 +1,33 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: raw/tex_verbatim.md
+---
+
+# Input
+
+````md
+\begin{verbatim}
+```r
+x=1
+```
+\end{verbatim}
+
+```r
+y=2
+```
+````
+
+
+# Output
+
+````md
+\begin{verbatim}
+```r
+x=1
+```
+\end{verbatim}
+
+```r
+y = 2
+```
+````

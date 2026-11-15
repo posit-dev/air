@@ -20,8 +20,6 @@ pub enum FormattedSource {
 
 #[derive(Debug)]
 pub enum FormatError {
-    Language(tree_sitter::LanguageError),
-    Parse,
     Range,
     Format(biome_formatter::FormatError),
     Print(biome_formatter::PrintError),
@@ -36,10 +34,7 @@ pub fn format_source(
     source: &str,
     options: RFormatOptions,
 ) -> Result<FormattedSource, FormatError> {
-    let Some(tree) = parse::parse(source)? else {
-        return Ok(FormattedSource::Unchanged);
-    };
-    let blocks = parse::blocks(&tree, source)?;
+    let blocks = parse::blocks(source)?;
     let mut replacements = Vec::with_capacity(blocks.len());
     for block in blocks {
         if let Some(text) = format_block(&block, &options)? {

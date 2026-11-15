@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: headers/backtick_caption.md
+---
+
+# Input
+
+````md
+```{r, fig.cap = `caption`}
+x=1
+```
+````
+
+
+# Output
+
+````md
+```{r, fig.cap = `caption`}
+x=1
+```
+````

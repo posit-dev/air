@@ -1,0 +1,25 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/broken_prose.md
+---
+
+# Input
+
+````md
+[unfinished link(
+
+```{r setup, echo=FALSE}
+x=1
+```
+````
+
+
+# Output
+
+````md
+[unfinished link(
+
+```{r setup, echo=FALSE}
+x = 1
+```
+````

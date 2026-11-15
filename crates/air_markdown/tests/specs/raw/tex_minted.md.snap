@@ -1,0 +1,33 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: raw/tex_minted.md
+---
+
+# Input
+
+````md
+\begin{minted}{markdown}
+```r
+x=1
+```
+\end{minted}
+
+```r
+y=2
+```
+````
+
+
+# Output
+
+````md
+\begin{minted}{markdown}
+```r
+x=1
+```
+\end{minted}
+
+```r
+y = 2
+```
+````

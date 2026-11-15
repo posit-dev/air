@@ -1,0 +1,25 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: containers/tabbed_list_continuation.md
+---
+
+# Input
+
+````md
+- tabbed
+
+	```{r}
+	x=1
+	```
+````
+
+
+# Output
+
+````md
+- tabbed
+
+	```{r}
+	x = 1
+	```
+````

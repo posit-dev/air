@@ -1,0 +1,26 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: options/verbatim.md
+---
+
+# Input
+
+````md
+```{r setup, echo=FALSE}
+#| label: cell
+#| echo: false
+x=1
+```
+````
+
+
+# Output
+
+````md
+```{r setup, echo=FALSE}
+#| label: cell
+#| echo: false
+
+x = 1
+```
+````

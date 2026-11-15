@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: languages/racket_with_r_class.md
+---
+
+# Input
+
+````md
+```{racket .r}
+x=1
+```
+````
+
+
+# Output
+
+````md
+```{racket .r}
+x=1
+```
+````

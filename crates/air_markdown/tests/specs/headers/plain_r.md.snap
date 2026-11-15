@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: headers/plain_r.md
+---
+
+# Input
+
+````md
+```r
+x=1
+```
+````
+
+
+# Output
+
+````md
+```r
+x = 1
+```
+````

@@ -3,17 +3,16 @@
 ## Overview
 
 Let Air format R code blocks inside Quarto documents, from both the command line and editors.
-Use Quarto's own `tree-sitter-qmd` parser to find the blocks, then use Air's existing R
-formatter on their contents. Keep the rest of the document unchanged, except for applying
+Use `pulldown-cmark` to find fenced blocks and their contents, then use Air's existing R
+formatter on the extracted programs. Keep the rest of the document unchanged, except for applying
 the configured line ending to the whole document and enforcing one blank line between leading
 cell options and code.
 
 Make this an opt-in feature. Once enabled, recognize `.qmd`, `.md`, and `.rmd`, including
 mixed-case extensions such as `.Rmd`. Allow users to map additional extensions to Markdown.
-Quarto is the supported document language; Markdown and R Markdown get best-effort support
-when the same parser accepts the whole document without errors or missing nodes. Otherwise,
-return the original document unchanged. In a clean document, skip unsafe blocks or invalid R
-quietly and continue formatting safe blocks, including when running `air format --check`.
+Markdown, R Markdown, and Quarto use the same extraction path, with the accepted limits in
+[the replacement plan](2026-11-15-0756-tolerant-markdown-extraction.md). Skip unsupported blocks
+or invalid R quietly and continue formatting safe blocks, including in `air format --check`.
 
 This is a complete embedded-R formatting feature, not a prototype or a path toward rewriting
 Markdown. It takes the direct block-formatting approach from
@@ -108,7 +107,7 @@ Markdown formatting, and other language formatters are outside this plan.
 
 | Question | Decision |
 | --- | --- |
-| Parser | Quarto's own `quarto-dev/q2` grammar, named `tree-sitter-qmd` |
+| Parser | `pulldown-cmark` 0.13.6, with default features disabled |
 | Entry points | Command line and whole-document editor formatting |
 | Block forms | Executable R chunks and ordinary R example fences |
 | Cell options | Preserve leading `#|` options, then exactly one blank line before code |
@@ -172,64 +171,37 @@ enable switch and built-in Quarto/R Markdown extensions are deliberate Air choic
 
 ### Parser dependency and required evidence
 
-Use `tree-sitter-qmd` from `quarto-dev/q2`, pinned to an exact commit, with a compatible
-Tree-sitter runtime. Do not add `pampa` or convert the document into a Pandoc or Rowan tree.
-The inspected package is unpublished and compiles generated C with `cc`; inspect the pinned
-revision's manifests, included files, license, and build script before integrating it.
-[Package](https://github.com/quarto-dev/q2/blob/main/crates/tree-sitter-qmd/Cargo.toml),
-[build script](https://github.com/quarto-dev/q2/blob/main/crates/tree-sitter-qmd/bindings/rust/build.rs)
+Use `pulldown-cmark` 0.13.6 with default features disabled. The
+[replacement plan](2026-11-15-0756-tolerant-markdown-extraction.md) records Davis's approval,
+investigation, accepted skips, and permanent fixture requirements. This replaces the original
+q2 dependency and whole-document rejection design.
 
-Start with a pinned Git dependency, following Air's existing Git dependency practice. Verify
-that Cargo can resolve the package's inherited workspace settings without building unrelated
-q2 crates. Check compatibility with the Rust version in Air's workspace, local installation,
-and release packaging. If that path cannot work, explain the concrete failure before
-introducing a vendored copy or maintained fork. Do not depend on a moving branch.
+Use fenced-block events, original source offsets, and effective code text events to establish
+body boundaries and document prefixes. Require a real matching closer. Consume non-R code
+examples as complete blocks. Keep partially consumed tab spaces and original cell-option
+lines. Do not add another fence parser or a Markdown serialization layer.
 
-The parser fixture work is the first implementation step and becomes permanent regression
-coverage. It must establish actual byte boundaries and extracted R for ordinary fences,
-executable headers, option lines, lists, block quotes, fenced divs, callouts, tabs, and
-partially written documents. Inspect the external scanner as well as node names. A node's
-single byte range is not proof that it contains only R source.
-
-The grammar inspected during planning names `pandoc_code_block`, `code_fence_content`,
-`fenced_code_block_delimiter`, `info_string`, and `attribute_specifier`. Its visible fence
-production uses backtick delimiters and allows an absent closing delimiter. Treat tilde
-fences, old knitr headers, and error/missing-node detection as explicit checks rather than
-assuming support. These are source-inspection findings, not results from running the parser.
-[Grammar](https://github.com/quarto-dev/q2/blob/main/crates/tree-sitter-qmd/tree-sitter-markdown/grammar.js)
-
-Required valid Quarto cases must work before considering this feature complete, especially
-indented executable chunks. If the pinned grammar cannot represent them, resolve the grammar
-gap in the parser dependency and retain fixtures. Do not add a second fence parser in Air.
-Unsupported Markdown/R Markdown dialect cases may remain unchanged under best-effort support.
-Do not submit upstream changes, create a branch, or open a pull request without Davis's
-authorization.
+The crate README records extraction rules and limits. Permanent fixture snapshots preserve
+all 119 named exploration cases, including deliberate skips. Byte-level ending checks,
+independent R string-value checks, restoration checks, and partial-document tests complement
+the snapshots. Extraction and preservation checks reuse the individual spec inputs; duplicate unit snapshots
+have been removed.
 
 ### Parser and shared formatter implementation evidence
 
-The first two checklist sections are implemented in `crates/air_markdown`. The parser is
-pinned to `409c79e7cdf8226c255b59304283f7176416696e`, using Tree-sitter 0.26. Cargo resolves
-its inherited workspace settings and builds only the parser dependency, without `pampa`.
-The generated C builds locally with Rust 1.95 on ARM macOS, in development and release mode.
-
-[The crate README](../crates/air_markdown/README.md) records the dependency inspection,
-extraction rules, fixture evidence, and observed parser limits. The permanent fixtures prove
-indented executable chunks, nested containers, tabs, exact byte boundaries, and restoration.
+The first two checklist sections are implemented in `crates/air_markdown`, now using
+pulldown-cmark. Ordinary R Markdown labels and comma-style options, tilde fences, and a final
+closer without a newline can format. The quoted-list CRLF regression is active and passes.
 
 The formatter parses the original input and uses that exact text for extraction and edit
 offsets. R formatting and replacement construction use the selected line ending directly.
-Assembly copies finished replacements and converts original gaps into one output buffer,
-avoiding an upfront normalized document copy and a separate output conversion. The scanner's
-CRLF blank-line bug in quoted lists is accepted until q2 is fixed, with a disabled regression
-test recording the intended behavior. A rejected input parse returns the original document,
-including its original line endings. Parsing owns parser setup; callers supply only document
-text. The formatter trusts the R formatter and prefix restoration without a final output
-verification pass.
+Assembly copies finished replacements and converts original gaps into one output buffer.
+The formatter trusts R formatting and prefix restoration without a runtime verification pass.
 
-Tilde fences, old knitr headers, bare labels, and indented footnote continuations remain
-parser limits under best-effort support. A closing fence without a final newline is treated
-as body text by this revision and is skipped. Supported fence headers are never rewritten.
-The later configuration, CLI, editor, and cross-platform release sections remain unchecked.
+Footnotes, definition lists, parser-rejected backtick headers, trailing-tab closers, explicit
+engine overrides, and bounded raw-content examples retain the accepted skip behavior in the
+replacement plan. Unrelated document syntax no longer prevents safe neighboring chunks from
+formatting. The configuration, CLI, editor, and release work below remains unfinished.
 
 ### Shared formatter and ownership
 
@@ -337,20 +309,13 @@ exact parser input. Check ordering, bounds, UTF-8 boundaries, and non-overlap be
 edits. Copy unchanged gaps and formatted replacement bodies into one output buffer in source
 order. Do not repeatedly replace text and then reuse stale offsets.
 
-Before extracting any blocks, reject the whole document if Tree-sitter reports any parse
-error, any `ERROR` node, or any missing node anywhere in the tree. Include the parser's
-reported error state even when recovery produces a final tree without visible errors.
-Return the original input byte-for-byte: no R edits, option-separator changes, or line-ending
-normalization. The CLI skips the document quietly and editors return no edits; check mode
-succeeds because no output would change. Log the reason at trace level.
+Extract safe fenced blocks without requiring unrelated document syntax to pass a strict
+whole-document parse. Quietly skip unsupported containers, explicit engine overrides,
+unclosed fences, raw-content examples, and invalid R while allowing safe neighbors to format.
+The replacement plan owns the exact accepted limits. Do not add a fallback fence parser.
 
-Do not localize recovery regions, salvage apparently independent blocks, or add a fallback
-fence parser. Only an error-free document reaches block extraction. Within that document,
-still require real matching fences and reliable container prefixes before formatting a block.
-
-Skip a block if its extracted R does not parse and keep formatting unrelated safe blocks.
-Unexpected formatter failures, printer failures, parser initialization failures, and broken
-internal range invariants remain real errors.
+Unexpected formatter failures, printer failures, and broken internal range invariants remain
+real errors. Unsupported document syntax does not add CLI warnings or editor diagnostics.
 
 Trust the R formatter and prefix restoration after validating the input and replacement
 ranges. Do not reparse the assembled document, keep expected-code copies for runtime
@@ -491,7 +456,7 @@ Run focused tests while implementing each layer. At completion run `just test --
 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and
 `just gen-schema`, reviewing generated schema changes. Run the existing TypeScript type,
 lint, build, and editor integration checks in `editors/code`. Exercise the existing macOS,
-Linux, and Windows build coverage, including ARM targets, for the C parser dependency.
+Linux, and Windows build coverage, including ARM targets, for the parser dependency.
 Measure representative large and many-block documents plus release binary size before and
 after; investigate a material regression rather than introducing a new benchmark framework.
 
@@ -511,22 +476,21 @@ creating a branch.
 
 - No Markdown selection formatting; whole-document formatting is the supported editor action.
 
-- Markdown and R Markdown dialect support follows the Quarto parser, with no second parser.
+- Markdown, R Markdown, and Quarto share pulldown-cmark extraction, with no second fence parser.
 
-- Any Tree-sitter error or missing node skips the entire document, even beside valid R blocks.
+- Unsupported chunks stay unchanged; unrelated document syntax does not reject safe chunks.
 
-- Invalid R and unsafe blocks in a clean document can stay unformatted while check succeeds.
+- Invalid R and unsafe blocks can stay unformatted while check succeeds.
 
 - Trust formatted R and prefix restoration without reparsing output; tests cover document
   preservation, accepting that an undiscovered reconstruction bug could reach users.
 
-- Line-ending conversion may change bytes outside R after the input passes parsing.
+- Line-ending conversion may change bytes outside R, including skipped chunks.
 
 - Keep the existing CRLF-anywhere automatic detection; its documented-rule mismatch is deferred.
 
-- Accept q2's CRLF blank-line bug in quoted lists until its parser is fixed. Affected blocks
-  may be skipped; converting to LF can expose their R on the next format call. Keep a disabled
-  regression test for the intended behavior instead of copying every input to work around it.
+- Accept the bounded parser and raw-content limits recorded in the replacement plan; do not
+  add an alternate parser or an R option evaluator to recover those chunks.
 
 - Custom editor extensions need editor file associations; Air does not manage arbitrary IDs.
 

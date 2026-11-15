@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: fences/annotated_closer.md
+---
+
+# Input
+
+````md
+```r
+x=1
+```bad
+````
+
+
+# Output
+
+````md
+```r
+x=1
+```bad
+````

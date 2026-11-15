@@ -1,6 +1,6 @@
-use std::fmt::Write;
-
 use air_r_formatter::context::RFormatOptions;
+use air_r_parser::RParserOptions;
+use air_r_syntax::RSyntaxKind;
 use settings::AssignmentStyle;
 use settings::IndentStyle;
 use settings::LineEnding;
@@ -38,44 +38,6 @@ fn format(source: &str, options: RFormatOptions) -> String {
 
 fn check(source: &str, expected: &str) {
     assert_eq!(format(source, default_options()), expected);
-}
-
-#[test]
-fn ordinary_and_executable_fences() {
-    for header in [
-        "r",
-        "R",
-        "{r}",
-        "{R}",
-        "{.r}",
-        "{.R}",
-        "{#example .r}",
-        "{r #cell echo=false}",
-    ] {
-        check(
-            &format!("Before  \n\n```{header}  \nx=1\n````  \n\nAfter"),
-            &format!("Before  \n\n```{header}  \nx = 1\n````  \n\nAfter"),
-        );
-    }
-}
-
-#[test]
-fn unsupported_languages_are_preserved() {
-    for header in [
-        "python",
-        "{python}",
-        "{=r}",
-        "{#r}",
-        "{.ruby .r}",
-        "{racket}",
-        "{r.foo}",
-        "{r.foo echo=false}",
-        "",
-        "{echo=r}",
-    ] {
-        let source = format!("```{header}\nx=1\n```\n");
-        check(&source, &source);
-    }
 }
 
 #[test]
@@ -149,14 +111,6 @@ fn later_options_are_r_comments() {
 }
 
 #[test]
-fn containers_and_boundaries() {
-    let source = include_str!("../tests/fixtures/containers.qmd");
-    let output = format(source, default_options());
-    assert_ne!(output, source);
-    insta::assert_snapshot!(output);
-}
-
-#[test]
 fn indentation_is_not_inferred_from_the_r_body() {
     check(
         "  ```{r}\n  f=function(){\n    1+2\n  }\n  ```\n",
@@ -166,71 +120,6 @@ fn indentation_is_not_inferred_from_the_r_body() {
         "  ```{r}\n x=1\n  y=2\n  ```\n",
         "  ```{r}\n  x = 1\n  y = 2\n  ```\n",
     );
-}
-
-#[test]
-fn multiline_and_raw_string_values_are_preserved() {
-    for body in [
-        "x=\"first\n    second\n third\n\n\tlast\"\ny=1\n",
-        "x=r\"(first\n    second\n third\n\n\tlast)\"\ny=1\n",
-        "x=r\"(\n```\n)\"\ny=1\n",
-    ] {
-        for prefix in ["", "  ", "> ", ">   "] {
-            let opener = if prefix == ">   " { "> - " } else { prefix };
-            let document = format!(
-                "{opener}````{{r}}\n{}{prefix}````\n",
-                body.split_inclusive('\n')
-                    .map(|line| format!("{prefix}{line}"))
-                    .collect::<String>()
-            );
-            let output = format(&document, default_options());
-            assert_ne!(output, document);
-            let tree = parse::parse(&output).unwrap().unwrap();
-            let blocks = parse::blocks(&tree, &output).unwrap();
-            let extracted = block_source(&blocks[0]).unwrap();
-            let before = air_r_parser::parse(body, air_r_parser::RParserOptions::default());
-            let after = air_r_parser::parse(&extracted, air_r_parser::RParserOptions::default());
-            let strings = |parse: air_r_parser::RParse| {
-                parse
-                    .syntax()
-                    .descendants()
-                    .filter(|token| token.kind() == air_r_syntax::RSyntaxKind::R_STRING_VALUE)
-                    .map(|node| node.first_token().unwrap().text_trimmed().to_string())
-                    .collect::<Vec<_>>()
-            };
-            assert_eq!(strings(before), strings(after));
-        }
-    }
-}
-
-#[test]
-fn errors_anywhere_preserve_every_byte() {
-    for broken in [
-        "~~~r\nx=1\n~~~\n",
-        "```{r, echo=FALSE}\nx=1\n```\n",
-        "    indented code\n",
-        "[^note]: Footnote\n\n    ```{r}\n    x=1\n    ```\n",
-        "```{.r #id}\nx=1\n```\n",
-    ] {
-        for document in [
-            format!("{broken}\n```{{r}}\n#| label: x\nx=1\n```\n"),
-            format!("```{{r}}\n#| label: x\nx=1\n```\n\n{broken}"),
-        ] {
-            let document = document.replace('\n', "\r\n");
-            assert!(parse::parse(&document).unwrap().is_none(), "{broken}");
-            assert_eq!(
-                format_source(&document, default_options()).unwrap(),
-                FormattedSource::Unchanged
-            );
-        }
-    }
-}
-
-#[test]
-fn missing_closers_are_skipped() {
-    for source in ["```{r}\nx=1\n", "```{r}\nx=1\n```", "````{r}\nx=1\n```\n"] {
-        check(source, source);
-    }
 }
 
 #[test]
@@ -313,23 +202,50 @@ fn replacement_ranges_are_checked() {
     ));
 }
 
+const CONTAINERS: &[(&str, &str)] = &[
+    (
+        include_str!("../tests/specs/containers/indented_fence.md"),
+        "  ",
+    ),
+    (include_str!("../tests/specs/containers/list.md"), "  "),
+    (
+        include_str!("../tests/specs/containers/ordered_list.md"),
+        "    ",
+    ),
+    (
+        include_str!("../tests/specs/containers/nested_list.md"),
+        "    ",
+    ),
+    (include_str!("../tests/specs/containers/quote.md"), "> "),
+    (
+        include_str!("../tests/specs/containers/nested_quote.md"),
+        "> > ",
+    ),
+    (
+        include_str!("../tests/specs/containers/quoted_list.md"),
+        ">   ",
+    ),
+    (
+        include_str!("../tests/specs/containers/tabbed_quote.md"),
+        ">\t",
+    ),
+    (
+        include_str!("../tests/specs/containers/tabbed_list_continuation.md"),
+        "\t",
+    ),
+];
+
 #[test]
-fn parser_contract() {
-    let source = include_str!("../tests/fixtures/containers.qmd");
-    let tree = parse::parse(source).unwrap().unwrap();
-    let blocks = parse::blocks(&tree, source).unwrap();
-    assert_eq!(blocks.len(), 11);
-    let mut evidence = String::new();
-    for block in &blocks {
-        writeln!(
-            evidence,
-            "Body: {:?}\nLanguage: {:?}\nContinuation: {:?}\nR: {:?}\n",
-            block.body,
-            block.language,
-            block.prefix,
-            block_source(block)
-        )
-        .unwrap();
+fn extraction_and_restoration_preserve_effective_r() {
+    for (input, prefix) in CONTAINERS {
+        let source = format!("Before 🐈\n\n{input}\nAfter");
+        let blocks = parse::blocks(&source).unwrap();
+        assert_eq!(blocks.len(), 1);
+        let block = &blocks[0];
+        assert_eq!(block.language, parse::Language::ExecutableR);
+        assert_eq!(&block.prefix, prefix);
+        assert_eq!(&source[block.body.clone()], format!("{prefix}x=1\n"));
+        assert_eq!(block_source(block).as_deref(), Some("x=1\n"));
         let original: String = block
             .lines
             .as_ref()
@@ -338,30 +254,19 @@ fn parser_contract() {
             .map(|line| line.original)
             .collect();
         assert_eq!(original, source[block.body.clone()]);
+        let restored = assemble(
+            &source,
+            vec![Replacement {
+                range: block.body.clone(),
+                text: format!("{prefix}x=1\n"),
+            }],
+            LineEnding::Lf,
+        )
+        .unwrap();
+        let restored_blocks = parse::blocks(&restored).unwrap();
+        assert_eq!(restored_blocks.len(), 1);
+        assert_eq!(block_source(&restored_blocks[0]).as_deref(), Some("x=1\n"));
     }
-    insta::assert_snapshot!(evidence);
-    let expected: Vec<_> = blocks
-        .iter()
-        .map(|block| block_source(block).map(line_ending::normalize))
-        .collect();
-    let replacements = blocks
-        .iter()
-        .map(|block| Replacement {
-            range: block.body.clone(),
-            text: block_source(block)
-                .unwrap()
-                .split_inclusive('\n')
-                .map(|line| format!("{}{line}", block.prefix))
-                .collect(),
-        })
-        .collect();
-    let restored = assemble(source, replacements, LineEnding::Lf).unwrap();
-    let tree = parse::parse(&restored).unwrap().unwrap();
-    let restored_blocks = parse::blocks(&tree, &restored).unwrap();
-    assert_eq!(
-        restored_blocks.iter().map(block_source).collect::<Vec<_>>(),
-        expected
-    );
 }
 
 #[test]
@@ -374,54 +279,24 @@ fn parser_continuations_cover_blank_lines_and_tabs() {
         ("- text\n\n\t```{r}\n\tx=1\n\t```\n", "x=1\n"),
         ("> - ```{r}\n>   x=1\n>\n>   y=2\n>   ```\n", "x=1\n\ny=2\n"),
     ] {
-        let tree = parse::parse(source).unwrap().unwrap();
-        let blocks = parse::blocks(&tree, source).unwrap();
+        let blocks = parse::blocks(source).unwrap();
         assert_eq!(blocks.len(), 1);
         assert_eq!(block_source(&blocks[0]).as_deref(), Some(expected));
     }
 }
 
 #[test]
-fn missing_nodes_preserve_the_entire_document() {
-    let source = "[a]{foo=}\n\n```{r}\n#| echo: false\nx=1\n```\r\n";
-    let mut parser = tree_sitter::Parser::new();
-    parser
-        .set_language(&tree_sitter_qmd::LANGUAGE.into())
-        .unwrap();
-    let tree = parser.parse(source, None).unwrap();
-    let mut cursor = tree.walk();
-    let mut missing = false;
-    loop {
-        assert!(!cursor.node().is_error());
-        missing |= cursor.node().is_missing();
-        if cursor.goto_first_child() {
-            continue;
-        }
-        loop {
-            if cursor.goto_next_sibling() {
-                break;
-            }
-            if !cursor.goto_parent() {
-                assert!(missing);
-                assert_eq!(
-                    format_source(source, default_options()).unwrap(),
-                    FormattedSource::Unchanged
-                );
-                return;
-            }
-        }
-    }
-}
-
-#[test]
 fn surrounding_text_is_preserved() {
-    let source = include_str!("../tests/fixtures/containers.qmd").replace("\n>\n", "\n>   \n");
+    let containers = CONTAINERS
+        .iter()
+        .map(|(source, _)| *source)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let source = format!("Before 🐈\n\n{containers}\nAfter");
     for source in [source.clone(), source.replace('\n', "\r\n")] {
         let output = format(&source, default_options());
-        let tree = parse::parse(&source).unwrap().unwrap();
-        let original = parse::blocks(&tree, &source).unwrap();
-        let tree = parse::parse(&output).unwrap().unwrap();
-        let formatted = parse::blocks(&tree, &output).unwrap();
+        let original = parse::blocks(&source).unwrap();
+        let formatted = parse::blocks(&output).unwrap();
         assert_eq!(original.len(), formatted.len());
         let mut original_end = 0;
         let mut formatted_end = 0;
@@ -437,30 +312,6 @@ fn surrounding_text_is_preserved() {
             line_ending::normalize_ref(&source[original_end..]),
             &output[formatted_end..]
         );
-    }
-}
-
-#[test]
-fn container_fixture_endings() {
-    let source = include_str!("../tests/fixtures/containers.qmd").replace("\n>\n", "\n>   \n");
-    let expected = format(&source, default_options());
-    for source in [
-        source.clone(),
-        source.replace('\n', "\r\n"),
-        source.replacen('\n', "\r\n", 1),
-        source.replace('\n', "\r\n").replacen("\r\n", "\n", 1),
-    ] {
-        for ending in [LineEnding::Lf, LineEnding::Crlf] {
-            let output = format(&source, default_options().with_line_ending(ending));
-            assert_eq!(
-                output,
-                if ending == LineEnding::Crlf {
-                    expected.replace('\n', "\r\n")
-                } else {
-                    expected.clone()
-                }
-            );
-        }
     }
 }
 
@@ -498,29 +349,25 @@ fn tables_and_persistent_breaks_match_plain_r() {
 }
 
 #[test]
-fn normalizes_short_container_prefixes_with_crlf() {
-    let source = "> - ```r\n>   x = 1\n>\n>   y = 2\n>   ```\n";
-    let expected = "> - ```r\n>   x = 1\n>   \n>   y = 2\n>   ```\n";
-    assert_eq!(
-        format(source, default_options().with_line_ending(LineEnding::Crlf)),
-        expected.replace('\n', "\r\n")
-    );
-}
-
-#[test]
-#[ignore = "TODO: enable after fixing q2 tree-sitter-qmd CRLF blank lines in quoted lists"]
 fn quoted_list_with_short_blank_prefix_and_crlf() {
-    let source = "> - ```r\n>   x=1\n>\n>   y=2\n>   ```\n".replace('\n', "\r\n");
+    let source = "> - ```r\n>   x=1\n>\n>   y=2\n>   ```\n";
     let expected = "> - ```r\n>   x = 1\n>   \n>   y = 2\n>   ```\n";
-    for ending in [LineEnding::Lf, LineEnding::Crlf] {
-        assert_eq!(
-            format(&source, default_options().with_line_ending(ending)),
-            if ending == LineEnding::Crlf {
-                expected.replace('\n', "\r\n")
-            } else {
-                expected.to_string()
+    for source in [
+        source.to_string(),
+        source.replace("x=1", "x = 1").replace("y=2", "y = 2"),
+    ] {
+        for source in [source.clone(), source.replace('\n', "\r\n")] {
+            for ending in [LineEnding::Lf, LineEnding::Crlf] {
+                assert_eq!(
+                    format(&source, default_options().with_line_ending(ending)),
+                    if ending == LineEnding::Crlf {
+                        expected.replace('\n', "\r\n")
+                    } else {
+                        expected.to_string()
+                    }
+                );
             }
-        );
+        }
     }
 }
 
@@ -568,36 +415,12 @@ fn normalizes_document_indentation_when_r_is_unchanged() {
             "  ```{r}\n  x = r\"(first\n   second\n  )\"\n  ```\n",
         ),
     ] {
-        let tree = parse::parse(source).unwrap().unwrap();
-        let original = parse::blocks(&tree, source).unwrap();
+        let original = parse::blocks(source).unwrap();
         let code = block_source(&original[0]).unwrap();
         let output = format(source, default_options());
         assert_eq!(output, expected);
-        let tree = parse::parse(&output).unwrap().unwrap();
-        let formatted = parse::blocks(&tree, &output).unwrap();
+        let formatted = parse::blocks(&output).unwrap();
         assert_eq!(block_source(&formatted[0]).as_deref(), Some(code.as_str()));
-    }
-}
-
-#[test]
-fn normalized_document_indentation_returns_unchanged() {
-    for source in [
-        "```r\nx = 1\n```\n",
-        "  ```{r}\n  x = 1\n  ```\n",
-        "> - ```r\n>   x = 1\n>   \n>   y = 2\n>   ```\n",
-        "- Example\n\n\t```{r}\n\tx = 1\n\t```\n",
-    ] {
-        for ending in [LineEnding::Lf, LineEnding::Crlf] {
-            let source = if ending == LineEnding::Crlf {
-                source.replace('\n', "\r\n")
-            } else {
-                source.to_string()
-            };
-            assert_eq!(
-                format_source(&source, default_options().with_line_ending(ending)).unwrap(),
-                FormattedSource::Unchanged
-            );
-        }
     }
 }
 
@@ -627,8 +450,7 @@ fn split_tabs_preserve_string_contents() {
         let output = format(&source, default_options());
         assert_eq!(output, expected);
         for document in [&source, &output] {
-            let tree = parse::parse(document).unwrap().unwrap();
-            let blocks = parse::blocks(&tree, document).unwrap();
+            let blocks = parse::blocks(document).unwrap();
             assert_eq!(
                 block_source(&blocks[0]).as_deref(),
                 Some(format!("x = {opening}first\n  second\n{closing}\n").as_str())
@@ -645,5 +467,125 @@ fn indented_strings_can_contain_fence_markers() {
         );
         let expected = source.replace("y=1", "y = 1").replace("z=2", "z = 2");
         check(&source, &expected);
+    }
+}
+
+fn strings(source: &str) -> Vec<String> {
+    let parsed = air_r_parser::parse(source, RParserOptions::default());
+    assert!(!parsed.has_errors(), "{source:?}");
+    parsed
+        .syntax()
+        .descendants()
+        .filter(|node| node.kind() == RSyntaxKind::R_STRING_VALUE)
+        .map(|node| node.first_token().unwrap().text_trimmed().to_string())
+        .collect()
+}
+
+#[test]
+fn generated_prefixes_preserve_effective_r_strings() {
+    let containers = [
+        ("", ""),
+        ("  ", "  "),
+        ("> ", "> "),
+        ("> > ", "> > "),
+        ("- ", "  "),
+        ("12. ", "    "),
+        ("> - ", ">   "),
+        ("- - ", "    "),
+        ("-\t", "\t"),
+    ];
+    let bodies = [
+        "x=\"first\n    second\n third\n\n\tlast\"\ny=2\n",
+        "x=r\"(first\n    second\n third\n\n\tlast)\"\ny=2\n",
+        "x=r\"(first\n```\n~~~\nlast)\"\ny=2\n",
+        "x=r\"(\n```\n)\"\ny=2\n",
+    ];
+    for (opener, prefix) in containers {
+        for body in bodies {
+            for crlf in [false, true] {
+                let source = format!(
+                    "{opener}````{{r label, echo=FALSE}}\n{}{prefix}````\n",
+                    body.split_inclusive('\n')
+                        .map(|line| format!("{prefix}{line}"))
+                        .collect::<String>()
+                );
+                let source = if crlf {
+                    source.replace('\n', "\r\n")
+                } else {
+                    source
+                };
+                let blocks = parse::blocks(&source).unwrap();
+                assert_eq!(blocks.len(), 1);
+                let before = parse::source(blocks[0].lines.as_ref().unwrap());
+                assert_eq!(
+                    strings(&before.replace("\r\n", "\n")),
+                    strings(body),
+                    "input {opener:?}"
+                );
+                let output = format(&source, default_options());
+                assert_ne!(output, source);
+                let blocks = parse::blocks(&output).unwrap();
+                let after = parse::source(blocks[0].lines.as_ref().unwrap());
+                assert_eq!(strings(&after), strings(body), "output {opener:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn generated_partial_documents_do_not_panic_or_change_twice() {
+    let fragments = [
+        "text\n\n",
+        "```r\n",
+        "```{r setup, echo=FALSE}\n",
+        "```python\n",
+        "````markdown\n",
+        "~~~r\n",
+        "```\n",
+        "~~~~\n",
+        "> ```r\n",
+        "> x=1\n",
+        "> ```\n",
+        "- ```r\n",
+        "  x=1\n",
+        "x=1\n",
+        "x=(\n",
+        "#| echo: false\n",
+        "---\n",
+        "$$\n",
+        "\\begin{verbatim}\n",
+        "\\end{verbatim}\n",
+        "<!--\n",
+        "-->\n",
+    ];
+    let mut state = 0x5a17_u64;
+    for number in 0..2_000 {
+        let mut source = String::new();
+        for _ in 0..8 {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1);
+            source.push_str(fragments[(state >> 32) as usize % fragments.len()]);
+        }
+        if number % 2 == 0 {
+            source = source.replace('\n', "\r\n");
+        }
+        format(&source, default_options());
+    }
+}
+
+#[test]
+fn accepted_skips_preserve_a_safe_neighbor() {
+    for skipped in [
+        include_str!("../tests/specs/fences/closer_trailing_tab.md"),
+        include_str!("../tests/specs/headers/backtick_caption.md"),
+        include_str!("../tests/specs/headers/backtick_option_name.md"),
+        include_str!("../tests/specs/options/engine_python.md"),
+        include_str!("../tests/specs/options/engine_r.md"),
+        include_str!("../tests/specs/options/engine_quoted_key.md"),
+        include_str!("../tests/specs/options/engine_inside_caption.md"),
+    ] {
+        let source = format!("```r\nneighbor=2\n```\n\n{skipped}");
+        check(&source, &source.replace("neighbor=2", "neighbor = 2"));
     }
 }

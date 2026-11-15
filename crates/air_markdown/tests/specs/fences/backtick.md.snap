@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: fences/backtick.md
+---
+
+# Input
+
+````md
+```{r setup, echo=FALSE}
+x=1
+```
+````
+
+
+# Output
+
+````md
+```{r setup, echo=FALSE}
+x = 1
+```
+````

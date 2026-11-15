@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: headers/pandoc_r_class.md
+---
+
+# Input
+
+````md
+```{.r}
+x=1
+```
+````
+
+
+# Output
+
+````md
+```{.r}
+x = 1
+```
+````

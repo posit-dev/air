@@ -1,0 +1,2620 @@
+[
+  {
+    "name": "header r",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```\n"
+    }
+  },
+  {
+    "name": "header R",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```R\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```R\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```R\nx = 1\n```\n"
+    }
+  },
+  {
+    "name": "header {r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r}\nx = 1\n```\n"
+    }
+  },
+  {
+    "name": "header {R}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{R}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{R}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{R}\nx = 1\n```\n"
+    }
+  },
+  {
+    "name": "header {r setup}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r setup}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "header {r, echo=FALSE}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r, echo=FALSE}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r, echo=FALSE}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, echo=FALSE}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "header {r setup, include=FALSE}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, include=FALSE}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, include=FALSE}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r setup, include=FALSE}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "header {r setup, fig.cap=\"A } brace\", cache=TRUE}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, fig.cap=\"A } brace\", cache=TRUE}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, fig.cap=\"A } brace\", cache=TRUE}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r setup, fig.cap=\"A } brace\", cache=TRUE}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "header {r setup, fig.width=if (TRUE) 4 else 6}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, fig.width=if (TRUE) 4 else 6}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, fig.width=if (TRUE) 4 else 6}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r setup, fig.width=if (TRUE) 4 else 6}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "header {r #cell echo=false}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r #cell echo=false}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r #cell echo=false}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r #cell echo=false}\nx = 1\n```\n"
+    }
+  },
+  {
+    "name": "header {.r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{.r}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{.r}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{.r}\nx = 1\n```\n"
+    }
+  },
+  {
+    "name": "header {.R}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{.R}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{.R}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{.R}\nx = 1\n```\n"
+    }
+  },
+  {
+    "name": "header {#id .r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{#id .r}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{#id .r}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{#id .r}\nx = 1\n```\n"
+    }
+  },
+  {
+    "name": "header {.r #id}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{.r #id}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{.r #id}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{.r #id}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "header {key=value .r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{key=value .r}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{key=value .r}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{key=value .r}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore ",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore python",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```python\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```python\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```python\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {python}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{python}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{python}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{python}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {racket}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{racket}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{racket}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{racket}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {racket .r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{racket .r}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{racket .r}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{racket .r}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {python .r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{python .r}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{python .r}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{python .r}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {r.foo}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r.foo}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r.foo}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r.foo}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {=r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{=r}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{=r}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{=r}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {=r .r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{=r .r}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{=r .r}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{=r .r}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {.ruby .r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{.ruby .r}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{.ruby .r}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{.ruby .r}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {#r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{#r}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{#r}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{#r}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {echo=r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{echo=r}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{echo=r}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{echo=r}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore {title=\"stuff .r more\"}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\"stuff .r more\"}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\"stuff .r more\"}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\"stuff .r more\"}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore rubbish",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```rubbish\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```rubbish\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```rubbish\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "ignore ruby",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```ruby\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```ruby\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```ruby\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "fence ~~~",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "~~~{r setup, echo=FALSE}\nx = 1\n~~~\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "~~~{r setup, echo=FALSE}\nx = 1\n~~~\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "~~~{r setup, echo=FALSE}\nx=1\n~~~\n"
+    }
+  },
+  {
+    "name": "fence ~~~~~",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "~~~~~{r setup, echo=FALSE}\nx = 1\n~~~~~\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "~~~~~{r setup, echo=FALSE}\nx = 1\n~~~~~\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "~~~~~{r setup, echo=FALSE}\nx=1\n~~~~~\n"
+    }
+  },
+  {
+    "name": "fence ````",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````{r setup, echo=FALSE}\nx = 1\n````\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````{r setup, echo=FALSE}\nx = 1\n````\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "````{r setup, echo=FALSE}\nx=1\n````\n"
+    }
+  },
+  {
+    "name": "fence ```",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r setup, echo=FALSE}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "closer '````'",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n````\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n````\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n````\n"
+    }
+  },
+  {
+    "name": "closer '```  '",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```  \n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```  \n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```  \n"
+    }
+  },
+  {
+    "name": "closer '```\\t'",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n```\t\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```\t\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```\t\n"
+    }
+  },
+  {
+    "name": "invalid closer '``'",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n``\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n``\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n``\n"
+    }
+  },
+  {
+    "name": "invalid closer '~~~'",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n~~~\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n~~~\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n~~~\n"
+    }
+  },
+  {
+    "name": "invalid closer '```bad'",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n```bad\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n```bad\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n```bad\n"
+    }
+  },
+  {
+    "name": "invalid closer '```\\x0c'",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n```\f\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n```\f\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n```\f\n"
+    }
+  },
+  {
+    "name": "closer at EOF",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n```"
+    }
+  },
+  {
+    "name": "unclosed R",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```r\nx=1\n"
+    }
+  },
+  {
+    "name": "unclosed other hides R",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "````text\n```r\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "````text\n```r\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "````text\n```r\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "outer example",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "````markdown\n```r\nx=1\n```\n````\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "````markdown\n```r\nx=1\n```\n````\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "````markdown\n```r\nx=1\n```\n````\n"
+    }
+  },
+  {
+    "name": "outer example with options",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "````{text}\n```{r setup, echo=FALSE}\nx=1\n```\n````\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "````{text}\n```{r setup, echo=FALSE}\nx=1\n```\n````\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "````{text}\n```{r setup, echo=FALSE}\nx=1\n```\n````\n"
+    }
+  },
+  {
+    "name": "mixed fence inside string",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n~~~\n```\nlast)\"\ny = 2\n````\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n~~~\n```\nlast)\"\ny = 2\n````\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n~~~\n```\nlast)\"\ny = 2\n````\n"
+    }
+  },
+  {
+    "name": "prefix '  '",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ```{r setup, echo=FALSE}\n  x = 1\n  ```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ```{r setup, echo=FALSE}\n  x = 1\n  ```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "  ```{r setup, echo=FALSE}\n  x=1\n  ```\n"
+    }
+  },
+  {
+    "name": "prefix '> '",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> ```{r setup, echo=FALSE}\n> x = 1\n> ```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "> ```{r setup, echo=FALSE}\n> x=1\n> ```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "> ```{r setup, echo=FALSE}\n> x=1\n> ```\n"
+    }
+  },
+  {
+    "name": "prefix '> > '",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> > ```{r setup, echo=FALSE}\n> > x = 1\n> > ```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "> > ```{r setup, echo=FALSE}\n> > x=1\n> > ```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "> > ```{r setup, echo=FALSE}\n> > x=1\n> > ```\n"
+    }
+  },
+  {
+    "name": "prefix '>\\t'",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": ">\t```{r setup, echo=FALSE}\n>\tx = 1\n>\t```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": ">\t```{r setup, echo=FALSE}\n>\tx=1\n>\t```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": ">\t```{r setup, echo=FALSE}\n>\tx=1\n>\t```\n"
+    }
+  },
+  {
+    "name": "prefix '    '",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "    ```{r setup, echo=FALSE}\n    x=1\n    ```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "    ```{r setup, echo=FALSE}\n    x=1\n    ```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "    ```{r setup, echo=FALSE}\n    x=1\n    ```\n"
+    }
+  },
+  {
+    "name": "prefix '\\t'",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "\t```{r setup, echo=FALSE}\n\tx=1\n\t```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "\t```{r setup, echo=FALSE}\n\tx=1\n\t```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "\t```{r setup, echo=FALSE}\n\tx=1\n\t```\n"
+    }
+  },
+  {
+    "name": "list",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "- ```{r setup, echo=FALSE}\n  x = 1\n  ```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "- ```{r setup, echo=FALSE}\n  x=1\n  ```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "- ```{r setup, echo=FALSE}\n  x=1\n  ```\n"
+    }
+  },
+  {
+    "name": "ordered",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "12. ```{r setup, echo=FALSE}\n    x = 1\n    ```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "12. ```{r setup, echo=FALSE}\n    x=1\n    ```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "12. ```{r setup, echo=FALSE}\n    x=1\n    ```\n"
+    }
+  },
+  {
+    "name": "nested list",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "- - ```{r setup, echo=FALSE}\n    x = 1\n    ```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "- - ```{r setup, echo=FALSE}\n    x=1\n    ```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "- - ```{r setup, echo=FALSE}\n    x=1\n    ```\n"
+    }
+  },
+  {
+    "name": "quote list",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> - ```{r setup, echo=FALSE}\n>   x = 1\n>   ```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "> - ```{r setup, echo=FALSE}\n>   x=1\n>   ```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "> - ```{r setup, echo=FALSE}\n>   x=1\n>   ```\n"
+    }
+  },
+  {
+    "name": "list continuation",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "- text\n\n  ```{r setup, echo=FALSE}\n  x = 1\n  ```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "- text\n\n  ```{r setup, echo=FALSE}\n  x = 1\n  ```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "- text\n\n  ```{r setup, echo=FALSE}\n  x=1\n  ```\n"
+    }
+  },
+  {
+    "name": "list then independent chunk",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "- ```text\n  example\n  ```\n\n```r\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "- ```text\n  example\n  ```\n\n```r\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "- ```text\n  example\n  ```\n\n```r\nx = 1\n```\n"
+    }
+  },
+  {
+    "name": "quoted unclosed before independent chunk",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> ```r\n> x=1\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> ```r\n> x=1\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> ```r\n> x=1\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "callout",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "::: {.callout-note}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n\n:::\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "::: {.callout-note}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n\n:::\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "::: {.callout-note}\n\n```{r setup, echo=FALSE}\nx=1\n```\n\n:::\n"
+    }
+  },
+  {
+    "name": "div",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "::: {.panel}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n\n:::\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "::: {.panel}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n\n:::\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "::: {.panel}\n\n```{r setup, echo=FALSE}\nx=1\n```\n\n:::\n"
+    }
+  },
+  {
+    "name": "raw div",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "::: {=html}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n\n:::\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "::: {=html}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n\n:::\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "::: {=html}\n\n```{r setup, echo=FALSE}\nx=1\n```\n\n:::\n"
+    }
+  },
+  {
+    "name": "footnote continuation",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "[^note]: Footnote\n\n    ```{r}\n    x=1\n    ```\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "[^note]: Footnote\n\n    ```{r}\n    x=1\n    ```\n\n```r\ny=2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "[^note]: Footnote\n\n    ```{r}\n    x=1\n    ```\n\n```r\ny=2\n```\n"
+    }
+  },
+  {
+    "name": "definition list",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "Term\n:   Description\n\n    ```r\n    x=1\n    ```\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "Term\n:   Description\n\n    ```r\n    x=1\n    ```\n\n```r\ny=2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "Term\n:   Description\n\n    ```r\n    x=1\n    ```\n\n```r\ny=2\n```\n"
+    }
+  },
+  {
+    "name": "YAML ''",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "YAML '\\ufeff'",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "﻿---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "﻿---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "﻿---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "html comment",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "<!--\n```r\nx=1\n```\n-->\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "<!--\n```r\nx = 1\n```\n-->\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "<!--\n```r\nx=1\n```\n-->\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "script",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "<script>\n```r\nx=1\n```\n</script>\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "<script>\n```r\nx = 1\n```\n</script>\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "<script>\n```r\nx = 1\n```\n</script>\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "pre",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "<pre>\n```r\nx=1\n```\n</pre>\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "<pre>\n```r\nx = 1\n```\n</pre>\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "<pre>\n```r\nx = 1\n```\n</pre>\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "math",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "$$\n```r\nx=1\n```\n$$\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "$$\n```r\nx = 1\n```\n$$\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "$$\n```r\nx=1\n```\n$$\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "TeX verbatim",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "\\begin{verbatim}\n```r\nx=1\n```\n\\end{verbatim}\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "\\begin{verbatim}\n```r\nx = 1\n```\n\\end{verbatim}\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "\\begin{verbatim}\n```r\nx=1\n```\n\\end{verbatim}\n\n```r\ny=2\n```\n"
+    }
+  },
+  {
+    "name": "TeX minted",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "\\begin{minted}{markdown}\n```r\nx=1\n```\n\\end{minted}\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "\\begin{minted}{markdown}\n```r\nx = 1\n```\n\\end{minted}\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "\\begin{minted}{markdown}\n```r\nx=1\n```\n\\end{minted}\n\n```r\ny=2\n```\n"
+    }
+  },
+  {
+    "name": "unsupported attrs",
+    "group": "tolerance",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "[a]{foo=}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "[a]{foo=}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "[a]{foo=}\n\n```{r setup, echo=FALSE}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "indented code",
+    "group": "tolerance",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "    indented prose\n\n```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "    indented prose\n\n```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "    indented prose\n\n```{r setup, echo=FALSE}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "shortcode",
+    "group": "tolerance",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "{{< something >}}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "{{< something >}}\n\n```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "{{< something >}}\n\n```{r setup, echo=FALSE}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "broken prose",
+    "group": "tolerance",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "[unfinished link(\n\n```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "[unfinished link(\n\n```{r setup, echo=FALSE}\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "[unfinished link(\n\n```{r setup, echo=FALSE}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "options preserved",
+    "group": "formatting",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, echo=FALSE}\n#| label: cell\n#| echo: false\n\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, echo=FALSE}\n#| label: cell\n#| echo: false\n\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r setup, echo=FALSE}\n#| label: cell\n#| echo: false\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "invalid R beside valid R",
+    "group": "formatting",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx=(\n```\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx=(\n```\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx=(\n```\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "suppressed R beside valid R",
+    "group": "formatting",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\n# fmt: skip file\nx=1\n```\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\n# fmt: skip file\nx=1\n```\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\n# fmt: skip file\nx=1\n```\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "raw string ''",
+    "group": "strings",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n    second\n third\n\tlast)\"\ny = 2\n````\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n    second\n third\n\tlast)\"\ny = 2\n````\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n    second\n third\n\tlast)\"\ny = 2\n````\n"
+    }
+  },
+  {
+    "name": "raw string '  '",
+    "group": "strings",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ````r\n  x = r\"(first\n      second\n   third\n  \tlast)\"\n  y = 2\n  ````\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ````r\n  x = r\"(first\n      second\n   third\n  \tlast)\"\n  y = 2\n  ````\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ````r\n  x = r\"(first\n      second\n   third\n  \tlast)\"\n  y = 2\n  ````\n"
+    }
+  },
+  {
+    "name": "raw string '> '",
+    "group": "strings",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> ````r\n> x = r\"(first\n>     second\n>  third\n> \tlast)\"\n> y = 2\n> ````\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "> ````r\n> x=r\"(first\n>     second\n>  third\n> \tlast)\"\n> y=2\n> ````\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> ````r\n> x = r\"(first\n>     second\n>  third\n> \tlast)\"\n> y = 2\n> ````\n"
+    }
+  },
+  {
+    "name": "split-tab string",
+    "group": "strings",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ```r\n  x = r\"(first\n    second\n  )\"\n  y = 2\n  ```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ```r\n  x = r\"(first\n    second\n  )\"\n  y = 2\n  ```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ```r\n  x = r\"(first\n    second\n  )\"\n  y = 2\n  ```\n"
+    }
+  },
+  {
+    "name": "closer at EOF CRLF",
+    "group": "boundaries",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx = 1\n```"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "```r\nx=1\n```"
+    }
+  },
+  {
+    "name": "quote list CRLF",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> - ```{r setup, echo=FALSE}\n>   x = 1\n>   ```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "> - ```{r setup, echo=FALSE}\n>   x=1\n>   ```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "> - ```{r setup, echo=FALSE}\r\n>   x=1\r\n>   ```\r\n"
+    }
+  },
+  {
+    "name": "footnote continuation CRLF",
+    "group": "containers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "[^note]: Footnote\n\n    ```{r}\n    x=1\n    ```\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "[^note]: Footnote\n\n    ```{r}\n    x=1\n    ```\n\n```r\ny=2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "[^note]: Footnote\r\n\r\n    ```{r}\r\n    x=1\r\n    ```\r\n\r\n```r\r\ny=2\r\n```\r\n"
+    }
+  },
+  {
+    "name": "YAML '' CRLF",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "options preserved CRLF",
+    "group": "formatting",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, echo=FALSE}\n#| label: cell\n#| echo: false\n\nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r setup, echo=FALSE}\n#| label: cell\n#| echo: false\n\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r setup, echo=FALSE}\r\n#| label: cell\r\n#| echo: false\r\nx=1\r\n```\r\n"
+    }
+  },
+  {
+    "name": "raw string '  ' CRLF",
+    "group": "strings",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ````r\n  x = r\"(first\n      second\n   third\n  \tlast)\"\n  y = 2\n  ````\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ````r\n  x = r\"(first\n      second\n   third\n  \tlast)\"\n  y = 2\n  ````\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "  ````r\n  x = r\"(first\n      second\n   third\n  \tlast)\"\n  y = 2\n  ````\n"
+    }
+  },
+  {
+    "name": "TeX display",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "\\[\n```r\nx=1\n```\n\\]\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "\\[\n```r\nx = 1\n```\n\\]\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "\\[\n```r\nx = 1\n```\n\\]\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "unclosed math",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "$$\n```r\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "$$\n```r\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "$$\n```r\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "unclosed TeX",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "\\begin{verbatim}\n```r\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "\\begin{verbatim}\n```r\nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "\\begin{verbatim}\n```r\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "normal math",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "$$\nx + y = z\n$$\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "$$\nx + y = z\n$$\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "$$\nx + y = z\n$$\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "normal TeX",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "\\begin{equation}\nx + y = z\n\\end{equation}\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "\\begin{equation}\nx + y = z\n\\end{equation}\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "\\begin{equation}\nx + y = z\n\\end{equation}\n\n```r\ny=2\n```\n"
+    }
+  },
+  {
+    "name": "raw boundary inside R 'x=r\"(first\\n$$\\nlast)\"\\n'",
+    "group": "strings",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n$$\nlast)\"\n````\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n$$\nlast)\"\n````\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n$$\nlast)\"\n````\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "raw boundary inside R 'x=r\"(first\\n\\\\begin{verbatim}\\nlast)\"\\n'",
+    "group": "strings",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n\\begin{verbatim}\nlast)\"\n````\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n\\begin{verbatim}\nlast)\"\n````\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "````r\nx = r\"(first\n\\begin{verbatim}\nlast)\"\n````\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "quoted math",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> $$\n> ```r\n> x=1\n> ```\n> $$\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> $$\n> ```r\n> x=1\n> ```\n> $$\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> $$\n> ```r\n> x=1\n> ```\n> $$\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "raw boundary inside metadata",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\nexample: |\n  \\begin{verbatim}\n---\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\nexample: |\n  \\begin{verbatim}\n---\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\nexample: |\n  \\begin{verbatim}\n---\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "strict language {racket .r}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{racket .r}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{racket .r}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{racket .r}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "strict language {title=\"stuff .r more\"}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\"stuff .r more\"}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\"stuff .r more\"}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\"stuff .r more\"}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "strict language {title=\".r\"}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\".r\"}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\".r\"}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\".r\"}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "strict language {title=\" .r \"}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\" .r \"}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\" .r \"}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{title=\" .r \"}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "strict language {r, engine=\"python\"}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine=\"python\"}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine=\"python\"}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine=\"python\"}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "strict language {r, engine='python'}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine='python'}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine='python'}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine='python'}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "later YAML",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "Text before\n\n---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "Text before\n\n---\nexample: |\n  ```r\n  x = 1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "Text before\n\n---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "second YAML",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\ntitle: First\n---\n\nText\n\n---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "---\ntitle: First\n---\n\nText\n\n---\nexample: |\n  ```r\n  x = 1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "---\ntitle: First\n---\n\nText\n\n---\nexample: |\n  ```r\n  x=1\n  ```\n---\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "TeX same nested",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "\\begin{verbatim}\n\\begin{verbatim}\n```r\nx=1\n```\n\\end{verbatim}\n```r\nx=1\n```\n\\end{verbatim}\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "\\begin{verbatim}\n\\begin{verbatim}\n```r\nx = 1\n```\n\\end{verbatim}\n```r\nx = 1\n```\n\\end{verbatim}\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "\\begin{verbatim}\n\\begin{verbatim}\n```r\nx=1\n```\n\\end{verbatim}\n```r\nx=1\n```\n\\end{verbatim}\n\n```r\ny=2\n```\n"
+    }
+  },
+  {
+    "name": "quoted TeX",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "> \\begin{verbatim}\n```r\nx=1\n```\n> \\end{verbatim}\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "> \\begin{verbatim}\n```r\nx = 1\n```\n> \\end{verbatim}\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "> \\begin{verbatim}\n```r\nx=1\n```\n> \\end{verbatim}\n\n```r\ny=2\n```\n"
+    }
+  },
+  {
+    "name": "engine caution {r, engine=\"python\"}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine=\"python\"}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine=\"python\"}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine=\"python\"}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "engine caution {r, engine=\"R\"}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine=\"R\"}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine=\"R\"}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, engine=\"R\"}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "engine caution {r, \"engine\"=\"python\"}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, \"engine\"=\"python\"}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, \"engine\"=\"python\"}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, \"engine\"=\"python\"}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "engine caution {r, fig.cap=\"engine=python\"}",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, fig.cap=\"engine=python\"}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, fig.cap=\"engine=python\"}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, fig.cap=\"engine=python\"}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "engine cell option",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r}\n#| engine: python\nx=1\n```\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r}\n#| engine: python\nx=1\n```\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "```{r}\n#| engine: python\n\nx = 1\n```\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "header expression {r, fig.cap = `caption`}",
+    "group": "headers",
+    "pulldown": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, fig.cap = `caption`}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, fig.cap = `caption`}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, fig.cap = `caption`}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "header expression {r, `echo`=FALSE}",
+    "group": "headers",
+    "pulldown": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, `echo`=FALSE}\nx=1\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, `echo`=FALSE}\nx=1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, `echo`=FALSE}\nx=1\n```\n"
+    }
+  },
+  {
+    "name": "header expression {r, echo=FALSE}  ",
+    "group": "headers",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r, echo=FALSE}  \nx = 1\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "```{r, echo=FALSE}  \nx = 1\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "```{r, echo=FALSE}  \nx=1\n```\n"
+    }
+  },
+  {
+    "name": "raw boundary in HTML comment",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "<!--\n\\begin{verbatim}\n-->\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "<!--\n\\begin{verbatim}\n-->\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "<!--\n\\begin{verbatim}\n-->\n\n```r\ny = 2\n```\n"
+    }
+  },
+  {
+    "name": "TOML metadata",
+    "group": "opaque content",
+    "pulldown": {
+      "matches": true,
+      "stable": true,
+      "changed": true,
+      "output": "+++\nexample = \"\"\"\n```r\nx=1\n```\n\"\"\"\n+++\n\n```r\ny = 2\n```\n"
+    },
+    "scanner": {
+      "matches": false,
+      "stable": true,
+      "changed": true,
+      "output": "+++\nexample = \"\"\"\n```r\nx = 1\n```\n\"\"\"\n+++\n\n```r\ny = 2\n```\n"
+    },
+    "q2": {
+      "matches": false,
+      "stable": true,
+      "changed": false,
+      "output": "+++\nexample = \"\"\"\n```r\nx=1\n```\n\"\"\"\n+++\n\n```r\ny=2\n```\n"
+    }
+  }
+]

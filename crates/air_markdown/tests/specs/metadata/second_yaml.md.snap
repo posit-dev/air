@@ -1,0 +1,47 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: metadata/second_yaml.md
+---
+
+# Input
+
+````md
+---
+title: First
+---
+
+Text
+
+---
+example: |
+  ```r
+  x=1
+  ```
+---
+
+```r
+y=2
+```
+````
+
+
+# Output
+
+````md
+---
+title: First
+---
+
+Text
+
+---
+example: |
+  ```r
+  x=1
+  ```
+---
+
+```r
+y = 2
+```
+````

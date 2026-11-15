@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: languages/first_class_is_ruby.md
+---
+
+# Input
+
+````md
+```{.ruby .r}
+x=1
+```
+````
+
+
+# Output
+
+````md
+```{.ruby .r}
+x=1
+```
+````
