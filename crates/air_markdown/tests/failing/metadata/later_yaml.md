@@ -1,3 +1,5 @@
+<!-- Biome does not support this metadata block. -->
+
 Text before
 
 ---

@@ -1,5 +1,8 @@
 # Find R Chunks Without Rejecting the Whole Document
 
+The [Biome conversion](2026-11-15-1238-convert-to-biome-markdown.md) supersedes the
+pulldown-specific decisions here. This document retains historical implementation evidence.
+
 ## Overview
 
 Replace q2-based chunk extraction with **pulldown-cmark**. Let Air format ordinary R Markdown

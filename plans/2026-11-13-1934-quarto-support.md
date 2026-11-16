@@ -3,7 +3,7 @@
 ## Overview
 
 Let Air format R code blocks inside Quarto documents, from both the command line and editors.
-Use `pulldown-cmark` to find fenced blocks and their contents, then use Air's existing R
+Use Biome’s Markdown parser to find fenced blocks and their contents, then use Air's existing R
 formatter on the extracted programs. Keep the rest of the document unchanged, except for applying
 the configured line ending to the whole document and enforcing one blank line between leading
 cell options and code.
@@ -11,7 +11,7 @@ cell options and code.
 Make this an opt-in feature. Once enabled, recognize `.qmd`, `.md`, and `.rmd`, including
 mixed-case extensions such as `.Rmd`. Allow users to map additional extensions to Markdown.
 Markdown, R Markdown, and Quarto use the same extraction path, with the accepted limits in
-[the replacement plan](2026-11-15-0756-tolerant-markdown-extraction.md). Skip unsupported blocks
+[the conversion plan](2026-11-15-1238-convert-to-biome-markdown.md). Skip unsupported blocks
 or invalid R quietly and continue formatting safe blocks, including in `air format --check`.
 
 This is a complete embedded-R formatting feature, not a prototype or a path toward rewriting
@@ -35,7 +35,7 @@ Markdown formatting, and other language formatters are outside this plan.
 
 - [x] Add a shared Markdown formatter with private block extraction
 
-- [x] Return original text if Tree-sitter reports any error or missing node
+- [x] Skip incomplete or unsafe candidates without rejecting unrelated Markdown
 
 - [x] Recognize executable and ordinary R fences without rewriting their headers
 
@@ -107,12 +107,12 @@ Markdown formatting, and other language formatters are outside this plan.
 
 | Question | Decision |
 | --- | --- |
-| Parser | `pulldown-cmark` 0.13.6, with default features disabled |
+| Parser | Biome Markdown at the workspace’s existing pinned revision |
 | Entry points | Command line and whole-document editor formatting |
 | Block forms | Executable R chunks and ordinary R example fences |
 | Cell options | Preserve leading `#|` options, then exactly one blank line before code |
 | Later `#|` lines | Treat as ordinary R comments |
-| Tree-sitter errors or missing nodes | Leave the entire document unchanged |
+| Unrelated Markdown errors | Keep formatting candidates whose boundaries are safe |
 | Invalid R examples in a clean document | Skip broken R blocks and format safe ones |
 | Feature default | Disabled until the user enables Markdown code formatting |
 | Built-in extensions | Recognize md, qmd, and rmd when enabled |
@@ -171,37 +171,41 @@ enable switch and built-in Quarto/R Markdown extensions are deliberate Air choic
 
 ### Parser dependency and required evidence
 
-Use `pulldown-cmark` 0.13.6 with default features disabled. The
-[replacement plan](2026-11-15-0756-tolerant-markdown-extraction.md) records Davis's approval,
-investigation, accepted skips, and permanent fixture requirements. This replaces the original
-q2 dependency and whole-document rejection design.
+Use Biome Markdown at `8c43bc0b620e0db4ec841ae20756acedcead9599`, matching Air's other
+Biome crates. The [conversion plan](2026-11-15-1238-convert-to-biome-markdown.md) supersedes
+the pulldown-specific decisions in the [earlier replacement plan](2026-11-15-0756-tolerant-markdown-extraction.md).
+That plan's investigation and results remain historical. The original Tree-sitter diagnostic
+plan remains historical and unimplemented.
 
-Use fenced-block events, original source offsets, and effective code text events to establish
-body boundaries and document prefixes. Require a real matching closer. Consume non-R code
-examples as complete blocks. Keep partially consumed tab spaces and original cell-option
-lines. Do not add another fence parser or a Markdown serialization layer.
+Use typed fence nodes and their real opening/closing tokens, then original physical source
+lines for body boundaries and document prefixes. Keep partially consumed tab spaces and original
+cell-option lines. No fallback parser or Markdown serialization layer is added.
 
-The crate README records extraction rules and limits. Permanent fixture snapshots preserve
-all 119 named exploration cases, including deliberate skips. Byte-level ending checks,
-independent R string-value checks, restoration checks, and partial-document tests complement
-the snapshots. Extraction and preservation checks reuse the individual spec inputs; duplicate unit snapshots
-have been removed.
+The crate README records extraction rules and exact limits. The permanent fixture map accounts
+for the 119 original investigation cases and 124 conversion cases, including 13 inactive inputs.
+Byte-level ending checks, independent R string checks, restoration checks, and 2,000 generated
+partial-document checks complement the snapshots.
 
 ### Parser and shared formatter implementation evidence
 
-The first two checklist sections are implemented in `crates/air_markdown`, now using
-pulldown-cmark. Ordinary R Markdown labels and comma-style options, tilde fences, and a final
-closer without a newline can format. The quoted-list CRLF regression is active and passes.
+The first two checklist sections are implemented in `crates/air_markdown`, using Biome.
+Ordinary R Markdown labels and comma-style options, tilde fences, trailing-tab closers, and a
+final closer without a newline can format. The quoted-list CRLF regression remains active.
 
-The formatter parses the original input and uses that exact text for extraction and edit
-offsets. R formatting and replacement construction use the selected line ending directly.
-Assembly copies finished replacements and converts original gaps into one output buffer.
-The formatter trusts R formatting and prefix restoration without a runtime verification pass.
+The formatter parses original input and uses it for extraction and edit offsets. R formatting
+and replacement construction use the selected line ending directly. Assembly copies finished
+replacements and converts original gaps into one output buffer, without runtime output reparsing.
 
-Footnotes, definition lists, parser-rejected backtick headers, trailing-tab closers, explicit
-engine overrides, and bounded raw-content examples retain the accepted skip behavior in the
-replacement plan. Unrelated document syntax no longer prevents safe neighboring chunks from
-formatting. The configuration, CLI, editor, and release work below remains unfinished.
+Initial YAML is protected. Later YAML and TOML are unsupported: stored fence examples can format,
+and unmatched examples can hide a later chunk. Definition-list syntax can also expose examples
+or hide later chunks. A confirmed Biome quoted-list/tab bug can leave a chunk unformatted.
+Wanted outputs remain under `tests/failing/`, outside the active test glob. Working four-space
+definition and footnote examples remain active without implying general dialect support.
+
+Backtick-containing backtick headers and bounded raw-content examples
+retain their quiet skip behavior. Engine settings in headers and cell options are preserved as
+text and do not change eligibility. Supported independent neighbors can still format. Configuration,
+CLI, editor, and release work below remains unfinished.
 
 ### Shared formatter and ownership
 
@@ -310,9 +314,9 @@ edits. Copy unchanged gaps and formatted replacement bodies into one output buff
 order. Do not repeatedly replace text and then reuse stale offsets.
 
 Extract safe fenced blocks without requiring unrelated document syntax to pass a strict
-whole-document parse. Quietly skip unsupported containers, explicit engine overrides,
-unclosed fences, raw-content examples, and invalid R while allowing safe neighbors to format.
-The replacement plan owns the exact accepted limits. Do not add a fallback fence parser.
+whole-document parse. Quietly skip unsupported containers, unclosed fences, raw-content
+examples, and invalid R while allowing safe neighbors to format.
+The conversion plan owns the exact accepted limits. Do not add a fallback fence parser.
 
 Unexpected formatter failures, printer failures, and broken internal range invariants remain
 real errors. Unsupported document syntax does not add CLI warnings or editor diagnostics.
@@ -327,7 +331,7 @@ and reason in trace logs. `--check` uses the same formatting result as write mod
 
 | Input condition | Write mode | Check mode |
 | --- | --- | --- |
-| Any Tree-sitter error or missing node | Preserve the entire original input; success | Success |
+| Unrelated Markdown errors | Format safely recognized blocks; success | Failure only if output changes |
 | Safe blocks need formatting | Write formatted output; success | No write; failure status |
 | Only the options-to-code blank line needs changing | Write formatted output; success | Failure status |
 | Safe blocks already formatted; another R block is invalid | No R changes; success | Success |
@@ -434,7 +438,7 @@ hide failures. Use `just test`, not `cargo test`.
 | R content | Functions, comments, raw and multiline strings, empty and option-only bodies, suppression |
 | Options | Verbatim header, continuations, zero/one/many separator lines, option-only and skipped chunks |
 | Later `#|` | Ordinary comments after code or a separator, inside expressions, and string lookalikes |
-| Document errors | Any reported Tree-sitter error or missing node preserves every original byte |
+| Document errors | Unrelated Markdown errors do not reject safely recognized blocks |
 | Block rejection | Bad R beside good R in a clean document, unsafe prefixes, absent optional closers |
 | Preservation | YAML, Unicode, byte-order mark, unsupported languages, prose spaces, no final newline |
 | Endings | LF, CRLF, both mixed orders, explicit styles, no endings, ending-only edits, skipped blocks |
@@ -444,8 +448,8 @@ hide failures. Use `just test`, not `cargo test`.
 
 For every successful formatting fixture, format the output again and require no changes.
 Place a valid, poorly formatted R block beside malformed prose or containers, and confirm
-that any Tree-sitter error prevents all edits, including separator and line-ending changes.
-Test missing nodes independently from `ERROR` nodes and errors far from R blocks.
+that unrelated Markdown errors do not prevent safe edits. Keep incomplete-fence and unsafe-prefix
+checks distinct from the accepted unsupported-dialect fixtures.
 Cover CLI write, stdin, check mode, and editor requests.
 Assert that unchanged gaps match the input after permitted line-ending conversion, with the
 option separator included in the replacement range. Require that
@@ -476,9 +480,10 @@ creating a branch.
 
 - No Markdown selection formatting; whole-document formatting is the supported editor action.
 
-- Markdown, R Markdown, and Quarto share pulldown-cmark extraction, with no second fence parser.
+- Markdown, R Markdown, and Quarto share Biome Markdown extraction, with no second fence parser.
 
-- Unsupported chunks stay unchanged; unrelated document syntax does not reject safe chunks.
+- Unsupported dialect syntax can expose stored examples or hide safe chunks, as accepted in
+  the conversion plan; unrelated supported Markdown does not reject safe chunks.
 
 - Invalid R and unsafe blocks can stay unformatted while check succeeds.
 
@@ -489,12 +494,12 @@ creating a branch.
 
 - Keep the existing CRLF-anywhere automatic detection; its documented-rule mismatch is deferred.
 
-- Accept the bounded parser and raw-content limits recorded in the replacement plan; do not
+- Accept the bounded parser and raw-content limits recorded in the conversion plan; do not
   add an alternate parser or an R option evaluator to recover those chunks.
 
 - Custom editor extensions need editor file associations; Air does not manage arbitrary IDs.
 
-- No Rowan adapter, Pandoc serializer, external formatters, or formatting of other languages.
+- No general Rowan formatting adapter, Pandoc serializer, external formatters, or formatting of other languages.
 
 ---
 

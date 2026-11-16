@@ -1,6 +1,6 @@
 ---
 source: crates/air_formatter_test/src/snapshot_builder.rs
-info: metadata/toml.md
+info: metadata/unclosed_toml.md
 ---
 
 # Input
@@ -11,12 +11,6 @@ example = """
 ```r
 x=1
 ```
-"""
-+++
-
-```r
-y=2
-```
 ````
 
 
@@ -26,12 +20,6 @@ y=2
 +++
 example = """
 ```r
-x=1
-```
-"""
-+++
-
-```r
-y = 2
+x = 1
 ```
 ````

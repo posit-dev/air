@@ -22,7 +22,8 @@ y=2
 ````md
 ```{r}
 #| engine: python
-x=1
+
+x = 1
 ```
 
 ```r

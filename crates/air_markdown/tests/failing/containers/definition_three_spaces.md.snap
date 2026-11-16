@@ -1,0 +1,39 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: containers/definition_three_spaces.md
+---
+
+# Input
+
+````md
+<!-- Biome does not support definition lists. -->
+
+Term
+: Description
+
+   ```r
+   x=1
+   ```
+
+```r
+y=2
+```
+````
+
+
+# Output
+
+````md
+<!-- Biome does not support definition lists. -->
+
+Term
+: Description
+
+   ```r
+   x=1
+   ```
+
+```r
+y = 2
+```
+````

@@ -12,22 +12,23 @@ for a standalone R file.
 
 ## Extraction
 
-The dependency is **pulldown-cmark 0.13.6**, with default features disabled. Air uses fenced
-code events, source offsets, and effective text events. Metadata, footnote, definition-list,
-and math extensions help recognize regions that must be preserved. No Markdown renderer,
-Tree-sitter runtime, generated C parser, or external document tool is needed.
+Air uses Biome's Markdown parser and syntax crates at revision
+`8c43bc0b620e0db4ec841ae20756acedcead9599`, matching the workspace's other Biome crates.
+Initial YAML frontmatter is enabled; GFM and MDX are off. No Markdown formatter or external
+document tool is needed.
 
-The parser reads the original input. A leading BOM is excluded from parsing and accounted
-for in source offsets. Each candidate must have a real matching closing fence before its
-body can be replaced. Backticks and tildes work, including longer closers and a final closer
-without a newline. Outer code examples are consumed as complete blocks.
+The parser reads the original input, including its BOM. Opening and optional closing fence
+tokens establish the body boundaries in the original physical lines. Each candidate needs a
+real matching closer before its body can be replaced. Backticks and tildes work, including
+longer closers, trailing tabs, and a final closer without a newline. Both complete fence lines
+retain their bytes apart from the configured line ending. Outer code examples are complete blocks.
 
-Text-event ranges identify which body prefixes belong to the document. Extracted lines borrow
-their original text and retain spaces supplied by partially consumed tabs. Air does not infer
-indentation from the R body: spaces inside a multiline string can be meaningful data.
-Newly printed lines use the opening container's continuation prefix, with list markers
-replaced by spaces. Quotes, ordinary lists, nested combinations, callouts, and fenced divs
-are covered by the permanent fixtures.
+Source lines and parsed quote depth identify body prefixes. Extracted lines borrow their
+original text and retain spaces left by partially consumed tabs, using four-column tab stops.
+Air does not infer indentation from the R body: spaces inside a multiline string can be data.
+Newly printed lines use the opening container's continuation prefix, with list markers replaced
+by spaces. Quotes, ordinary lists, nested combinations, callouts, and fenced divs have fixtures.
+Uncertain extraction quietly leaves the candidate alone.
 
 Extraction tests reuse individual container inputs from `tests/specs/`. They check effective
 R text, continuation prefixes, original body ranges, and extraction after restoration.
@@ -41,8 +42,9 @@ rules. Ordinary `r` fences and Pandoc fences whose first class is `.r` are also 
 Language matching ignores ASCII case. Headers, labels, attributes, and fence lines retain
 their original text apart from the configured document line ending.
 
-Invalid R, missing closing fences, unsupported containers, explicit engine overrides, and
-skip-file directives leave that block unchanged. Safe neighboring blocks can still format.
+Invalid R, missing closing fences, unsupported containers, and skip-file directives leave
+that block unchanged. Safe neighboring blocks can still format when Biome recognizes their
+boundaries.
 Unrelated document syntax does not reject the whole document. Deliberate skips have trace
 reasons; they do not produce user-facing warnings. Statement suppression and resolved R
 settings work as in plain R.
@@ -59,32 +61,35 @@ tests check restored R, string values, surrounding document text, and repeated f
 
 | Input | Behavior |
 | --- | --- |
-| Chunks in footnotes or definition lists | Leave these chunks unchanged |
+| Definition lists and footnotes | No general dialect support; working examples remain tested |
+| Later YAML and TOML metadata | Stored fence examples may format; unmatched fences may hide later chunks |
+| Quoted lists with a tab after `>` | Biome can miss a closing fence; leave that candidate unchanged |
 | Backtick-containing headers rejected by CommonMark | Leave these chunks unchanged |
-| Closing fences with trailing tabs | Leave these chunks unchanged at the selected parser version |
-| Explicit header or leading cell `engine` options | Conservatively skip, including overrides back to R |
-| Option values containing an `engine=` lookalike | Conservatively skip without evaluating R expressions |
-| HTML examples and metadata | Preserve their fence-looking content |
+| Header or leading cell `engine` options | Preserve as text; format eligible bodies as R without interpreting the option |
+| HTML examples and initial YAML frontmatter | Preserve their fence-looking content |
 | Standalone display math and line-leading TeX environments | Exclude affected chunks from formatting |
 | Unclosed raw regions | Preserve the remaining content |
 
 Raw-content exclusions cover standalone `$$`, `\[` / `\]`, and line-leading
 `\begin{...}` / `\end{...}` environments, including same-named nesting. Marker-looking
-text inside parser-confirmed code, HTML, and metadata does not start an exclusion. This is a
+text inside parser-confirmed code, HTML, and initial frontmatter does not start an exclusion.
+This is a
 bounded preservation rule; it does not establish full Pandoc, math, TeX, or custom-renderer
-compatibility. Global knitr engine state and option expressions are not evaluated.
+compatibility. Engine settings and option expressions are not evaluated.
 
 ## Tests
 
 Each input under `tests/specs/` has a neighboring `.md.snap` showing the full input and output.
-The 112 inputs cover all 119 named exploration cases and two additional regressions. Six
-CRLF cases share their LF input, and three identical case pairs share one fixture each.
+The [fixture map](tests/FIXTURES.md) accounts for the original and conversion investigations.
+There are 116 active inputs and 13 inactive inputs under `tests/failing/`.
 Each fixture runs with LF, CRLF, and mixed input endings against both LF and CRLF output
 settings, with exact byte comparisons and an unchanged second formatting result.
 
-Unit tests independently check intended normal and raw R string values across 72 container
+Unit tests independently check intended normal and raw R string values across 136 container
 and ending combinations, 2,000 partial documents, BOMs, final newlines, cell options, settings,
 suppression, and checked replacement ranges. The quoted-list CRLF regression is active.
+The inactive fixtures retain wanted output for
+known limits; the fixture map explains how to restore them after an upgrade or support decision.
 
 Run `just test -p air_markdown` and use the existing Insta review workflow for snapshot changes.
 Adding a fixture registers a separately runnable test on the next build. Shared snapshot

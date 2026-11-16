@@ -242,7 +242,7 @@ fn extraction_and_restoration_preserve_effective_r() {
         let blocks = parse::blocks(&source).unwrap();
         assert_eq!(blocks.len(), 1);
         let block = &blocks[0];
-        assert_eq!(block.language, parse::Language::ExecutableR);
+        assert_eq!(block.kind, parse::Kind::Executable);
         assert_eq!(&block.prefix, prefix);
         assert_eq!(&source[block.body.clone()], format!("{prefix}x=1\n"));
         assert_eq!(block_source(block).as_deref(), Some("x=1\n"));
@@ -493,6 +493,14 @@ fn generated_prefixes_preserve_effective_r_strings() {
         ("> - ", ">   "),
         ("- - ", "    "),
         ("-\t", "\t"),
+        (">\t", ">\t"),
+        ("- > ", "  > "),
+        ("12. > ", "    > "),
+        ("> 1. ", ">    "),
+        ("- > - ", "  >   "),
+        ("> - > ", ">   > "),
+        ("  > ", "  > "),
+        (">   ", ">   "),
     ];
     let bodies = [
         "x=\"first\n    second\n third\n\n\tlast\"\ny=2\n",
@@ -504,7 +512,7 @@ fn generated_prefixes_preserve_effective_r_strings() {
         for body in bodies {
             for crlf in [false, true] {
                 let source = format!(
-                    "{opener}````{{r label, echo=FALSE}}\n{}{prefix}````\n",
+                    "{opener}````{{r label, echo=FALSE}}\n{}{prefix}````\n\n```r\nneighbor=2\n```\n",
                     body.split_inclusive('\n')
                         .map(|line| format!("{prefix}{line}"))
                         .collect::<String>()
@@ -515,7 +523,7 @@ fn generated_prefixes_preserve_effective_r_strings() {
                     source
                 };
                 let blocks = parse::blocks(&source).unwrap();
-                assert_eq!(blocks.len(), 1);
+                assert_eq!(blocks.len(), 2);
                 let before = parse::source(blocks[0].lines.as_ref().unwrap());
                 assert_eq!(
                     strings(&before.replace("\r\n", "\n")),
@@ -523,6 +531,7 @@ fn generated_prefixes_preserve_effective_r_strings() {
                     "input {opener:?}"
                 );
                 let output = format(&source, default_options());
+                assert!(output.contains("neighbor = 2"));
                 assert_ne!(output, source);
                 let blocks = parse::blocks(&output).unwrap();
                 let after = parse::source(blocks[0].lines.as_ref().unwrap());
@@ -577,15 +586,31 @@ fn generated_partial_documents_do_not_panic_or_change_twice() {
 #[test]
 fn accepted_skips_preserve_a_safe_neighbor() {
     for skipped in [
-        include_str!("../tests/specs/fences/closer_trailing_tab.md"),
         include_str!("../tests/specs/headers/backtick_caption.md"),
         include_str!("../tests/specs/headers/backtick_option_name.md"),
-        include_str!("../tests/specs/options/engine_python.md"),
-        include_str!("../tests/specs/options/engine_r.md"),
-        include_str!("../tests/specs/options/engine_quoted_key.md"),
-        include_str!("../tests/specs/options/engine_inside_caption.md"),
     ] {
         let source = format!("```r\nneighbor=2\n```\n\n{skipped}");
         check(&source, &source.replace("neighbor=2", "neighbor = 2"));
+    }
+}
+
+#[test]
+fn trailing_tab_closer_and_neighbor_are_formatted() {
+    let input = include_str!("../tests/specs/fences/closer_trailing_tab.md");
+    let source = format!("{input}\n```r\nneighbor=2\n```");
+    let expected = source
+        .replace("x=1", "x = 1")
+        .replace("neighbor=2", "neighbor = 2");
+    for source in [source.clone(), source.replace('\n', "\r\n")] {
+        for ending in [LineEnding::Lf, LineEnding::Crlf] {
+            assert_eq!(
+                format(&source, default_options().with_line_ending(ending)),
+                if ending == LineEnding::Crlf {
+                    expected.replace('\n', "\r\n")
+                } else {
+                    expected.clone()
+                }
+            );
+        }
     }
 }

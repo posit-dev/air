@@ -1,0 +1,39 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: metadata/toml_unmatched_fence.md
+---
+
+# Input
+
+````md
+<!-- Biome does not support this metadata block. -->
+
++++
+example = """
+```r
+x=1
+"""
++++
+
+```r
+y=2
+```
+````
+
+
+# Output
+
+````md
+<!-- Biome does not support this metadata block. -->
+
++++
+example = """
+```r
+x=1
+"""
++++
+
+```r
+y = 2
+```
+````

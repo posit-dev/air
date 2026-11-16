@@ -8,7 +8,7 @@ use biome_formatter::FormatOptions;
 use settings::LineEnding;
 
 use crate::parse::Block;
-use crate::parse::Language;
+use crate::parse::Kind;
 
 mod parse;
 
@@ -52,13 +52,10 @@ pub fn format_source(
 }
 
 fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String>, FormatError> {
-    if block.language == Language::Other {
-        return Ok(None);
-    }
     let Some(lines) = &block.lines else {
         return Ok(None);
     };
-    let header_len = if block.language == Language::ExecutableR {
+    let header_len = if block.kind == Kind::Executable {
         lines
             .iter()
             .take_while(|line| line.leading_spaces == 0 && line.text.starts_with("#|"))
