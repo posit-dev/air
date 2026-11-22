@@ -43,9 +43,10 @@ rules.
 Language matching ignores ASCII case. Headers, labels, attributes, and fence lines retain
 their original text apart from the configured document line ending.
 
-Invalid R, missing closing fences, unsupported containers, and skip-file directives leave
-that block unchanged. Safe neighboring blocks can still format when Biome recognizes their
-boundaries.
+Invalid R, missing closing fences, and unsupported containers leave that block unchanged.
+Skip-file directives preserve the extracted R code while document prefixes and the blank line
+after cell options still normalize. Safe neighboring blocks can still format when Biome
+recognizes their boundaries.
 Unrelated document syntax does not reject the whole document. Deliberate skips have trace
 reasons; they do not produce user-facing warnings. Statement suppression and resolved R
 settings work as in plain R.

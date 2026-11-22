@@ -1,9 +1,7 @@
 use std::ops::Range;
 
-use air_r_formatter::comments_ext::CommentsExt;
 use air_r_formatter::context::RFormatOptions;
 use air_r_parser::RParserOptions;
-use biome_formatter::CstFormatContext;
 use biome_formatter::FormatOptions;
 use settings::LineEnding;
 
@@ -81,17 +79,6 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
     }
     let formatted = air_r_formatter::format_node(options.clone(), &parsed.syntax())
         .map_err(FormatError::Format)?;
-    if formatted
-        .context()
-        .comments()
-        .has_skip_file_directive(&parsed.tree())
-    {
-        tracing::trace!(
-            offset = block.body.start,
-            "Skipping suppressed R code block"
-        );
-        return Ok(None);
-    }
     let formatted = formatted.print().map_err(FormatError::Print)?.into_code();
     if header_len == 0 && block.prefix.is_empty() {
         return Ok(Some(formatted));
