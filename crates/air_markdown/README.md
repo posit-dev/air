@@ -35,10 +35,11 @@ R text, continuation prefixes, original body ranges, and extraction after restor
 
 ## Formatting and preservation
 
-Executable `{r}` fences accept traditional labels and comma-style options. They preserve
+Eligible fences include executable `{r}` fences with traditional labels and comma-style
+options, ordinary `r` fences, and Pandoc fences whose first class is `.r`. All preserve
 contiguous leading `#|` option lines verbatim. A successfully formatted block with both options
 and code gets exactly one blank line between them. Later `#|` lines use ordinary R comment
-rules. Ordinary `r` fences and Pandoc fences whose first class is `.r` are also eligible.
+rules.
 Language matching ignores ASCII case. Headers, labels, attributes, and fence lines retain
 their original text apart from the configured document line ending.
 

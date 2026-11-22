@@ -8,15 +8,8 @@ use biome_rowan::AstNode;
 
 use crate::FormatError;
 
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) enum Kind {
-    Executable,
-    Fenced,
-}
-
 pub(crate) struct Block<'a> {
     pub(crate) body: Range<usize>,
-    pub(crate) kind: Kind,
     pub(crate) lines: Option<Vec<Line<'a>>>,
     pub(crate) prefix: String,
 }
@@ -67,13 +60,13 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
     for fence in root.descendants().filter_map(MdFencedCodeBlock::cast) {
         let opening = fence.l_fence().map_err(|_| FormatError::Range)?;
         let start = usize::from(opening.text_trimmed_range().start());
-        let Some(kind) = kind(&fence.info_string()) else {
+        if !is_r(&fence.info_string()) {
             tracing::trace!(
                 offset = start,
                 "Skipping code block without an eligible R header"
             );
             continue;
-        };
+        }
         let body_start = line_end(source, start);
         let closing = fence.r_fence();
         let body_end = closing.as_ref().map_or_else(
@@ -95,7 +88,6 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
             .collect();
         let mut block = Block {
             body: body.clone(),
-            kind,
             lines: None,
             prefix,
         };
@@ -252,27 +244,30 @@ fn opaque_ranges(source: &str, protected: &[Range<usize>]) -> Vec<Range<usize>> 
     ranges
 }
 
-fn kind(header: &str) -> Option<Kind> {
+fn is_r(header: &str) -> bool {
     let header = header.trim_matches([' ', '\t', '\r', '\n']);
     if header.eq_ignore_ascii_case("r") {
-        return Some(Kind::Fenced);
+        return true;
     }
-    let attributes = header
+    let Some(attributes) = header
         .strip_prefix('{')
-        .and_then(|header| header.strip_suffix('}'))?;
+        .and_then(|header| header.strip_suffix('}'))
+    else {
+        return false;
+    };
     let attributes = attributes.trim_start_matches([' ', '\t']);
     let token = attributes
         .split(|ch: char| ch.is_ascii_whitespace() || ch == ',')
         .next()
         .unwrap_or("");
     if token.eq_ignore_ascii_case("r") {
-        return Some(Kind::Executable);
+        return true;
     }
     if !(token.starts_with('#')
         || token.starts_with('.')
         || token.contains('=') && !token.starts_with('='))
     {
-        return None;
+        return false;
     }
     let mut quote = None;
     let mut escaped = false;
@@ -292,9 +287,7 @@ fn kind(header: &str) -> Option<Kind> {
             quote.is_none() && ch.is_ascii_whitespace()
         })
         .find(|token| token.starts_with('.'));
-    class
-        .is_some_and(|class| class.eq_ignore_ascii_case(".r"))
-        .then_some(Kind::Fenced)
+    class.is_some_and(|class| class.eq_ignore_ascii_case(".r"))
 }
 
 fn slice(source: &str, range: Range<usize>) -> Result<&str, FormatError> {
