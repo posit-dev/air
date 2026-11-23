@@ -1,13 +1,10 @@
 use std::ops::Range;
 
-use biome_markdown_parser::MarkdownParserOptions;
-use biome_markdown_parser::parse_markdown;
-use biome_markdown_syntax::MdFencedCodeBlock;
 use biome_rowan::AstNode;
 
 use crate::FormatError;
 
-pub(crate) struct Block<'a> {
+pub(crate) struct BlockBody<'a> {
     /// Range of the code block body
     range: Range<usize>,
 
@@ -19,7 +16,7 @@ pub(crate) struct Block<'a> {
     prefix: String,
 }
 
-impl<'a> Block<'a> {
+impl<'a> BlockBody<'a> {
     pub(crate) fn range(&self) -> &Range<usize> {
         &self.range
     }
@@ -33,10 +30,10 @@ impl<'a> Block<'a> {
     }
 }
 
-pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
-    let parsed = parse_markdown(
+pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatError> {
+    let parsed = biome_markdown_parser::parse_markdown(
         source,
-        MarkdownParserOptions::default().with_frontmatter(true),
+        biome_markdown_parser::MarkdownParserOptions::default().with_frontmatter(true),
     );
 
     if parsed.has_errors() {
@@ -51,9 +48,12 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
     }
 
     let root = parsed.syntax();
-    let mut blocks = Vec::new();
+    let mut block_bodies = Vec::new();
 
-    for fenced_code_block in root.descendants().filter_map(MdFencedCodeBlock::cast) {
+    for fenced_code_block in root
+        .descendants()
+        .filter_map(biome_markdown_syntax::MdFencedCodeBlock::cast)
+    {
         // A missing opening fence should be impossible, biome needs one to even
         // recognize a code block
         let opening = fenced_code_block
@@ -100,13 +100,14 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
                 }
             })
             .collect();
-        blocks.push(Block {
+        block_bodies.push(BlockBody {
             range: body_range,
             lines,
             prefix,
         });
     }
-    Ok(blocks)
+
+    Ok(block_bodies)
 }
 
 fn indentation(prefix: &str) -> usize {

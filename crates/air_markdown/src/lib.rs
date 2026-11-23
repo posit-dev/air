@@ -6,7 +6,7 @@ use biome_formatter::FormatOptions;
 use biome_parser::diagnostic::ParseDiagnostic;
 use settings::LineEnding;
 
-use crate::parse::Block;
+use crate::parse::BlockBody;
 
 mod parse;
 #[cfg(test)]
@@ -34,14 +34,14 @@ pub fn format_source(
     source: &str,
     options: RFormatOptions,
 ) -> Result<FormattedSource, FormatError> {
-    let blocks = parse::blocks(source)?;
+    let block_bodies = parse::block_bodies(source)?;
 
-    let mut replacements = Vec::with_capacity(blocks.len());
+    let mut replacements = Vec::with_capacity(block_bodies.len());
 
-    for block in blocks {
-        if let Some(text) = format_block(&block, &options)? {
+    for block_body in block_bodies {
+        if let Some(text) = format_block_body(&block_body, &options)? {
             replacements.push(Replacement {
-                range: block.range().clone(),
+                range: block_body.range().clone(),
                 text,
             });
         }
@@ -56,8 +56,11 @@ pub fn format_source(
     }
 }
 
-fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String>, FormatError> {
-    let lines = block.lines();
+fn format_block_body(
+    block_body: &BlockBody,
+    options: &RFormatOptions,
+) -> Result<Option<String>, FormatError> {
+    let lines = block_body.lines();
 
     let n_code_option_lines = lines
         .iter()
@@ -96,7 +99,7 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
     // - No prefix (i.e. a top-level code chunk aligned on the far left)
     // then we can just return the formatted result immediately without an extra
     // string allocation
-    if n_code_option_lines == 0 && block.prefix().is_empty() {
+    if n_code_option_lines == 0 && block_body.prefix().is_empty() {
         return Ok(Some(formatted));
     }
 
@@ -105,18 +108,18 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
 
     for line in &lines[..n_code_option_lines] {
         // Push code option lines (verbatim, but with normalized prefix!)
-        out.push_str(block.prefix());
+        out.push_str(block_body.prefix());
         push_with_line_ending(&mut out, line, line_ending.into());
     }
     if n_code_option_lines > 0 && !formatted.is_empty() {
         // Push exactly 1 blank line between code options and code
         // (but we must have both code options and code before we push this)
-        out.push_str(block.prefix());
+        out.push_str(block_body.prefix());
         out.push_str(line_ending.as_str());
     }
     for line in formatted.split_inclusive('\n') {
         // Push code lines with normalized prefix
-        out.push_str(block.prefix());
+        out.push_str(block_body.prefix());
         out.push_str(line);
     }
 
