@@ -9,7 +9,7 @@ info: containers/tabbed_list_continuation.md
 - tabbed
 
 	```{r}
-	x=1
+	x<-1
 	```
 ````
 
@@ -20,6 +20,6 @@ info: containers/tabbed_list_continuation.md
 - tabbed
 
 	```{r}
-	x = 1
+	x <- 1
 	```
 ````

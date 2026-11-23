@@ -1,0 +1,87 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: strings/prefixes/list_quote_list.md
+---
+
+# Input
+
+`````md
+- > - ````{r label, echo=FALSE}
+  >   x<-"first
+  >       second
+  >    third
+  >   
+  >   	last"
+  >   y<-2
+  >   ````
+
+- > - ````{r label, echo=FALSE}
+  >   x<-r"(first
+  >       second
+  >    third
+  >   
+  >   	last)"
+  >   y<-2
+  >   ````
+
+- > - ````{r label, echo=FALSE}
+  >   x<-r"(first
+  >   ```
+  >   ~~~
+  >   last)"
+  >   y<-2
+  >   ````
+
+- > - ````{r label, echo=FALSE}
+  >   x<-r"(
+  >   ```
+  >   )"
+  >   y<-2
+  >   ````
+
+```r
+neighbor<-2
+```
+`````
+
+
+# Output
+
+`````md
+- > - ````{r label, echo=FALSE}
+  >   x <- "first
+  >       second
+  >    third
+  >   
+  >   	last"
+  >   y <- 2
+  >   ````
+
+- > - ````{r label, echo=FALSE}
+  >   x <- r"(first
+  >       second
+  >    third
+  >   
+  >   	last)"
+  >   y <- 2
+  >   ````
+
+- > - ````{r label, echo=FALSE}
+  >   x <- r"(first
+  >   ```
+  >   ~~~
+  >   last)"
+  >   y <- 2
+  >   ````
+
+- > - ````{r label, echo=FALSE}
+  >   x <- r"(
+  >   ```
+  >   )"
+  >   y <- 2
+  >   ````
+
+```r
+neighbor <- 2
+```
+`````

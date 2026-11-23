@@ -1,0 +1,35 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: options/invalid_r.md
+---
+
+# Input
+
+````md
+```{r}
+#| echo: false
+
+
+x=(
+```
+
+```r
+y<-2
+```
+````
+
+
+# Output
+
+````md
+```{r}
+#| echo: false
+
+
+x=(
+```
+
+```r
+y <- 2
+```
+````

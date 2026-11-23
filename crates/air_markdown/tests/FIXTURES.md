@@ -3,6 +3,50 @@
 Paths below are relative to this directory. `specs/` inputs run normally. `failing/` inputs
 preserve wanted output but are outside the test runner's glob.
 
+## Unit test migration
+
+The former `src/test.rs` tests were reviewed in their original order below. Formatting
+examples now live beside their input/output snapshots. Header recognition already has its
+own fixtures, so each formatting case does not need to repeat every header and separator
+combination. The runner formats each file exactly as read and checks that formatting the
+result again changes nothing. Focused tests in `src/test.rs` use explicit `\r\n` strings for
+CRLF and mixed endings, so Git cannot change those test inputs.
+
+| # | Former test | Decision and coverage |
+| --- | --- | --- |
+| 1 | `cell_options_preserve_text_and_normalize_separators` | Moved to [options/separators.md](specs/options/separators.md): absent, single, and repeated blank separators |
+| 2 | `empty_and_option_only_blocks_remove_blank_lines` | Moved to [options/empty_blocks.md](specs/options/empty_blocks.md): empty bodies, whitespace, options, and trailing blanks |
+| 3 | `option_only_blocks_normalize_document_prefixes` | Moved to [options/option_only_prefixes.md](specs/options/option_only_prefixes.md): indented, tabbed-list, quoted, and quoted-list options |
+| 4 | `invalid_blocks_keep_their_separators` | Moved to [options/invalid_r.md](specs/options/invalid_r.md), including a safe neighboring block |
+| 5 | `suppressed_r_still_normalizes_option_separators` | Moved to [options/suppression.md](specs/options/suppression.md): skip-file, generated-file, and statement suppression |
+| 6 | `later_options_are_r_comments` | Moved to [options/later_options.md](specs/options/later_options.md): later options follow ordinary R comment and string rules |
+| 7 | `indentation_is_not_inferred_from_the_r_body` | Moved to [containers/body_indentation.md](specs/containers/body_indentation.md) |
+| 8 | `document_endings_and_final_newline` | Moved readable examples to `preservation/{final_newline,no_line_endings,empty_document}.md`; BOM coverage already exists in [metadata/bom_yaml.md](specs/metadata/bom_yaml.md). A focused `missing_final_newline_is_preserved` unit test checks exact ending bytes |
+| 9 | `resolved_r_settings_are_used` | Moved to [settings/indent_style_and_line_width.md](specs/settings/indent_style_and_line_width.md), with tab and width settings in a leading `options` comment |
+| 10 | `replacement_ranges_are_checked` | Kept as a unit test: Markdown inputs cannot supply reversed, overlapping, out-of-bounds, or split-character replacement ranges |
+| 11 | `extraction_and_restoration_preserve_effective_r` | Removed duplicate internal checks. Existing `containers/` snapshots already cover all nine inputs through the public formatter |
+| 12 | `parser_continuations_cover_blank_lines_and_tabs` | Moved to [containers/blank_lines_and_tabs.md](specs/containers/blank_lines_and_tabs.md). Existing [tabbed_list_continuation.md](specs/containers/tabbed_list_continuation.md) and the quoted-list blank-prefix fixture cover the remaining inputs |
+| 13 | `surrounding_text_is_preserved` | Moved to [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), including Unicode and text after multiple container blocks |
+| 14 | `options_on_non_r_fences_are_preserved` | Moved to [options/non_r.md](specs/options/non_r.md) |
+| 15 | `tables_and_persistent_breaks_match_plain_r` | Moved to [settings/persistent_breaks_respect.md](specs/settings/persistent_breaks_respect.md) and [settings/persistent_breaks_ignore.md](specs/settings/persistent_breaks_ignore.md), with the chosen settings in leading `options` comments |
+| 16 | `quoted_list_with_short_blank_prefix_and_crlf` | The [containers/quoted_list_blank_prefix.md](specs/containers/quoted_list_blank_prefix.md) snapshot isolates the prefix change with already formatted R. A focused unit test checks CRLF input against both CRLF and LF output |
+| 17 | `mixed_endings_in_options_skipped_blocks_and_strings` | Kept as a focused unit test with explicit mixed-ending input and exact expected output for both LF and CRLF. It also checks a lone final carriage return |
+| 18 | `normalizes_document_indentation_when_r_is_unchanged` | Moved to eight separate snapshots in `specs/containers/unchanged_prefixes/` so neighboring list syntax cannot change what each example means |
+| 19 | `skipped_blocks_keep_uneven_document_indentation` | Moved to [preservation/uneven_skipped_prefixes.md](specs/preservation/uneven_skipped_prefixes.md) |
+| 20 | `partial_tabs_skip_the_chunk_and_preserve_a_safe_neighbor` | Expanded [preservation/partial_tab.md](specs/preservation/partial_tab.md) with all five partial-tab cases and a safe neighbor |
+| 21 | `indented_strings_can_contain_fence_markers` | Moved to [strings/indented_fence_markers.md](specs/strings/indented_fence_markers.md) for normal and raw strings |
+| 22 | `generated_prefixes_preserve_effective_r_strings` | Replaced the generator with 17 readable fixtures in `specs/strings/prefixes/`, each retaining all four string bodies and a safe neighbor. Snapshots show exact expected text instead of comparing parser tokens |
+| 23 | `generated_partial_documents_do_not_panic_or_change_twice` | Removed the 2,000-document random sweep. It was a general stress test rather than a named Markdown behavior; each real fixture still checks repeat formatting |
+| 24 | `accepted_skips_preserve_a_safe_neighbor` | Added the neighbor to existing [backtick_caption.md](specs/headers/backtick_caption.md) and [backtick_option_name.md](specs/headers/backtick_option_name.md) snapshots |
+| 25 | `trailing_tab_closer_and_neighbor_are_formatted` | Added the neighbor to existing [closer_trailing_tab.md](specs/fences/closer_trailing_tab.md), retaining its missing final newline |
+
+Settings fixtures run through the same snapshot runner. A small helper reads their leading
+`options` comment as TOML and resolves settings exactly as the R formatter tests do.
+The complete file, including that comment, is formatted without changing the input first.
+The range test keeps direct assertions because its purpose is to reject broken internal
+replacement data. Line-ending tests keep direct assertions because snapshot code fences can
+hide final newline differences. No generated input variations or random-input tests remain.
+
 ## Original investigation
 
 The 119 named cases share 110 inputs. Six ending variants and three identical input pairs
@@ -28,29 +72,31 @@ settings are preserved as text and do not change eligibility. The two extra orig
 
 All 124 cases from the conversion investigation are mapped below. The standalone experiment
 and its evidence were deleted at Davis’s request after coverage moved into production tests. Container rows cover bodies 0–2 (normal string, raw string, raw string
-with fence markers), each with LF and CRLF. The generated test also covers body 3, an
-additional raw string with fence markers, and checks string tokens independently.
+with fence markers), originally checked with both LF and CRLF. The snapshots retain each
+container and all four string bodies at the fixture's stored line endings. CRLF and mixed-ending
+behavior now have focused unit tests rather than repeating a generated matrix for every
+container. The full expected string text is visible in each snapshot.
 
 | Conversion cases | Permanent check |
 | --- | --- |
-| Container '', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '  ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '> ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '>\t', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '> > ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '- ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '12. ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '- - ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '> - ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '- > ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '12. > ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '> 1. ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '- > - ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '> - > ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '  > ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
-| Container '>   ', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
+| Container '', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/top_level.md` |
+| Container '  ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/indented.md` |
+| Container '> ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/quote.md` |
+| Container '>\t', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/tabbed_quote.md` |
+| Container '> > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/nested_quote.md` |
+| Container '- ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/list.md` |
+| Container '12. ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/ordered_list.md` |
+| Container '- - ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/nested_list.md` |
+| Container '> - ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/quoted_list.md` |
+| Container '- > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/list_quote.md` |
+| Container '12. > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/ordered_list_quote.md` |
+| Container '> 1. ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/quote_ordered_list.md` |
+| Container '- > - ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/list_quote_list.md` |
+| Container '> - > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/quote_list_quote.md` |
+| Container '  > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/indented_quote.md` |
+| Container '>   ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/wide_quote.md` |
 | Container '>\t- ', bodies 0–2, LF/CRLF (6 cases) | `failing/containers/tabbed_quoted_list.md` |
-| Container '-\t', bodies 0–2, LF/CRLF (6 cases) | `generated_prefixes_preserve_effective_r_strings` in `../src/test.rs` |
+| Container '-\t', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/tabbed_list.md` |
 | unclosed TOML | `specs/metadata/unclosed_toml.md` |
 | unclosed later YAML | `specs/metadata/unclosed_later_yaml.md` |
 | later YAML ends dots | `failing/metadata/later_yaml_dots.md` |
@@ -70,10 +116,10 @@ additional raw string with fence markers, and checks string tokens independently
 
 ## Known limits and restoration
 
-There are 13 inactive inputs: eight unsupported metadata examples, four unsupported
-definition-list examples, and one quoted-list/tab bug. The tab fixture combines all three
-string bodies; the normal fixture runner supplies LF, CRLF, and mixed-ending variants when
-it is restored. Its cause and minimal reproduction are in the
+There are 22 inactive inputs: eight unsupported metadata examples, four unsupported
+definition-list examples, one quoted-list/tab bug, and nine raw-content examples. The tab fixture combines all three
+string bodies. When restoring it, also check the quoted-list CRLF regression in
+`src/test.rs`. Its cause and minimal reproduction are in the
 [local upstream issue draft](../../../plans/biome-upstream-issues/quoted-list-tab-fence.md).
 No issue has been filed; add the real upstream URL here after a human files it.
 

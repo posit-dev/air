@@ -1,0 +1,25 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: containers/quoted_list_blank_prefix.md
+---
+
+# Input
+
+````md
+> - ```r
+>   x <- 1
+>
+>   y <- 2
+>   ```
+````
+
+
+# Output
+
+````md
+> - ```r
+>   x <- 1
+>   
+>   y <- 2
+>   ```
+````

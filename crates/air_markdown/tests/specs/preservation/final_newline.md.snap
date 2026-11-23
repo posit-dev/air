@@ -1,0 +1,27 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/final_newline.md
+---
+
+# Input
+
+````md
+prose  
+
+```r
+x<-1
+```
+end
+````
+
+
+# Output
+
+````md
+prose  
+
+```r
+x <- 1
+```
+end
+````

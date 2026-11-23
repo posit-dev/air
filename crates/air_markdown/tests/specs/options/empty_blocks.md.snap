@@ -1,0 +1,51 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: options/empty_blocks.md
+---
+
+# Input
+
+````md
+```{r}
+```
+
+```r
+
+```
+
+```{.r}
+  
+```
+
+```{r}
+#| echo: false
+```
+
+```r
+#| echo: false
+
+
+```
+````
+
+
+# Output
+
+````md
+```{r}
+```
+
+```r
+```
+
+```{.r}
+```
+
+```{r}
+#| echo: false
+```
+
+```r
+#| echo: false
+```
+````

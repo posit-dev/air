@@ -1,0 +1,59 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: containers/blank_lines_and_tabs.md
+---
+
+# Input
+
+````md
+- ```{r}
+  x<-1
+
+  y<-2
+  ```
+
+- ```{r}
+  x<-1
+ 
+  y<-2
+  ```
+
+> ```{r}
+> x<-1
+>
+> y<-2
+> ```
+
+  ```{r}
+  	x<-1
+ y<-2
+  ```
+````
+
+
+# Output
+
+````md
+- ```{r}
+  x <- 1
+  
+  y <- 2
+  ```
+
+- ```{r}
+  x <- 1
+  
+  y <- 2
+  ```
+
+> ```{r}
+> x <- 1
+> 
+> y <- 2
+> ```
+
+  ```{r}
+  x <- 1
+  y <- 2
+  ```
+````

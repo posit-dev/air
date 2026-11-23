@@ -1,0 +1,27 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: containers/unchanged_prefixes/tabbed_suppressed.md
+---
+
+# Input
+
+````md
+- Example
+
+	```r
+  # fmt: skip file
+  x=1
+	```
+````
+
+
+# Output
+
+````md
+- Example
+
+	```r
+	# fmt: skip file
+	x=1
+	```
+````

@@ -1,0 +1,62 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: options/separators.md
+---
+
+# Input
+
+````md
+```{r}
+#|  label: a
+#| echo: false
+#|
+x<-1
+```
+
+```r
+#|  label: a
+#| echo: false
+#|
+
+x<-1
+```
+
+```{.r}
+#|  label: a
+#| echo: false
+#|
+
+
+
+x<-1
+```
+````
+
+
+# Output
+
+````md
+```{r}
+#|  label: a
+#| echo: false
+#|
+
+x <- 1
+```
+
+```r
+#|  label: a
+#| echo: false
+#|
+
+x <- 1
+```
+
+```{.r}
+#|  label: a
+#| echo: false
+#|
+
+x <- 1
+```
+````

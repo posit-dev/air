@@ -30,8 +30,8 @@ Newly printed lines use the opening container's continuation prefix, with list m
 by spaces. Quotes, ordinary lists, nested combinations, callouts, and fenced divs have fixtures.
 Uncertain extraction quietly leaves the candidate alone.
 
-Extraction tests reuse individual container inputs from `tests/specs/`. They check effective
-R text, continuation prefixes, original body ranges, and extraction after restoration.
+Container snapshots under `tests/specs/` show how body prefixes are removed and restored,
+including when only the document indentation changes.
 
 ## Formatting and preservation
 
@@ -58,7 +58,8 @@ The R formatter prints the configured line ending directly. Assembly copies repl
 and converts original gaps, including skipped blocks, into one output buffer. It checks
 replacement ordering, bounds, UTF-8 boundaries, and non-overlap. Documents ending without a
 newline retain that ending. The formatter trusts the R formatter and prefix restoration;
-tests check restored R, string values, surrounding document text, and repeated formatting.
+snapshots show string values and surrounding document text, and every fixture checks repeated
+formatting.
 
 ## Accepted limits
 
@@ -84,15 +85,19 @@ compatibility. Engine settings and option expressions are not evaluated.
 
 Each input under `tests/specs/` has a neighboring `.md.snap` showing the full input and output.
 The [fixture map](tests/FIXTURES.md) accounts for the original and conversion investigations.
-There are 116 active inputs and 13 inactive inputs under `tests/failing/`.
-Each fixture runs with LF, CRLF, and mixed input endings against both LF and CRLF output
-settings, with exact byte comparisons and an unchanged second formatting result.
+There are 152 active inputs under `tests/specs/` and 22 inactive inputs under `tests/failing/`.
+The runner formats each file exactly as read, then checks that formatting the result again
+returns unchanged. It does not normalize the input or create line-ending variants.
 
-Unit tests independently check intended normal and raw R string values across 136 container
-and ending combinations, 2,000 partial documents, BOMs, final newlines, cell options, settings,
-suppression, and checked replacement ranges. The quoted-list CRLF regression is active.
-The inactive fixtures retain wanted output for
-known limits; the fixture map explains how to restore them after an upgrade or support decision.
+Fixtures can set options in a leading HTML comment marked `options`, using the same
+TOML settings as `air.toml`. The comment stays in the input and output snapshots. Examples live
+under `tests/specs/settings/`. Options use the same settings resolution as the R formatter tests.
+Focused unit tests check mixed endings,
+the quoted-list CRLF regression, missing final newlines, and invalid replacement ranges.
+The line-ending inputs use explicit `\r\n` strings so Git cannot change their bytes.
+The [test migration map](tests/FIXTURES.md#unit-test-migration) records the decision for each
+former unit test. The inactive fixtures retain wanted output for known limits; the fixture
+map explains how to restore them after an upgrade or support decision.
 
 Run `just test -p air_markdown` and use the existing Insta review workflow for snapshot changes.
 Adding a fixture registers a separately runnable test on the next build. Shared snapshot

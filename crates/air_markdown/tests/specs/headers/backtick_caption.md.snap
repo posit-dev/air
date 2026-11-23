@@ -6,6 +6,10 @@ info: headers/backtick_caption.md
 # Input
 
 ````md
+```r
+neighbor<-2
+```
+
 ```{r, fig.cap = `caption`}
 x=1
 ```
@@ -15,6 +19,10 @@ x=1
 # Output
 
 ````md
+```r
+neighbor <- 2
+```
+
 ```{r, fig.cap = `caption`}
 x=1
 ```

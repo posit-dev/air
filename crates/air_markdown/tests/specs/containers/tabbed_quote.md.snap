@@ -7,7 +7,7 @@ info: containers/tabbed_quote.md
 
 ````md
 >	```{r setup, echo=FALSE}
->	x=1
+>	x<-1
 >	```
 ````
 
@@ -16,6 +16,6 @@ info: containers/tabbed_quote.md
 
 ````md
 >	```{r setup, echo=FALSE}
->	x = 1
+>	x <- 1
 >	```
 ````

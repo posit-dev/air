@@ -7,8 +7,12 @@ info: fences/closer_trailing_tab.md
 
 ````md
 ```r
-x=1
+x<-1
 ```	
+
+```r
+neighbor<-2
+```
 ````
 
 
@@ -16,6 +20,10 @@ x=1
 
 ````md
 ```r
-x = 1
+x <- 1
 ```	
+
+```r
+neighbor <- 2
+```
 ````

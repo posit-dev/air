@@ -1,0 +1,25 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: containers/unchanged_prefixes/tabbed.md
+---
+
+# Input
+
+````md
+- Example
+
+	```{r}
+  x <- 1
+	```
+````
+
+
+# Output
+
+````md
+- Example
+
+	```{r}
+	x <- 1
+	```
+````

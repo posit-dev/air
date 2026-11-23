@@ -1,0 +1,46 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: settings/indent_style_and_line_width.md
+---
+
+# Input
+
+````md
+<!-- options
+[format]
+indent-style = "tab"
+line-width = 20
+-->
+
+```{r}
+x<- function(){c(1,2,3,4,5,6,7,8,9,10)}
+```
+````
+
+
+# Output
+
+````md
+<!-- options
+[format]
+indent-style = "tab"
+line-width = 20
+-->
+
+```{r}
+x <- function() {
+	c(
+		1,
+		2,
+		3,
+		4,
+		5,
+		6,
+		7,
+		8,
+		9,
+		10
+	)
+}
+```
+````

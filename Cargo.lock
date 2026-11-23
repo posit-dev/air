@@ -84,15 +84,14 @@ dependencies = [
  "air_formatter_test",
  "air_r_formatter",
  "air_r_parser",
- "air_r_syntax",
  "biome_formatter",
  "biome_markdown_parser",
  "biome_markdown_syntax",
  "biome_rowan",
- "line_ending",
  "settings",
  "tests_macros",
  "tracing",
+ "workspace",
 ]
 
 [[package]]

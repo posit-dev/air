@@ -1,0 +1,29 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/uneven_skipped_prefixes.md
+---
+
+# Input
+
+````md
+  ```{r}
+ x = (
+  ```
+
+  ```python
+ x = 1
+  ```
+````
+
+
+# Output
+
+````md
+  ```{r}
+ x = (
+  ```
+
+  ```python
+ x = 1
+  ```
+````

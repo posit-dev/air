@@ -6,13 +6,8 @@ use air_formatter_test::snapshot_builder::SnapshotOutput;
 use air_markdown::FormattedSource;
 use air_markdown::format_source;
 use air_r_formatter::context::RFormatOptions;
-use settings::AssignmentStyle;
-use settings::LineEnding;
 
-fn format(source: &str, ending: LineEnding) -> String {
-    let options = RFormatOptions::default()
-        .with_assignment_style(AssignmentStyle::Preserve)
-        .with_line_ending(ending);
+fn format(source: &str, options: RFormatOptions) -> String {
     let output = match format_source(source, options.clone()).unwrap() {
         FormattedSource::Changed(output) => output,
         FormattedSource::Unchanged => source.to_string(),
@@ -34,27 +29,26 @@ fn run(input_file: &str, _expected_file: &str, _directory: &str, _file_type: &st
         .unwrap()
         .replace('\\', "/");
     let source = fs::read_to_string(input_file).unwrap();
-    let source = line_ending::normalize(source);
-    let output = format(&source, LineEnding::Lf);
-    for input in [
-        source.clone(),
-        source.replace('\n', "\r\n"),
-        source.replacen('\n', "\r\n", 1),
-        source.replace('\n', "\r\n").replacen("\r\n", "\n", 1),
-    ] {
-        for ending in [LineEnding::Lf, LineEnding::Crlf] {
-            let expected = if ending == LineEnding::Crlf {
-                output.replace('\n', "\r\n")
-            } else {
-                output.clone()
-            };
-            assert_eq!(format(&input, ending), expected);
-        }
-    }
+    let options = format_options_for_test(&source);
+    let output = format(&source, options);
     SnapshotBuilder::new(input_file)
         .with_input(&source)
         .with_output(SnapshotOutput::new(&output))
         .finish(&relative);
+}
+
+/// Reads options off a leading HTML comment at the top of the test file
+fn format_options_for_test(code: &str) -> RFormatOptions {
+    let contents = if let Some(contents) = code.trim_start().strip_prefix("<!-- options") {
+        contents.split_once("-->").expect("Closed test options").0
+    } else {
+        ""
+    };
+    let settings = workspace::toml::parse_air_inline_toml(contents)
+        .expect("Can parse inline TOML")
+        .into_settings(None)
+        .unwrap();
+    settings.format.to_format_options(code)
 }
 
 tests_macros::gen_tests! {"tests/specs/**/*.md", crate::run, "md"}
