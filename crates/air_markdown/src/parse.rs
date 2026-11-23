@@ -39,10 +39,12 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
     );
     let root = parsed.syntax();
     let mut blocks = Vec::new();
-    for fence in root.descendants().filter_map(MdFencedCodeBlock::cast) {
-        let opening = fence.l_fence().map_err(|_| FormatError::Range)?;
+    for fenced_code_block in root.descendants().filter_map(MdFencedCodeBlock::cast) {
+        let opening = fenced_code_block
+            .l_fence()
+            .map_err(|_| FormatError::Range)?;
         let start = usize::from(opening.text_trimmed_range().start());
-        if !is_r(&fence.info_string()) {
+        if !is_r(&fenced_code_block.info_string()) {
             tracing::trace!(
                 offset = start,
                 "Skipping code block without an eligible R header"
@@ -50,7 +52,7 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
             continue;
         }
         let body_start = line_end(source, start);
-        let Some(closing) = fence.r_fence() else {
+        let Some(closing) = fenced_code_block.r_fence() else {
             tracing::trace!(
                 offset = body_start,
                 "Skipping code block without a matching closing fence"
@@ -64,7 +66,7 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
         let indent = indentation(opening_prefix);
         let Some(lines) = slice(source, body.clone())?
             .split_inclusive('\n')
-            .map(|original| extract_line(original, fence.quote_depth(), indent))
+            .map(|original| extract_line(original, fenced_code_block.quote_depth(), indent))
             .collect::<Option<Vec<_>>>()
         else {
             tracing::trace!(
