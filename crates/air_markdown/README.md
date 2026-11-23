@@ -2,8 +2,9 @@
 
 `format_source()` formats complete R blocks in Markdown, R Markdown, and Quarto documents
 using resolved `RFormatOptions`. It returns `FormattedSource::Changed(String)` or
-`FormattedSource::Unchanged`. Unexpected R formatter or printer failures and broken internal
-byte ranges return `FormatError`.
+`FormattedSource::Unchanged`. Markdown parse errors return `FormatError::Parse` with Biome's
+diagnostics before any R chunks are formatted. Unexpected R formatter or printer failures and
+broken internal byte ranges also return `FormatError`.
 
 The crate owns block recognition, document prefixes, cell options, safe skipping, and document
 assembly. It has no knowledge of file paths, configuration discovery, or editor protocols.
@@ -47,9 +48,10 @@ Invalid R, missing closing fences, and unsupported containers leave that block u
 Skip-file directives preserve the extracted R code while document prefixes and the blank line
 after cell options still normalize. Safe neighboring blocks can still format when Biome
 recognizes their boundaries.
-Unrelated document syntax does not reject the whole document. Deliberate skips have trace
-reasons; they do not produce user-facing warnings. Statement suppression and resolved R
-settings work as in plain R.
+Markdown parse errors reject the whole document, including otherwise valid R chunks.
+Syntax that Biome accepts can still have different boundaries in Quarto. Deliberate block
+skips have trace reasons; they do not produce user-facing warnings. Statement suppression and
+resolved R settings work as in plain R.
 
 Successfully formatted bodies use a consistent document prefix even when the extracted R
 already has the requested layout. Option-only blocks also normalize document prefixes and
@@ -68,6 +70,7 @@ formatting.
 | Definition lists and footnotes | No general dialect support; working examples remain tested |
 | Later YAML and TOML metadata | Stored fence examples may format; unmatched fences may hide later chunks |
 | Quoted lists with a tab after `>` | Biome can miss a closing fence; leave that candidate unchanged |
+| Repeated list items containing a quote, an inner list, and a fenced block | Biome reports false parse errors; reject the whole document |
 | Backtick-containing headers rejected by CommonMark | Leave these chunks unchanged |
 | Header or leading cell `engine` options | Preserve as text; format eligible bodies as R without interpreting the option |
 | HTML examples and initial YAML frontmatter | Preserve their fence-looking content |
@@ -85,7 +88,7 @@ compatibility. Engine settings and option expressions are not evaluated.
 
 Each input under `tests/specs/` has a neighboring `.md.snap` showing the full input and output.
 The [fixture map](tests/FIXTURES.md) accounts for the original and conversion investigations.
-There are 159 active inputs under `tests/specs/` and 25 inactive inputs under `tests/failing/`.
+There are 158 active inputs under `tests/specs/` and 26 inactive inputs under `tests/failing/`.
 The [Quarto feature checks](tests/FIXTURES.md#quarto-feature-checks) cover 23 working documents
 and three additional examples where HTML or a referenced footnote hides an R chunk.
 The runner formats each file exactly as read, then checks that formatting the result again
@@ -94,7 +97,7 @@ returns unchanged. It does not normalize the input or create line-ending variant
 Fixtures can set options in a leading HTML comment marked `options`, using the same
 TOML settings as `air.toml`. The comment stays in the input and output snapshots. Examples live
 under `tests/specs/settings/`. Options use the same settings resolution as the R formatter tests.
-Focused unit tests check mixed endings,
+Focused unit tests check rejection of Markdown parse errors, mixed endings,
 the quoted-list CRLF regression, missing final newlines, and invalid replacement ranges.
 The line-ending inputs use explicit `\r\n` strings so Git cannot change their bytes.
 The [test migration map](tests/FIXTURES.md#unit-test-migration) records the decision for each

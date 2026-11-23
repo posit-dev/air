@@ -18,6 +18,18 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
         source,
         MarkdownParserOptions::default().with_frontmatter(true),
     );
+
+    if parsed.has_errors() {
+        // Biome's markdown parser is very forgiving and rarely throws a
+        // diagnostic. In theory, it can find code blocks even in the face of a
+        // markdown parse error, but in our heavy testing it is pretty rare to
+        // see an actual parse error from their parser (even Quarto specific
+        // constructs that biome doesn't recognize don't cause a parse error),
+        // so if we do see one we bail instead of trying to format a potentially
+        // very broken document.
+        return Err(FormatError::Parse(parsed.into_diagnostics()));
+    }
+
     let root = parsed.syntax();
     let mut blocks = Vec::new();
     for fenced_code_block in root.descendants().filter_map(MdFencedCodeBlock::cast) {

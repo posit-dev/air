@@ -3,6 +3,7 @@ use std::ops::Range;
 use air_r_formatter::context::RFormatOptions;
 use air_r_parser::RParserOptions;
 use biome_formatter::FormatOptions;
+use biome_parser::diagnostic::ParseDiagnostic;
 use settings::LineEnding;
 
 use crate::parse::Block;
@@ -17,6 +18,7 @@ pub enum FormattedSource {
 
 #[derive(Debug)]
 pub enum FormatError {
+    Parse(Vec<ParseDiagnostic>),
     Range,
     Format(biome_formatter::FormatError),
     Print(biome_formatter::PrintError),

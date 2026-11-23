@@ -3,6 +3,18 @@
 Paths below are relative to this directory. `specs/` inputs run normally. `failing/` inputs
 preserve wanted output but are outside the test runner's glob.
 
+## Markdown parse errors
+
+Air rejects the whole document when Biome reports a Markdown parse error. The error retains
+Biome's diagnostics, and no R chunks are formatted. A focused unit test uses excessive quote
+nesting with valid R chunks before and after it to check this independently of any parser bug.
+
+The former `specs/strings/prefixes/list_quote_list.md` input and wanted snapshot now live at
+`failing/strings/prefixes/list_quote_list.md`. Biome incorrectly reports an expected list item
+after a complete closing fence when another outer list item follows. Davis reported this bug
+upstream; the issue URL has not been recorded here. The fixture remains inactive until Biome
+accepts it without errors. Its snapshot preserves the wanted formatting, not today's rejection.
+
 ## Quarto feature checks
 
 The 23 inputs under `specs/quarto/` exercise the public Markdown formatter. Each snapshot
@@ -152,7 +164,8 @@ paths under `specs/`; this table also updates references in the original investi
 
 Inputs with distinct syntax remain separate: BOM and non-BOM frontmatter, closing fences
 at EOF, incomplete fences, header spellings, option separators, and uneven document prefixes.
-The 17 string-prefix fixtures retain their different containers and all four string bodies.
+Sixteen active string-prefix fixtures retain their different containers and all four string
+bodies. The seventeenth is preserved under `failing/strings/prefixes/list_quote_list.md`.
 
 ## Conversion investigation
 
@@ -177,7 +190,7 @@ container. The full expected string text is visible in each snapshot.
 | Container '- > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/list_quote.md` |
 | Container '12. > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/ordered_list_quote.md` |
 | Container '> 1. ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/quote_ordered_list.md` |
-| Container '- > - ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/list_quote_list.md` |
+| Container '- > - ', bodies 0–2, LF/CRLF (6 cases) | `failing/strings/prefixes/list_quote_list.md` |
 | Container '> - > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/quote_list_quote.md` |
 | Container '  > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/indented_quote.md` |
 | Container '>   ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/wide_quote.md` |
@@ -202,9 +215,9 @@ container. The full expected string text is visible in each snapshot.
 
 ## Known limits and restoration
 
-There are 25 inactive inputs: eight unsupported metadata examples, four unsupported
-definition-list examples, one quoted-list/tab bug, nine raw-content examples, and the three
-Quarto examples described above. The tab fixture combines all three
+There are 26 inactive inputs: eight unsupported metadata examples, four unsupported
+definition-list examples, one quoted-list/tab bug, one nested-list parse-error bug, nine
+raw-content examples, and the three Quarto examples described above. The tab fixture combines all three
 string bodies. When restoring it, also check the quoted-list CRLF regression in
 `src/test.rs`. Its cause and minimal reproduction are in the
 [local upstream issue draft](../../../plans/biome-upstream-issues/quoted-list-tab-fence.md).

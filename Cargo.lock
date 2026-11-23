@@ -87,6 +87,7 @@ dependencies = [
  "biome_formatter",
  "biome_markdown_parser",
  "biome_markdown_syntax",
+ "biome_parser",
  "biome_rowan",
  "settings",
  "tests_macros",
