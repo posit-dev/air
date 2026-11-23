@@ -1,6 +1,6 @@
 ---
 source: crates/air_formatter_test/src/snapshot_builder.rs
-info: strings/split_tab.md
+info: preservation/partial_tab.md
 ---
 
 # Input
@@ -12,6 +12,10 @@ info: strings/split_tab.md
   )"
   y=2
   ```
+
+```r
+neighbor=2
+```
 ````
 
 
@@ -19,9 +23,13 @@ info: strings/split_tab.md
 
 ````md
   ```r
-  x = r"(first
-    second
+  x=r"(first
+	second
   )"
-  y = 2
+  y=2
   ```
+
+```r
+neighbor = 2
+```
 ````

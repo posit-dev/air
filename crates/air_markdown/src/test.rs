@@ -257,7 +257,7 @@ fn extraction_and_restoration_preserve_effective_r() {
         let block = &blocks[0];
         assert_eq!(&block.prefix, prefix);
         assert_eq!(&source[block.body.clone()], format!("{prefix}x=1\n"));
-        assert_eq!(parse::source(&block.lines), "x=1\n");
+        assert_eq!(block.lines.concat(), "x=1\n");
         let restored = assemble(
             &source,
             vec![Replacement {
@@ -269,7 +269,7 @@ fn extraction_and_restoration_preserve_effective_r() {
         .unwrap();
         let restored_blocks = parse::blocks(&restored).unwrap();
         assert_eq!(restored_blocks.len(), 1);
-        assert_eq!(parse::source(&restored_blocks[0].lines), "x=1\n");
+        assert_eq!(restored_blocks[0].lines.concat(), "x=1\n");
     }
 }
 
@@ -279,13 +279,13 @@ fn parser_continuations_cover_blank_lines_and_tabs() {
         ("- ```{r}\n  x=1\n\n  y=2\n  ```\n", "x=1\n\ny=2\n"),
         ("- ```{r}\n  x=1\n \n  y=2\n  ```\n", "x=1\n\ny=2\n"),
         ("> ```{r}\n> x=1\n>\n> y=2\n> ```\n", "x=1\n\ny=2\n"),
-        ("  ```{r}\n\tx=1\n y=2\n  ```\n", "  x=1\ny=2\n"),
+        ("  ```{r}\n  \tx=1\n y=2\n  ```\n", "\tx=1\ny=2\n"),
         ("- text\n\n\t```{r}\n\tx=1\n\t```\n", "x=1\n"),
         ("> - ```{r}\n>   x=1\n>\n>   y=2\n>   ```\n", "x=1\n\ny=2\n"),
     ] {
         let blocks = parse::blocks(source).unwrap();
         assert_eq!(blocks.len(), 1);
-        assert_eq!(parse::source(&blocks[0].lines), expected);
+        assert_eq!(blocks[0].lines.concat(), expected);
     }
 }
 
@@ -424,11 +424,11 @@ fn normalizes_document_indentation_when_r_is_unchanged() {
         ),
     ] {
         let original = parse::blocks(source).unwrap();
-        let code = parse::source(&original[0].lines);
+        let code = original[0].lines.concat();
         let output = format(source, default_options());
         assert_eq!(output, expected);
         let formatted = parse::blocks(&output).unwrap();
-        assert_eq!(parse::source(&formatted[0].lines), code);
+        assert_eq!(formatted[0].lines.concat(), code);
     }
 }
 
@@ -449,20 +449,19 @@ fn skipped_blocks_keep_uneven_document_indentation() {
 }
 
 #[test]
-fn split_tabs_preserve_string_contents() {
-    for (opening, closing) in [("\"", "\""), ("r\"(", ")\"")] {
-        let source = format!("  ```{{r}}\n  x = {opening}first\n\tsecond\n  {closing}\n  ```\n");
-        let expected =
-            format!("  ```{{r}}\n  x = {opening}first\n    second\n  {closing}\n  ```\n");
-        let output = format(&source, default_options());
-        assert_eq!(output, expected);
-        for document in [&source, &output] {
-            let blocks = parse::blocks(document).unwrap();
-            assert_eq!(
-                parse::source(&blocks[0].lines),
-                format!("x = {opening}first\n  second\n{closing}\n")
-            );
-        }
+fn partial_tabs_skip_the_chunk_and_preserve_a_safe_neighbor() {
+    for skipped in [
+        "  ```r\n\tx=1\n  ```\n",
+        "  ```r\n\t#| label: a\n  x=1\n  ```\n",
+        "  ```r\n  x=\"first\n\tsecond\n  third\"\n  ```\n",
+        "  ```r\n  x=r\"(first\n\tsecond\n  third)\"\n  ```\n",
+        "> ```r\n>\tx=1\n> ```\n",
+    ] {
+        assert!(parse::blocks(skipped).unwrap().is_empty());
+        check(skipped, skipped);
+        let source = format!("{skipped}\n```r\nneighbor=2\n```\n");
+        let expected = source.replace("neighbor=2", "neighbor = 2");
+        check(&source, &expected);
     }
 }
 
@@ -531,7 +530,7 @@ fn generated_prefixes_preserve_effective_r_strings() {
                 };
                 let blocks = parse::blocks(&source).unwrap();
                 assert_eq!(blocks.len(), 2);
-                let before = parse::source(&blocks[0].lines);
+                let before = blocks[0].lines.concat();
                 assert_eq!(
                     strings(&before.replace("\r\n", "\n")),
                     strings(body),
@@ -541,7 +540,7 @@ fn generated_prefixes_preserve_effective_r_strings() {
                 assert!(output.contains("neighbor = 2"));
                 assert_ne!(output, source);
                 let blocks = parse::blocks(&output).unwrap();
-                let after = parse::source(&blocks[0].lines);
+                let after = blocks[0].lines.concat();
                 assert_eq!(strings(&after), strings(body), "output {opener:?}");
             }
         }

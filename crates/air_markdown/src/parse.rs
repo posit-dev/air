@@ -9,26 +9,8 @@ use crate::FormatError;
 
 pub(crate) struct Block<'a> {
     pub(crate) body: Range<usize>,
-    pub(crate) lines: Vec<Line<'a>>,
+    pub(crate) lines: Vec<&'a str>,
     pub(crate) prefix: String,
-}
-
-pub(crate) struct Line<'a> {
-    pub(crate) text: &'a str,
-    pub(crate) leading_spaces: usize,
-}
-
-pub(crate) fn source(lines: &[Line]) -> String {
-    let capacity = lines
-        .iter()
-        .map(|line| line.leading_spaces + line.text.len())
-        .sum();
-    let mut source = String::with_capacity(capacity);
-    for line in lines {
-        source.extend(std::iter::repeat_n(' ', line.leading_spaces));
-        source.push_str(line.text);
-    }
-    source
 }
 
 pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
@@ -106,11 +88,10 @@ fn indentation(prefix: &str) -> usize {
     column.saturating_sub(quote_end)
 }
 
-fn extract_line(line: &str, quotes: usize, indent: usize) -> Option<Line<'_>> {
+fn extract_line(line: &str, quotes: usize, indent: usize) -> Option<&str> {
     let bytes = line.as_bytes();
     let mut start = 0;
     let mut column = 0;
-    let mut spaces = 0;
     for _ in 0..quotes {
         while matches!(bytes.get(start), Some(b' ' | b'\t')) {
             column += if bytes[start] == b'\t' {
@@ -125,38 +106,22 @@ fn extract_line(line: &str, quotes: usize, indent: usize) -> Option<Line<'_>> {
         }
         start += 1;
         column += 1;
-        spaces = 0;
-        remove_indent(bytes, &mut start, &mut column, &mut spaces, 1);
     }
-    remove_indent(bytes, &mut start, &mut column, &mut spaces, indent);
-    Some(Line {
-        text: line.get(start..)?,
-        leading_spaces: spaces,
-    })
-}
-
-fn remove_indent(
-    bytes: &[u8],
-    start: &mut usize,
-    column: &mut usize,
-    spaces: &mut usize,
-    mut remaining: usize,
-) {
-    let consumed = remaining.min(*spaces);
-    *spaces -= consumed;
-    remaining -= consumed;
-    while remaining > 0 && matches!(bytes.get(*start), Some(b' ' | b'\t')) {
-        let width = if bytes[*start] == b'\t' {
-            4 - *column % 4
+    let mut remaining = indent + usize::from(quotes > 0);
+    while remaining > 0 && matches!(bytes.get(start), Some(b' ' | b'\t')) {
+        let width = if bytes[start] == b'\t' {
+            4 - column % 4
         } else {
             1
         };
-        *start += 1;
-        *column += width;
-        let consumed = remaining.min(width);
-        remaining -= consumed;
-        *spaces += width - consumed;
+        if width > remaining {
+            return None;
+        }
+        start += 1;
+        column += width;
+        remaining -= width;
     }
+    line.get(start..)
 }
 
 fn is_r(header: &str) -> bool {

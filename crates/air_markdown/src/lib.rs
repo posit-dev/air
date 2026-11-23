@@ -52,18 +52,18 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
     let lines = &block.lines;
     let header_len = lines
         .iter()
-        .take_while(|line| line.leading_spaces == 0 && line.text.starts_with("#|"))
+        .take_while(|line| line.starts_with("#|"))
         .count();
     let code_start = if header_len > 0 {
         header_len
             + lines[header_len..]
                 .iter()
-                .take_while(|line| line.text.trim().is_empty())
+                .take_while(|line| line.trim().is_empty())
                 .count()
     } else {
         0
     };
-    let code = parse::source(&lines[code_start..]);
+    let code = lines[code_start..].concat();
     if code.trim().is_empty() {
         return Ok(None);
     }
@@ -85,7 +85,7 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
     let mut replacement = String::with_capacity(formatted.len());
     for line in &lines[..header_len] {
         replacement.push_str(&block.prefix);
-        push_with_line_ending(&mut replacement, line.text, ending.into());
+        push_with_line_ending(&mut replacement, line, ending.into());
     }
     if header_len > 0 {
         replacement.push_str(&block.prefix);
