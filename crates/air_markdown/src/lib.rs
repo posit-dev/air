@@ -32,7 +32,9 @@ pub fn format_source(
     options: RFormatOptions,
 ) -> Result<FormattedSource, FormatError> {
     let blocks = parse::blocks(source)?;
+
     let mut replacements = Vec::with_capacity(blocks.len());
+
     for block in blocks {
         if let Some(text) = format_block(&block, &options)? {
             replacements.push(Replacement {
@@ -41,90 +43,116 @@ pub fn format_source(
             });
         }
     }
+
     let output = assemble(source, replacements, options.line_ending().into())?;
+
     if output == source {
-        return Ok(FormattedSource::Unchanged);
+        Ok(FormattedSource::Unchanged)
+    } else {
+        Ok(FormattedSource::Changed(output))
     }
-    Ok(FormattedSource::Changed(output))
 }
 
 fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String>, FormatError> {
     let lines = &block.lines;
-    let header_len = lines
+
+    let n_code_option_lines = lines
         .iter()
         .take_while(|line| line.starts_with("#|"))
         .count();
-    let code_start = if header_len > 0 {
-        header_len
-            + lines[header_len..]
+
+    // Skip code option lines (`#|`) and all blank lines after that
+    let code_start_line = if n_code_option_lines > 0 {
+        n_code_option_lines
+            + lines[n_code_option_lines..]
                 .iter()
                 .take_while(|line| line.trim().is_empty())
                 .count()
     } else {
         0
     };
-    let code = lines[code_start..].concat();
+
+    let code = lines[code_start_line..].concat();
+
     if code.trim().is_empty() {
+        // No code to format in this block
         return Ok(None);
     }
+
     let parsed = air_r_parser::parse(&code, RParserOptions::default());
+
     if parsed.has_errors() {
-        tracing::trace!(
-            offset = block.body.start,
-            "Skipping code block with invalid R"
-        );
+        // Skip parse errors quietly
         return Ok(None);
     }
+
+    // Format! Format or print errors would be stranger issues worth stopping
+    // and reporting for. Note that the code chunk comes out with the correct
+    // line ending from here.
     let formatted = air_r_formatter::format_node(options.clone(), &parsed.syntax())
         .map_err(FormatError::Format)?;
     let formatted = formatted.print().map_err(FormatError::Print)?.into_code();
-    if header_len == 0 && block.prefix.is_empty() {
+
+    // In the most common case of:
+    // - No code options (`#|`)
+    // - No prefix (i.e. a top-level code chunk aligned on the far left)
+    // then we can just return the formatted result immediately without an extra
+    // string allocation
+    if n_code_option_lines == 0 && block.prefix.is_empty() {
         return Ok(Some(formatted));
     }
-    let ending = options.line_ending();
-    let mut replacement = String::with_capacity(formatted.len());
-    for line in &lines[..header_len] {
-        replacement.push_str(&block.prefix);
-        push_with_line_ending(&mut replacement, line, ending.into());
+
+    let line_ending = options.line_ending();
+    let mut out = String::with_capacity(formatted.len());
+
+    for line in &lines[..n_code_option_lines] {
+        // Push code option lines (verbatim, but with normalized prefix!)
+        out.push_str(&block.prefix);
+        push_with_line_ending(&mut out, line, line_ending.into());
     }
-    if header_len > 0 {
-        replacement.push_str(&block.prefix);
-        replacement.push_str(ending.as_str());
+    if n_code_option_lines > 0 {
+        // Push exactly 1 blank line between code options and code
+        out.push_str(&block.prefix);
+        out.push_str(line_ending.as_str());
     }
     for line in formatted.split_inclusive('\n') {
-        replacement.push_str(&block.prefix);
-        replacement.push_str(line);
+        // Push code lines with normalized prefix
+        out.push_str(&block.prefix);
+        out.push_str(line);
     }
-    Ok(Some(replacement))
+
+    Ok(Some(out))
 }
 
 fn assemble(
     source: &str,
     replacements: Vec<Replacement>,
-    ending: LineEnding,
+    line_ending: LineEnding,
 ) -> Result<String, FormatError> {
     let mut output = String::with_capacity(source.len());
+
     let mut end = 0;
+
     for replacement in replacements {
         let range = replacement.range;
         if range.start < end || range.start > range.end || source.get(range.clone()).is_none() {
             return Err(FormatError::Range);
         }
         let gap = source.get(end..range.start).ok_or(FormatError::Range)?;
-        push_with_line_ending(&mut output, gap, ending);
+        push_with_line_ending(&mut output, gap, line_ending);
         output.push_str(&replacement.text);
         end = range.end;
     }
     let tail = source.get(end..).ok_or(FormatError::Range)?;
-    push_with_line_ending(&mut output, tail, ending);
+    push_with_line_ending(&mut output, tail, line_ending);
     Ok(output)
 }
 
-fn push_with_line_ending(output: &mut String, text: &str, ending: LineEnding) {
+fn push_with_line_ending(output: &mut String, text: &str, line_ending: LineEnding) {
     for line in text.split_inclusive('\n') {
         if let Some(line) = line.strip_suffix('\n') {
             output.push_str(line.strip_suffix('\r').unwrap_or(line));
-            output.push_str(match ending {
+            output.push_str(match line_ending {
                 LineEnding::Lf => "\n",
                 LineEnding::Crlf => "\r\n",
             });
