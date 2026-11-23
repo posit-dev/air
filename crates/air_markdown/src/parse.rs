@@ -32,32 +32,34 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
 
     let root = parsed.syntax();
     let mut blocks = Vec::new();
+
     for fenced_code_block in root.descendants().filter_map(MdFencedCodeBlock::cast) {
+        // A missing opening fence should be impossible, biome needs one to even
+        // recognize a code block
         let opening = fenced_code_block
             .l_fence()
-            .map_err(|_| FormatError::Range)?;
-        let start = usize::from(opening.text_trimmed_range().start());
-        if !is_r(&fenced_code_block.info_string()) {
-            tracing::trace!(
-                offset = start,
-                "Skipping code block without an eligible R header"
-            );
-            continue;
-        }
-        let body_start = line_end(source, start);
+            .expect("A fenced code block must have an opening fence");
+
         let Some(closing) = fenced_code_block.r_fence() else {
-            tracing::trace!(
-                offset = body_start,
-                "Skipping code block without a matching closing fence"
-            );
+            // Skip when missing a closing fence. A missing closing fence is
+            // technically valid markdown, the block runs to the end of its
+            // container (like a list or quote block).
             continue;
         };
+
+        if !is_r(&fenced_code_block.info_string()) {
+            // Skip when the code block isn't R
+            continue;
+        }
+
+        let start = usize::from(opening.text_trimmed_range().start());
+        let body_start = line_end(source, start);
         let body_end = line_start(source, usize::from(closing.text_trimmed_range().start()));
         let body = body_start.min(body_end)..body_end;
         let opening_prefix =
-            slice(source, line_start(source, start)..start)?.trim_start_matches('\u{feff}');
+            source[line_start(source, start)..start].trim_start_matches('\u{feff}');
         let indent = indentation(opening_prefix);
-        let Some(lines) = slice(source, body.clone())?
+        let Some(lines) = source[body.clone()]
             .split_inclusive('\n')
             .map(|line| extract_line(line, fenced_code_block.quote_depth(), indent))
             .collect::<Option<Vec<_>>>()
@@ -180,10 +182,6 @@ fn is_r(header: &str) -> bool {
         })
         .find(|token| token.starts_with('.'));
     class.is_some_and(|class| class.eq_ignore_ascii_case(".r"))
-}
-
-fn slice(source: &str, range: Range<usize>) -> Result<&str, FormatError> {
-    source.get(range).ok_or(FormatError::Range)
 }
 
 fn line_start(source: &str, offset: usize) -> usize {

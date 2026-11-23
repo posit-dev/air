@@ -1,10 +1,7 @@
 use air_r_formatter::context::RFormatOptions;
 use settings::LineEnding;
 
-use crate::FormatError;
 use crate::FormattedSource;
-use crate::Replacement;
-use crate::assemble;
 use crate::format_source;
 
 fn format(source: &str, options: RFormatOptions) -> String {
@@ -64,39 +61,4 @@ fn missing_final_newline_is_preserved() {
         ),
         "```r\r\nx <- 1\r\n```\r\nend"
     );
-}
-
-#[test]
-fn replacement_ranges_are_checked() {
-    for (start, end) in [(2, 1), (0, 100), (1, 2)] {
-        let range = start..end;
-        assert!(matches!(
-            assemble(
-                "🐈",
-                vec![Replacement {
-                    range,
-                    text: String::new()
-                }],
-                LineEnding::Lf,
-            ),
-            Err(FormatError::Range)
-        ));
-    }
-    assert!(matches!(
-        assemble(
-            "abc",
-            vec![
-                Replacement {
-                    range: 0..2,
-                    text: String::new()
-                },
-                Replacement {
-                    range: 1..3,
-                    text: String::new()
-                }
-            ],
-            LineEnding::Lf,
-        ),
-        Err(FormatError::Range)
-    ));
 }

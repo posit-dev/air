@@ -19,7 +19,6 @@ pub enum FormattedSource {
 #[derive(Debug)]
 pub enum FormatError {
     Parse(Vec<ParseDiagnostic>),
-    Range,
     Format(biome_formatter::FormatError),
     Print(biome_formatter::PrintError),
 }
@@ -46,7 +45,7 @@ pub fn format_source(
         }
     }
 
-    let output = assemble(source, replacements, options.line_ending().into())?;
+    let output = assemble(source, replacements, options.line_ending().into());
 
     if output == source {
         Ok(FormattedSource::Unchanged)
@@ -122,28 +121,34 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
     Ok(Some(out))
 }
 
-fn assemble(
-    source: &str,
-    replacements: Vec<Replacement>,
-    line_ending: LineEnding,
-) -> Result<String, FormatError> {
+fn assemble(source: &str, replacements: Vec<Replacement>, line_ending: LineEnding) -> String {
     let mut output = String::with_capacity(source.len());
 
     let mut end = 0;
 
     for replacement in replacements {
         let range = replacement.range;
-        if range.start < end || range.start > range.end || source.get(range.clone()).is_none() {
-            return Err(FormatError::Range);
-        }
-        let gap = source.get(end..range.start).ok_or(FormatError::Range)?;
-        push_with_line_ending(&mut output, gap, line_ending);
+
+        assert!(
+            end <= range.start && range.start <= range.end,
+            "Internal error: Markdown code block replacement range is corrupt."
+        );
+
+        // All non-code from the end of previous block to the start of this one
+        let verbatim = &source[end..range.start];
+        push_with_line_ending(&mut output, verbatim, line_ending);
+
+        // This replacement text (line endings are handled by the formatter)
         output.push_str(&replacement.text);
+
         end = range.end;
     }
-    let tail = source.get(end..).ok_or(FormatError::Range)?;
-    push_with_line_ending(&mut output, tail, line_ending);
-    Ok(output)
+
+    // All non-code from the end of the final block to the end of the document
+    let verbatim = &source[end..];
+    push_with_line_ending(&mut output, verbatim, line_ending);
+
+    output
 }
 
 fn push_with_line_ending(output: &mut String, text: &str, line_ending: LineEnding) {

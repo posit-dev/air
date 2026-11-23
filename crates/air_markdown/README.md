@@ -3,8 +3,8 @@
 `format_source()` formats complete R blocks in Markdown, R Markdown, and Quarto documents
 using resolved `RFormatOptions`. It returns `FormattedSource::Changed(String)` or
 `FormattedSource::Unchanged`. Markdown parse errors return `FormatError::Parse` with Biome's
-diagnostics before any R chunks are formatted. Unexpected R formatter or printer failures and
-broken internal byte ranges also return `FormatError`.
+diagnostics before any R chunks are formatted. Unexpected R formatter or printer failures
+also return `FormatError`.
 
 The crate owns block recognition, document prefixes, cell options, safe skipping, and document
 assembly. It has no knowledge of file paths, configuration discovery, or editor protocols.
@@ -57,9 +57,10 @@ Successfully formatted bodies use a consistent document prefix even when the ext
 already has the requested layout. Option-only blocks also normalize document prefixes and
 remove their trailing blank lines.
 The R formatter prints the configured line ending directly. Assembly copies replacements
-and converts original gaps, including skipped blocks, into one output buffer. It checks
-replacement ordering, bounds, UTF-8 boundaries, and non-overlap. Documents ending without a
-newline retain that ending. The formatter trusts the R formatter and prefix restoration;
+and converts original gaps, including skipped blocks, into one output buffer. It trusts
+parser-derived byte ranges and asserts that replacements are ordered and do not overlap.
+Broken internal ranges panic. Documents ending without a newline retain that ending.
+The formatter trusts the R formatter and prefix restoration;
 snapshots show string values and surrounding document text, and every fixture checks repeated
 formatting.
 
@@ -98,7 +99,7 @@ Fixtures can set options in a leading HTML comment marked `options`, using the s
 TOML settings as `air.toml`. The comment stays in the input and output snapshots. Examples live
 under `tests/specs/settings/`. Options use the same settings resolution as the R formatter tests.
 Focused unit tests check rejection of Markdown parse errors, mixed endings,
-the quoted-list CRLF regression, missing final newlines, and invalid replacement ranges.
+the quoted-list CRLF regression, and missing final newlines.
 The line-ending inputs use explicit `\r\n` strings so Git cannot change their bytes.
 The [test migration map](tests/FIXTURES.md#unit-test-migration) records the decision for each
 former unit test. The inactive fixtures retain wanted output for known limits; the fixture

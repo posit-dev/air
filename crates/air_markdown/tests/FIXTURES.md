@@ -92,7 +92,7 @@ CRLF and mixed endings, so Git cannot change those test inputs.
 | 7 | `indentation_is_not_inferred_from_the_r_body` | Moved to [containers/body_indentation.md](specs/containers/body_indentation.md) |
 | 8 | `document_endings_and_final_newline` | Moved readable examples to `preservation/{final_newline,no_line_endings,empty_document}.md`; BOM coverage already exists in [metadata/bom_yaml.md](specs/metadata/bom_yaml.md). A focused `missing_final_newline_is_preserved` unit test checks exact ending bytes |
 | 9 | `resolved_r_settings_are_used` | Moved to [settings/indent_style_and_line_width.md](specs/settings/indent_style_and_line_width.md), with tab and width settings in a leading `options` comment |
-| 10 | `replacement_ranges_are_checked` | Kept as a unit test: Markdown inputs cannot supply reversed, overlapping, out-of-bounds, or split-character replacement ranges |
+| 10 | `replacement_ranges_are_checked` | Removed with `FormatError::Range`: broken internal ranges now panic through assertions and string indexing |
 | 11 | `extraction_and_restoration_preserve_effective_r` | Removed duplicate internal checks. Existing `containers/` snapshots already cover all nine inputs through the public formatter |
 | 12 | `parser_continuations_cover_blank_lines_and_tabs` | Moved to [containers/blank_lines_and_tabs.md](specs/containers/blank_lines_and_tabs.md). The tabbed list in [preservation/surrounding_text.md](specs/preservation/surrounding_text.md) and the quoted-list blank-prefix fixture cover the remaining inputs |
 | 13 | `surrounding_text_is_preserved` | Moved to [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), including Unicode and text after multiple container blocks |
@@ -112,8 +112,7 @@ CRLF and mixed endings, so Git cannot change those test inputs.
 Settings fixtures run through the same snapshot runner. A small helper reads their leading
 `options` comment as TOML and resolves settings exactly as the R formatter tests do.
 The complete file, including that comment, is formatted without changing the input first.
-The range test keeps direct assertions because its purpose is to reject broken internal
-replacement data. Line-ending tests keep direct assertions because snapshot code fences can
+Line-ending tests keep direct assertions because snapshot code fences can
 hide final newline differences. No generated input variations or random-input tests remain.
 
 ## Original investigation
