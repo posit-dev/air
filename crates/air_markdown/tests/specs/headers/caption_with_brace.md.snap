@@ -7,7 +7,7 @@ info: headers/caption_with_brace.md
 
 ````md
 ```{r setup, fig.cap="A } brace", cache=TRUE}
-x=1
+x<-1
 ```
 ````
 
@@ -16,6 +16,6 @@ x=1
 
 ````md
 ```{r setup, fig.cap="A } brace", cache=TRUE}
-x = 1
+x <- 1
 ```
 ````

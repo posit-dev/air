@@ -9,7 +9,7 @@ info: containers/raw_div.md
 ::: {=html}
 
 ```{r setup, echo=FALSE}
-x=1
+x<-1
 ```
 
 :::
@@ -22,7 +22,7 @@ x=1
 ::: {=html}
 
 ```{r setup, echo=FALSE}
-x = 1
+x <- 1
 ```
 
 :::

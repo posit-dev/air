@@ -5,5 +5,5 @@ example: "\begin{verbatim}"
 ---
 
 ```r
-y=2
+y<-2
 ```

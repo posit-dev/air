@@ -9,7 +9,7 @@ info: containers/callout.md
 ::: {.callout-note}
 
 ```{r setup, echo=FALSE}
-x=1
+x<-1
 ```
 
 :::
@@ -22,7 +22,7 @@ x=1
 ::: {.callout-note}
 
 ```{r setup, echo=FALSE}
-x = 1
+x <- 1
 ```
 
 :::

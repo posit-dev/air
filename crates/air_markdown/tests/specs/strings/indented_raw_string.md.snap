@@ -7,11 +7,11 @@ info: strings/indented_raw_string.md
 
 `````md
   ````r
-  x=r"(first
+  x<-r"(first
       second
    third
   	last)"
-  y=2
+  y<-2
   ````
 `````
 
@@ -20,10 +20,10 @@ info: strings/indented_raw_string.md
 
 `````md
   ````r
-  x = r"(first
+  x <- r"(first
       second
    third
   	last)"
-  y = 2
+  y <- 2
   ````
 `````

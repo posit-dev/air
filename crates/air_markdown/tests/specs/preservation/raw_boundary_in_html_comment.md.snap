@@ -11,7 +11,7 @@ info: preservation/raw_boundary_in_html_comment.md
 -->
 
 ```r
-y=2
+y<-2
 ```
 ````
 
@@ -24,6 +24,6 @@ y=2
 -->
 
 ```r
-y = 2
+y <- 2
 ```
 ````

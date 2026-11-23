@@ -7,7 +7,7 @@ info: options/engine_inside_caption.md
 
 ````md
 ```{r, fig.cap="engine=python"}
-x=1
+x<-1
 ```
 ````
 
@@ -16,6 +16,6 @@ x=1
 
 ````md
 ```{r, fig.cap="engine=python"}
-x = 1
+x <- 1
 ```
 ````

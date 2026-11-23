@@ -7,7 +7,7 @@ info: headers/pandoc_id_after_class.md
 
 ````md
 ```{.r #id}
-x=1
+x<-1
 ```
 ````
 
@@ -16,6 +16,6 @@ x=1
 
 ````md
 ```{.r #id}
-x = 1
+x <- 1
 ```
 ````

@@ -2,13 +2,13 @@
  #|  label: indented
  #| echo: false
  #|
- x = 1
+ x <- 1
   ```
 
 > ```r
 >#|  label: quoted
 >#| echo: false
->x = 1
+>x <- 1
 > ```
 
 - ```{.r}
@@ -16,7 +16,7 @@
   #| echo: false
 
 
-  x = 1
+  x <- 1
   ```
 
 - Example
@@ -24,5 +24,5 @@
 	```{r}
   #|  label: tabbed
   #| echo: false
-  x = 1
+  x <- 1
 	```

@@ -9,7 +9,7 @@ info: preservation/indented_code.md
     indented prose
 
 ```{r setup, echo=FALSE}
-x=1
+x<-1
 ```
 ````
 
@@ -20,6 +20,6 @@ x=1
     indented prose
 
 ```{r setup, echo=FALSE}
-x = 1
+x <- 1
 ```
 ````

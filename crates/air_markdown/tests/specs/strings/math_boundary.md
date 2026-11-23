@@ -1,9 +1,9 @@
 ````r
-x=r"(first
+x<-r"(first
 $$
 last)"
 ````
 
 ```r
-y=2
+y<-2
 ```

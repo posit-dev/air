@@ -7,7 +7,7 @@ info: fences/backtick.md
 
 ````md
 ```{r setup, echo=FALSE}
-x=1
+x<-1
 ```
 ````
 
@@ -16,6 +16,6 @@ x=1
 
 ````md
 ```{r setup, echo=FALSE}
-x = 1
+x <- 1
 ```
 ````

@@ -11,7 +11,7 @@ info: containers/list_then_independent_chunk.md
   ```
 
 ```r
-x=1
+x<-1
 ```
 ````
 
@@ -24,6 +24,6 @@ x=1
   ```
 
 ```r
-x = 1
+x <- 1
 ```
 ````

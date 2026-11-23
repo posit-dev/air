@@ -9,7 +9,7 @@ info: preservation/shortcode.md
 {{< something >}}
 
 ```{r setup, echo=FALSE}
-x=1
+x<-1
 ```
 ````
 
@@ -20,6 +20,6 @@ x=1
 {{< something >}}
 
 ```{r setup, echo=FALSE}
-x = 1
+x <- 1
 ```
 ````

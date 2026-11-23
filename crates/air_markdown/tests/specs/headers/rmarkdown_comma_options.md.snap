@@ -7,7 +7,7 @@ info: headers/rmarkdown_comma_options.md
 
 ````md
 ```{r, echo=FALSE}
-x=1
+x<-1
 ```
 ````
 
@@ -16,6 +16,6 @@ x=1
 
 ````md
 ```{r, echo=FALSE}
-x = 1
+x <- 1
 ```
 ````

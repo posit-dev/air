@@ -1,7 +1,7 @@
   ````r
-  x=r"(first
+  x<-r"(first
       second
    third
   	last)"
-  y=2
+  y<-2
   ````

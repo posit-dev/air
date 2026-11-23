@@ -10,13 +10,13 @@ info: options/prefixes.md
  #|  label: indented
  #| echo: false
  #|
- x = 1
+ x <- 1
   ```
 
 > ```r
 >#|  label: quoted
 >#| echo: false
->x = 1
+>x <- 1
 > ```
 
 - ```{.r}
@@ -24,7 +24,7 @@ info: options/prefixes.md
   #| echo: false
 
 
-  x = 1
+  x <- 1
   ```
 
 - Example
@@ -32,7 +32,7 @@ info: options/prefixes.md
 	```{r}
   #|  label: tabbed
   #| echo: false
-  x = 1
+  x <- 1
 	```
 ````
 
@@ -45,21 +45,21 @@ info: options/prefixes.md
   #| echo: false
   #|
   
-  x = 1
+  x <- 1
   ```
 
 > ```r
 > #|  label: quoted
 > #| echo: false
 > 
-> x = 1
+> x <- 1
 > ```
 
 - ```{.r}
   #|  label: listed
   #| echo: false
   
-  x = 1
+  x <- 1
   ```
 
 - Example
@@ -68,6 +68,6 @@ info: options/prefixes.md
 	#|  label: tabbed
 	#| echo: false
 	
-	x = 1
+	x <- 1
 	```
 ````

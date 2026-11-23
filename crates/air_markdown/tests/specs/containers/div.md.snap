@@ -9,7 +9,7 @@ info: containers/div.md
 ::: {.panel}
 
 ```{r setup, echo=FALSE}
-x=1
+x<-1
 ```
 
 :::
@@ -22,7 +22,7 @@ x=1
 ::: {.panel}
 
 ```{r setup, echo=FALSE}
-x = 1
+x <- 1
 ```
 
 :::

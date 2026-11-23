@@ -9,7 +9,7 @@ info: metadata/unclosed_toml.md
 +++
 example = """
 ```r
-x=1
+x<-1
 ```
 ````
 
@@ -20,6 +20,6 @@ x=1
 +++
 example = """
 ```r
-x = 1
+x <- 1
 ```
 ````

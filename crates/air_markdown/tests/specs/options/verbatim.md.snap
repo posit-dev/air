@@ -9,7 +9,7 @@ info: options/verbatim.md
 ```{r setup, echo=FALSE}
 #| label: cell
 #| echo: false
-x=1
+x<-1
 ```
 ````
 
@@ -21,6 +21,6 @@ x=1
 #| label: cell
 #| echo: false
 
-x = 1
+x <- 1
 ```
 ````

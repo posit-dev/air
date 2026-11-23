@@ -3,5 +3,5 @@ x + y = z
 \end{equation}
 
 ```r
-y=2
+y<-2
 ```

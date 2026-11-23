@@ -7,11 +7,11 @@ info: strings/mixed_fence_markers.md
 
 `````md
 ````r
-x=r"(first
+x<-r"(first
 ~~~
 ```
 last)"
-y=2
+y<-2
 ````
 `````
 
@@ -20,10 +20,10 @@ y=2
 
 `````md
 ````r
-x = r"(first
+x <- r"(first
 ~~~
 ```
 last)"
-y = 2
+y <- 2
 ````
 `````

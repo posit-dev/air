@@ -3,5 +3,5 @@ Text
 ---
 example: |
   ```r
-  x=1
+  x<-1
   ```

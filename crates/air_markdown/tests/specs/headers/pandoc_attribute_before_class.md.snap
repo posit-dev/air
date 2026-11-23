@@ -7,7 +7,7 @@ info: headers/pandoc_attribute_before_class.md
 
 ````md
 ```{key=value .r}
-x=1
+x<-1
 ```
 ````
 
@@ -16,6 +16,6 @@ x=1
 
 ````md
 ```{key=value .r}
-x = 1
+x <- 1
 ```
 ````

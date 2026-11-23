@@ -8,11 +8,11 @@ info: options/cell_engine.md
 ````md
 ```{r}
 #| engine: python
-x=1
+x<-1
 ```
 
 ```r
-y=2
+y<-2
 ```
 ````
 
@@ -23,10 +23,10 @@ y=2
 ```{r}
 #| engine: python
 
-x = 1
+x <- 1
 ```
 
 ```r
-y = 2
+y <- 2
 ```
 ````

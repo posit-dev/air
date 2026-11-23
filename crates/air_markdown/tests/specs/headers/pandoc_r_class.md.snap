@@ -7,7 +7,7 @@ info: headers/pandoc_r_class.md
 
 ````md
 ```{.r}
-x=1
+x<-1
 ```
 ````
 
@@ -16,6 +16,6 @@ x=1
 
 ````md
 ```{.r}
-x = 1
+x <- 1
 ```
 ````

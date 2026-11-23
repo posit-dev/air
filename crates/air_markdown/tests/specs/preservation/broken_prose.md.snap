@@ -9,7 +9,7 @@ info: preservation/broken_prose.md
 [unfinished link(
 
 ```{r setup, echo=FALSE}
-x=1
+x<-1
 ```
 ````
 
@@ -20,6 +20,6 @@ x=1
 [unfinished link(
 
 ```{r setup, echo=FALSE}
-x = 1
+x <- 1
 ```
 ````

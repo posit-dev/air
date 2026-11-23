@@ -1,3 +1,3 @@
 ```{r #cell echo=false}
-x=1
+x<-1
 ```

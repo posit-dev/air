@@ -7,7 +7,7 @@ info: options/engine_python.md
 
 ````md
 ```{r, engine="python"}
-x=1
+x<-1
 ```
 ````
 
@@ -16,6 +16,6 @@ x=1
 
 ````md
 ```{r, engine="python"}
-x = 1
+x <- 1
 ```
 ````
