@@ -49,11 +49,50 @@ fn cell_options_preserve_text_and_normalize_separators() {
 }
 
 #[test]
-fn empty_and_option_only_blocks_are_preserved() {
+fn empty_and_option_only_blocks_remove_blank_lines() {
     for header in ["{r}", "r", "{.r}"] {
         for body in ["", "\n", "  \n", "#| echo: false\n", "#| echo: false\n\n\n"] {
             let source = format!("```{header}\n{body}```\n");
-            check(&source, &source);
+            let options = if body.starts_with("#|") {
+                "#| echo: false\n"
+            } else {
+                ""
+            };
+            check(&source, &format!("```{header}\n{options}```\n"));
+        }
+    }
+}
+
+#[test]
+fn option_only_blocks_normalize_document_prefixes() {
+    for header in ["{r}", "r", "{.r}"] {
+        for (opening, original, prefix) in [
+            ("  ", " ", "  "),
+            ("- Example\n\n\t", "  ", "\t"),
+            ("> ", ">", "> "),
+            ("> - ", ">   ", ">   "),
+        ] {
+            for trailing in ["", "\n", "\n\n\n"] {
+                let source = format!(
+                    "{opening}```{header}\n{original}#|  label: a\n{original}#| echo: false\n{}{prefix}```\n",
+                    trailing.replace('\n', &format!("{original}\n"))
+                );
+                let expected = format!(
+                    "{opening}```{header}\n{prefix}#|  label: a\n{prefix}#| echo: false\n{prefix}```\n"
+                );
+                for source in [source.clone(), source.replace('\n', "\r\n")] {
+                    for ending in [LineEnding::Lf, LineEnding::Crlf] {
+                        assert_eq!(
+                            format(&source, default_options().with_line_ending(ending)),
+                            if ending == LineEnding::Crlf {
+                                expected.replace('\n', "\r\n")
+                            } else {
+                                expected.clone()
+                            }
+                        );
+                    }
+                }
+            }
         }
     }
 }
@@ -434,12 +473,7 @@ fn normalizes_document_indentation_when_r_is_unchanged() {
 
 #[test]
 fn skipped_blocks_keep_uneven_document_indentation() {
-    for (header, body) in [
-        ("{r}", " x = (\n"),
-        ("{r}", " #| label: a\n"),
-        ("{r}", " \n"),
-        ("python", " x = 1\n"),
-    ] {
+    for (header, body) in [("{r}", " x = (\n"), ("python", " x = 1\n")] {
         let source = format!("  ```{header}\n{body}  ```\n");
         assert_eq!(
             format_source(&source, default_options()).unwrap(),

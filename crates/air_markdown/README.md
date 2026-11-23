@@ -52,7 +52,8 @@ reasons; they do not produce user-facing warnings. Statement suppression and res
 settings work as in plain R.
 
 Successfully formatted bodies use a consistent document prefix even when the extracted R
-already has the requested layout. Leading cell options retain their original prefixes.
+already has the requested layout. Option-only blocks also normalize document prefixes and
+remove their trailing blank lines.
 The R formatter prints the configured line ending directly. Assembly copies replacements
 and converts original gaps, including skipped blocks, into one output buffer. It checks
 replacement ordering, bounds, UTF-8 boundaries, and non-overlap. Documents ending without a

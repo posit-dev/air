@@ -74,11 +74,6 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
 
     let code = lines[code_start_line..].concat();
 
-    if code.trim().is_empty() {
-        // No code to format in this block
-        return Ok(None);
-    }
-
     let parsed = air_r_parser::parse(&code, RParserOptions::default());
 
     if parsed.has_errors() {
@@ -110,8 +105,9 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
         out.push_str(&block.prefix);
         push_with_line_ending(&mut out, line, line_ending.into());
     }
-    if n_code_option_lines > 0 {
+    if n_code_option_lines > 0 && !formatted.is_empty() {
         // Push exactly 1 blank line between code options and code
+        // (but we must have both code options and code before we push this)
         out.push_str(&block.prefix);
         out.push_str(line_ending.as_str());
     }
