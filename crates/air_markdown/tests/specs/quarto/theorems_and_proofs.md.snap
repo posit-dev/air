@@ -1,0 +1,53 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: quarto/theorems_and_proofs.md
+---
+
+# Input
+
+````md
+```{r}
+before<-1
+```
+
+::: {#thm-result name="A result"}
+For every $x$, $x + 0 = x$.
+
+```{r}
+inside<-c(1,2)
+```
+:::
+
+::: {.proof}
+Apply the identity property.
+:::
+
+```{r}
+after<-2
+```
+````
+
+
+# Output
+
+````md
+```{r}
+before <- 1
+```
+
+::: {#thm-result name="A result"}
+For every $x$, $x + 0 = x$.
+
+```{r}
+inside <- c(1, 2)
+```
+:::
+
+::: {.proof}
+Apply the identity property.
+:::
+
+```{r}
+after <- 2
+```
+````

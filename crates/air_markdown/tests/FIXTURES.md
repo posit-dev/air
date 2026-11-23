@@ -3,6 +3,63 @@
 Paths below are relative to this directory. `specs/` inputs run normally. `failing/` inputs
 preserve wanted output but are outside the test runner's glob.
 
+## Quarto feature checks
+
+The 23 inputs under `specs/quarto/` exercise the public Markdown formatter. Each snapshot
+checks the whole output, including unchanged Quarto text, and the runner checks that formatting
+again changes nothing. R chunks before and after the feature check that parsing can continue.
+Container examples also put R chunks inside the container. The frontmatter example begins
+with metadata and keeps its embedded example unchanged.
+
+These are formatting checks, not Quarto rendering tests. Shortcodes are preserved without
+expanding includes, reading variables, or loading extensions. The checks use the branch's
+pinned Biome revision with initial frontmatter enabled and GFM and MDX disabled.
+
+| Features | Active inputs under `specs/quarto/` |
+| --- | --- |
+| Built-in and custom shortcodes; multiline, escaped, and attribute forms | `shortcodes.md`, `shortcode_forms.md` |
+| Heading and span attributes, small capitals, subscript, superscript, strikethrough, inline R and Python, raw inline content | `inline_extensions.md` |
+| Citations, cross-references, image attributes, bibliography div | `citations_and_cross_references.md` |
+| Nested callouts and div boundaries without blank lines | `nested_callouts.md`, `div_without_blank_lines.md` |
+| Visible and hidden conditional content | `conditional_content.md` |
+| Tabs, layout attributes, page and margin columns | `panel_tabset.md`, `layout_columns.md` |
+| Figure and table divs, captions, pipe and grid tables | `figure_and_table_divs.md`, `pipe_and_grid_tables.md` |
+| List tables and definition-list divs with nested R chunks | `list_table.md`, `definition_list_div.md` |
+| Referenced, inline, and multi-paragraph prose footnotes | `footnotes.md` |
+| Theorems and proofs | `theorems_and_proofs.md` |
+| Inline and display math, equation labels, hidden macros, ordinary raw TeX | `math.md`, `raw_tex.md` |
+| Raw HTML, LaTeX, and Typst fences; Mermaid and Graphviz; protected nested fence examples | `raw_blocks_and_diagrams.md` |
+| Slide breaks, pauses, incremental lists, columns, speaker notes, dashboard headings and value boxes | `slides.md`, `dashboard.md` |
+| HTML containing Markdown with separating blank lines | `html_markdown.md` |
+| Initial YAML containing Quarto settings and an embedded fence example | `frontmatter.md` |
+| Line blocks, example lists, task lists | `line_blocks_and_lists.md` |
+
+Three additional inputs under `failing/quarto/` preserve wanted output rather than accepting
+the missed chunks in a passing snapshot:
+
+| Input | Observed behavior |
+| --- | --- |
+| `html_followed_by_chunk.md` | A complete HTML div followed immediately by an R fence hides that chunk |
+| `html_without_blank_lines.md` | HTML without separating blank lines hides both its inner R chunk and the chunk immediately after the closing tag |
+| `referenced_footnote_chunk.md` | The chunk inside a referenced footnote stays unchanged; independent chunks before and after still format |
+
+The HTML examples work when a blank line separates the HTML and the fence. The footnote
+example belongs to the already documented limits on Pandoc footnotes; the older unreferenced
+footnote fixtures do not establish support for ordinary referenced footnotes. The new failing
+inputs contain no explanatory comments, so their exact syntax is preserved. This table records
+why they are inactive.
+
+Syntax references: [Quarto Markdown basics](https://quarto.org/docs/authoring/markdown-basics.html),
+[shortcodes](https://quarto.org/docs/authoring/shortcodes.html),
+[shortcode forms](https://quarto.org/docs/extensions/shortcodes.html),
+[callouts](https://quarto.org/docs/authoring/callouts.html),
+[conditional content](https://quarto.org/docs/authoring/conditional.html),
+[cross-references](https://quarto.org/docs/authoring/cross-references.html),
+[tables](https://quarto.org/docs/authoring/tables.html),
+[component layout](https://quarto.org/docs/interactive/layout.html),
+[dashboard layout](https://quarto.org/docs/dashboards/layout.html), and
+[Pandoc Markdown inside HTML](https://pandoc.org/MANUAL.html#extension-markdown_in_html_blocks).
+
 ## Unit test migration
 
 The former `src/test.rs` tests were reviewed in their original order below. Formatting
@@ -70,7 +127,7 @@ the tabbed list in `specs/preservation/surrounding_text.md` and `specs/languages
 
 ## Duplicate fixture cleanup
 
-The active suite has 136 inputs. The following 16 inputs and their snapshots were removed
+Before the Quarto feature checks, the active suite had 136 inputs. The following 16 inputs and their snapshots were removed
 because retained fixtures cover their behavior. Paths in the first column are the former
 paths under `specs/`; this table also updates references in the original investigation map.
 
@@ -145,8 +202,9 @@ container. The full expected string text is visible in each snapshot.
 
 ## Known limits and restoration
 
-There are 22 inactive inputs: eight unsupported metadata examples, four unsupported
-definition-list examples, one quoted-list/tab bug, and nine raw-content examples. The tab fixture combines all three
+There are 25 inactive inputs: eight unsupported metadata examples, four unsupported
+definition-list examples, one quoted-list/tab bug, nine raw-content examples, and the three
+Quarto examples described above. The tab fixture combines all three
 string bodies. When restoring it, also check the quoted-list CRLF regression in
 `src/test.rs`. Its cause and minimal reproduction are in the
 [local upstream issue draft](../../../plans/biome-upstream-issues/quoted-list-tab-fence.md).

@@ -1,0 +1,39 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: quarto/html_without_blank_lines.md
+---
+
+# Input
+
+````md
+```{r}
+before<-1
+```
+
+<div class="custom">
+```{r}
+inside<-c(1,2)
+```
+</div>
+```{r}
+after<-2
+```
+````
+
+
+# Output
+
+````md
+```{r}
+before <- 1
+```
+
+<div class="custom">
+```{r}
+inside <- c(1, 2)
+```
+</div>
+```{r}
+after <- 2
+```
+````

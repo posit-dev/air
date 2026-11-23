@@ -1,0 +1,31 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: quarto/html_followed_by_chunk.md
+---
+
+# Input
+
+````md
+```{r}
+before<-1
+```
+
+<div>Ordinary HTML content.</div>
+```{r}
+after<-2
+```
+````
+
+
+# Output
+
+````md
+```{r}
+before <- 1
+```
+
+<div>Ordinary HTML content.</div>
+```{r}
+after <- 2
+```
+````

@@ -1,0 +1,53 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: quarto/line_blocks_and_lists.md
+---
+
+# Input
+
+````md
+```{r}
+before<-1
+```
+
+| A line with $x^2$.
+| Another with {{< meta title >}}.
+|   An indented line.
+
+(@) First example.
+
+(@) Second example.
+
+- [ ] First task
+
+- [x] Second task
+
+```{r}
+after<-2
+```
+````
+
+
+# Output
+
+````md
+```{r}
+before <- 1
+```
+
+| A line with $x^2$.
+| Another with {{< meta title >}}.
+|   An indented line.
+
+(@) First example.
+
+(@) Second example.
+
+- [ ] First task
+
+- [x] Second task
+
+```{r}
+after <- 2
+```
+````
