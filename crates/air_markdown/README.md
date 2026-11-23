@@ -85,7 +85,7 @@ compatibility. Engine settings and option expressions are not evaluated.
 
 Each input under `tests/specs/` has a neighboring `.md.snap` showing the full input and output.
 The [fixture map](tests/FIXTURES.md) accounts for the original and conversion investigations.
-There are 152 active inputs under `tests/specs/` and 22 inactive inputs under `tests/failing/`.
+There are 136 active inputs under `tests/specs/` and 22 inactive inputs under `tests/failing/`.
 The runner formats each file exactly as read, then checks that formatting the result again
 returns unchanged. It does not normalize the input or create line-ending variants.
 

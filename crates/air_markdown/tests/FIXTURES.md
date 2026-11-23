@@ -25,7 +25,7 @@ CRLF and mixed endings, so Git cannot change those test inputs.
 | 9 | `resolved_r_settings_are_used` | Moved to [settings/indent_style_and_line_width.md](specs/settings/indent_style_and_line_width.md), with tab and width settings in a leading `options` comment |
 | 10 | `replacement_ranges_are_checked` | Kept as a unit test: Markdown inputs cannot supply reversed, overlapping, out-of-bounds, or split-character replacement ranges |
 | 11 | `extraction_and_restoration_preserve_effective_r` | Removed duplicate internal checks. Existing `containers/` snapshots already cover all nine inputs through the public formatter |
-| 12 | `parser_continuations_cover_blank_lines_and_tabs` | Moved to [containers/blank_lines_and_tabs.md](specs/containers/blank_lines_and_tabs.md). Existing [tabbed_list_continuation.md](specs/containers/tabbed_list_continuation.md) and the quoted-list blank-prefix fixture cover the remaining inputs |
+| 12 | `parser_continuations_cover_blank_lines_and_tabs` | Moved to [containers/blank_lines_and_tabs.md](specs/containers/blank_lines_and_tabs.md). The tabbed list in [preservation/surrounding_text.md](specs/preservation/surrounding_text.md) and the quoted-list blank-prefix fixture cover the remaining inputs |
 | 13 | `surrounding_text_is_preserved` | Moved to [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), including Unicode and text after multiple container blocks |
 | 14 | `options_on_non_r_fences_are_preserved` | Moved to [options/non_r.md](specs/options/non_r.md) |
 | 15 | `tables_and_persistent_breaks_match_plain_r` | Moved to [settings/persistent_breaks_respect.md](specs/settings/persistent_breaks_respect.md) and [settings/persistent_breaks_ignore.md](specs/settings/persistent_breaks_ignore.md), with the chosen settings in leading `options` comments |
@@ -65,8 +65,37 @@ these three relocations:
 
 The original map's trailing-tab skip wording is historical: `specs/fences/closer_trailing_tab.md`
 now expects formatted R. The engine-option fixtures also now expect formatted R: engine
-settings are preserved as text and do not change eligibility. The two extra original regressions remain at
-`specs/containers/tabbed_list_continuation.md` and `specs/languages/r_dot_foo_with_options.md`.
+settings are preserved as text and do not change eligibility. The two extra original regressions are covered by
+the tabbed list in `specs/preservation/surrounding_text.md` and `specs/languages/r_dot_foo_with_options.md`.
+
+## Duplicate fixture cleanup
+
+The active suite has 136 inputs. The following 16 inputs and their snapshots were removed
+because retained fixtures cover their behavior. Paths in the first column are the former
+paths under `specs/`; this table also updates references in the original investigation map.
+
+| Removed input | Retained coverage |
+| --- | --- |
+| `containers/indented_fence.md` | [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), with the same indented input and output |
+| `containers/list.md` | [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), with the same list input and output |
+| `containers/nested_list.md` | [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), with the same nested list input and output |
+| `containers/nested_quote.md` | [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), with the same nested quote input and output |
+| `containers/ordered_list.md` | [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), with the same ordered list input and output |
+| `containers/quote.md` | [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), with the same quote input and output |
+| `containers/quoted_list.md` | [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), with the same quoted list input and output |
+| `containers/tabbed_list_continuation.md` | [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), with the same tabbed list continuation input and output |
+| `containers/tabbed_quote.md` | [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), with the same tabbed quote input and output |
+| `fences/backtick.md` | [containers/div.md](specs/containers/div.md), with the same three-backtick chunk and output |
+| `headers/plain_r.md` | [preservation/final_newline.md](specs/preservation/final_newline.md), with the same plain `r` chunk and output |
+| `options/verbatim.md` | [options/separators.md](specs/options/separators.md) preserves leading cell options and adds the missing blank separator; [headers/rmarkdown_label_options.md](specs/headers/rmarkdown_label_options.md) preserves header labels and options |
+| `strings/raw_string.md` | The second chunk in [strings/prefixes/top_level.md](specs/strings/prefixes/top_level.md) preserves the same spaces and tabs inside a raw string, with an additional blank string line |
+| `strings/indented_raw_string.md` | The second chunk in [strings/prefixes/indented.md](specs/strings/prefixes/indented.md) preserves the same raw string indentation, with an additional blank string line |
+| `strings/quoted_raw_string.md` | The second chunk in [strings/prefixes/quote.md](specs/strings/prefixes/quote.md) preserves the same quoted raw string indentation, with an additional blank string line |
+| `strings/mixed_fence_markers.md` | The third chunk in [strings/prefixes/top_level.md](specs/strings/prefixes/top_level.md) preserves both backtick and tilde markers inside a raw string |
+
+Inputs with distinct syntax remain separate: BOM and non-BOM frontmatter, closing fences
+at EOF, incomplete fences, header spellings, option separators, and uneven document prefixes.
+The 17 string-prefix fixtures retain their different containers and all four string bodies.
 
 ## Conversion investigation
 
