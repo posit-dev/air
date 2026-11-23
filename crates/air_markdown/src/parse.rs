@@ -10,7 +10,7 @@ use crate::FormatError;
 
 pub(crate) struct Block<'a> {
     pub(crate) body: Range<usize>,
-    pub(crate) lines: Option<Vec<Line<'a>>>,
+    pub(crate) lines: Vec<Line<'a>>,
     pub(crate) prefix: String,
 }
 
@@ -68,14 +68,36 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
             continue;
         }
         let body_start = line_end(source, start);
-        let closing = fence.r_fence();
-        let body_end = closing.as_ref().map_or_else(
-            || usize::from(fence.syntax().text_range_with_trivia().end()),
-            |token| line_start(source, usize::from(token.text_trimmed_range().start())),
-        );
+        let Some(closing) = fence.r_fence() else {
+            tracing::trace!(
+                offset = body_start,
+                "Skipping code block without a matching closing fence"
+            );
+            continue;
+        };
+        let body_end = line_start(source, usize::from(closing.text_trimmed_range().start()));
         let body = body_start.min(body_end)..body_end;
+        if opaque.iter().any(|range| range.contains(&body.start)) {
+            tracing::trace!(
+                offset = body.start,
+                "Skipping code block inside raw content"
+            );
+            continue;
+        }
         let opening_prefix =
             slice(source, line_start(source, start)..start)?.trim_start_matches('\u{feff}');
+        let indent = indentation(opening_prefix);
+        let Some(lines) = slice(source, body.clone())?
+            .split_inclusive('\n')
+            .map(|original| extract_line(original, fence.quote_depth(), indent))
+            .collect::<Option<Vec<_>>>()
+        else {
+            tracing::trace!(
+                offset = body.start,
+                "Skipping code block with uncertain container prefixes"
+            );
+            continue;
+        };
         let prefix = opening_prefix
             .chars()
             .map(|ch| {
@@ -86,39 +108,11 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
                 }
             })
             .collect();
-        let mut block = Block {
-            body: body.clone(),
-            lines: None,
+        blocks.push(Block {
+            body,
+            lines,
             prefix,
-        };
-        if closing.is_none() {
-            tracing::trace!(
-                offset = body.start,
-                "Skipping code block without a matching closing fence"
-            );
-            blocks.push(block);
-            continue;
-        }
-        if opaque.iter().any(|range| range.contains(&body.start)) {
-            tracing::trace!(
-                offset = body.start,
-                "Skipping code block inside raw content"
-            );
-            blocks.push(block);
-            continue;
-        }
-        let indent = indentation(opening_prefix);
-        block.lines = slice(source, body)?
-            .split_inclusive('\n')
-            .map(|original| extract_line(original, fence.quote_depth(), indent))
-            .collect();
-        if block.lines.is_none() {
-            tracing::trace!(
-                offset = block.body.start,
-                "Skipping code block with uncertain container prefixes"
-            );
-        }
-        blocks.push(block);
+        });
     }
     Ok(blocks)
 }

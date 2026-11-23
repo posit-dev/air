@@ -15,10 +15,6 @@ use crate::assemble;
 use crate::format_source;
 use crate::parse;
 
-fn block_source(block: &parse::Block) -> Option<String> {
-    Some(parse::source(block.lines.as_ref()?))
-}
-
 fn default_options() -> RFormatOptions {
     RFormatOptions::default().with_assignment_style(AssignmentStyle::Preserve)
 }
@@ -265,14 +261,8 @@ fn extraction_and_restoration_preserve_effective_r() {
         let block = &blocks[0];
         assert_eq!(&block.prefix, prefix);
         assert_eq!(&source[block.body.clone()], format!("{prefix}x=1\n"));
-        assert_eq!(block_source(block).as_deref(), Some("x=1\n"));
-        let original: String = block
-            .lines
-            .as_ref()
-            .unwrap()
-            .iter()
-            .map(|line| line.original)
-            .collect();
+        assert_eq!(parse::source(&block.lines), "x=1\n");
+        let original: String = block.lines.iter().map(|line| line.original).collect();
         assert_eq!(original, source[block.body.clone()]);
         let restored = assemble(
             &source,
@@ -285,7 +275,7 @@ fn extraction_and_restoration_preserve_effective_r() {
         .unwrap();
         let restored_blocks = parse::blocks(&restored).unwrap();
         assert_eq!(restored_blocks.len(), 1);
-        assert_eq!(block_source(&restored_blocks[0]).as_deref(), Some("x=1\n"));
+        assert_eq!(parse::source(&restored_blocks[0].lines), "x=1\n");
     }
 }
 
@@ -301,7 +291,7 @@ fn parser_continuations_cover_blank_lines_and_tabs() {
     ] {
         let blocks = parse::blocks(source).unwrap();
         assert_eq!(blocks.len(), 1);
-        assert_eq!(block_source(&blocks[0]).as_deref(), Some(expected));
+        assert_eq!(parse::source(&blocks[0].lines), expected);
     }
 }
 
@@ -444,11 +434,11 @@ fn normalizes_document_indentation_when_r_is_unchanged() {
         ),
     ] {
         let original = parse::blocks(source).unwrap();
-        let code = block_source(&original[0]).unwrap();
+        let code = parse::source(&original[0].lines);
         let output = format(source, default_options());
         assert_eq!(output, expected);
         let formatted = parse::blocks(&output).unwrap();
-        assert_eq!(block_source(&formatted[0]).as_deref(), Some(code.as_str()));
+        assert_eq!(parse::source(&formatted[0].lines), code);
     }
 }
 
@@ -479,8 +469,8 @@ fn split_tabs_preserve_string_contents() {
         for document in [&source, &output] {
             let blocks = parse::blocks(document).unwrap();
             assert_eq!(
-                block_source(&blocks[0]).as_deref(),
-                Some(format!("x = {opening}first\n  second\n{closing}\n").as_str())
+                parse::source(&blocks[0].lines),
+                format!("x = {opening}first\n  second\n{closing}\n")
             );
         }
     }
@@ -551,7 +541,7 @@ fn generated_prefixes_preserve_effective_r_strings() {
                 };
                 let blocks = parse::blocks(&source).unwrap();
                 assert_eq!(blocks.len(), 2);
-                let before = parse::source(blocks[0].lines.as_ref().unwrap());
+                let before = parse::source(&blocks[0].lines);
                 assert_eq!(
                     strings(&before.replace("\r\n", "\n")),
                     strings(body),
@@ -561,7 +551,7 @@ fn generated_prefixes_preserve_effective_r_strings() {
                 assert!(output.contains("neighbor = 2"));
                 assert_ne!(output, source);
                 let blocks = parse::blocks(&output).unwrap();
-                let after = parse::source(blocks[0].lines.as_ref().unwrap());
+                let after = parse::source(&blocks[0].lines);
                 assert_eq!(strings(&after), strings(body), "output {opener:?}");
             }
         }

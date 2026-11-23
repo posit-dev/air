@@ -49,9 +49,7 @@ pub fn format_source(
 }
 
 fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String>, FormatError> {
-    let Some(lines) = &block.lines else {
-        return Ok(None);
-    };
+    let lines = &block.lines;
     let header_len = lines
         .iter()
         .take_while(|line| line.leading_spaces == 0 && line.text.starts_with("#|"))
