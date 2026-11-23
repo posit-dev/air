@@ -78,7 +78,7 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
     let parsed = air_r_parser::parse(&code, RParserOptions::default());
 
     if parsed.has_errors() {
-        // Skip parse errors quietly
+        // Skip blocks with parse errors quietly
         return Ok(None);
     }
 
@@ -153,15 +153,26 @@ fn assemble(source: &str, replacements: Vec<Replacement>, line_ending: LineEndin
 
 fn push_with_line_ending(output: &mut String, text: &str, line_ending: LineEnding) {
     for line in text.split_inclusive('\n') {
-        if let Some(line) = line.strip_suffix('\n') {
-            output.push_str(line.strip_suffix('\r').unwrap_or(line));
-            output.push_str(match line_ending {
-                LineEnding::Lf => "\n",
-                LineEnding::Crlf => "\r\n",
-            });
-        } else {
+        // Pop `\n`
+        let Some(line) = line.strip_suffix('\n') else {
+            // If we don't have a `\n`, this could be the final line in a
+            // markdown document that is missing a trailing newline. We retain
+            // that since we don't own that content!
             output.push_str(line);
-        }
+            continue;
+        };
+
+        // Pop potential `\r`, i.e. the `\r\n` of Windows
+        let line = line.strip_suffix('\r').unwrap_or(line);
+
+        // Push line without line endings
+        output.push_str(line);
+
+        // Push preferred line ending
+        output.push_str(match line_ending {
+            LineEnding::Lf => "\n",
+            LineEnding::Crlf => "\r\n",
+        });
     }
 }
 
