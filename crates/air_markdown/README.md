@@ -24,8 +24,9 @@ real matching closer before its body can be replaced. Backticks and tildes work,
 longer closers, trailing tabs, and a final closer without a newline. Both complete fence lines
 retain their bytes apart from the configured line ending. Outer code examples are complete blocks.
 
-Source lines and parsed quote depth identify body prefixes. Extracted lines borrow their
-original text and retain spaces left by partially consumed tabs, using four-column tab stops.
+Source lines and parsed quote depth identify body prefixes, using four-column tab stops.
+Extracted lines borrow their original text. If removing a prefix would split a tab, Air leaves
+that block unchanged.
 Air does not infer indentation from the R body: spaces inside a multiline string can be data.
 Newly printed lines use the opening container's continuation prefix, with list markers replaced
 by spaces. Quotes, ordinary lists, nested combinations, callouts, and fenced divs have fixtures.
@@ -49,9 +50,8 @@ Skip-file directives preserve the extracted R code while document prefixes and t
 after cell options still normalize. Safe neighboring blocks can still format when Biome
 recognizes their boundaries.
 Markdown parse errors reject the whole document, including otherwise valid R chunks.
-Syntax that Biome accepts can still have different boundaries in Quarto. Deliberate block
-skips have trace reasons; they do not produce user-facing warnings. Statement suppression and
-resolved R settings work as in plain R.
+Syntax that Biome accepts can still have different boundaries in Quarto. Block skips do not
+produce user-facing warnings. Statement suppression and resolved R settings work as in plain R.
 
 Successfully formatted bodies use a consistent document prefix even when the extracted R
 already has the requested layout. Option-only blocks also normalize document prefixes and
@@ -75,15 +75,14 @@ formatting.
 | Backtick-containing headers rejected by CommonMark | Leave these chunks unchanged |
 | Header or leading cell `engine` options | Preserve as text; format eligible bodies as R without interpreting the option |
 | HTML examples and initial YAML frontmatter | Preserve their fence-looking content |
-| Standalone display math and line-leading TeX environments | Exclude affected chunks from formatting |
-| Unclosed raw regions | Preserve the remaining content |
+| Partially consumed tabs in document prefixes | Leave that block unchanged |
+| Math and raw TeX containing fence examples | No extra protection; examples may format or hide later chunks |
+| HTML without separating blank lines | Can hide inner or immediately following R chunks |
 
-Raw-content exclusions cover standalone `$$`, `\[` / `\]`, and line-leading
-`\begin{...}` / `\end{...}` environments, including same-named nesting. Marker-looking
-text inside parser-confirmed code, HTML, and initial frontmatter does not start an exclusion.
-This is a
-bounded preservation rule; it does not establish full Pandoc, math, TeX, or custom-renderer
-compatibility. Engine settings and option expressions are not evaluated.
+Air relies on Biome's parsed boundaries without a second parser or math/TeX exclusion pass.
+Passing examples do not establish full Pandoc, Quarto, math, TeX, or custom-renderer
+compatibility. Engine settings and option expressions are not evaluated. Wanted outputs for
+unsupported cases remain under `tests/failing/` until support is reviewed and verified.
 
 ## Tests
 
@@ -98,8 +97,8 @@ returns unchanged. It does not normalize the input or create line-ending variant
 Fixtures can set options in a leading HTML comment marked `options`, using the same
 TOML settings as `air.toml`. The comment stays in the input and output snapshots. Examples live
 under `tests/specs/settings/`. Options use the same settings resolution as the R formatter tests.
-Focused unit tests check rejection of Markdown parse errors, mixed endings,
-the quoted-list CRLF regression, and missing final newlines.
+Focused unit tests check mixed endings, the quoted-list CRLF regression, and missing final
+newlines. A dedicated Markdown parse-rejection test remains in the feature plan.
 The line-ending inputs use explicit `\r\n` strings so Git cannot change their bytes.
 The [test migration map](tests/FIXTURES.md#unit-test-migration) records the decision for each
 former unit test. The inactive fixtures retain wanted output for known limits; the fixture
@@ -108,4 +107,4 @@ map explains how to restore them after an upgrade or support decision.
 Run `just test -p air_markdown` and use the existing Insta review workflow for snapshot changes.
 Adding a fixture registers a separately runnable test on the next build. Shared snapshot
 checks live in `air_formatter_test`. CLI, editor, cross-platform release, size, and performance
-checks remain part of the broader Quarto support work.
+checks remain in the [Quarto feature plan](../../plans/2026-11-13-1934-quarto-support.md).

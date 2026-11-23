@@ -6,8 +6,8 @@ preserve wanted output but are outside the test runner's glob.
 ## Markdown parse errors
 
 Air rejects the whole document when Biome reports a Markdown parse error. The error retains
-Biome's diagnostics, and no R chunks are formatted. A focused unit test uses excessive quote
-nesting with valid R chunks before and after it to check this independently of any parser bug.
+Biome's diagnostics, and no R chunks are formatted. The former focused rejection test is no
+longer present; adding one remains in the Quarto feature plan.
 
 The former `specs/strings/prefixes/list_quote_list.md` input and wanted snapshot now live at
 `failing/strings/prefixes/list_quote_list.md`. Biome incorrectly reports an expected list item
@@ -117,24 +117,139 @@ hide final newline differences. No generated input variations or random-input te
 
 ## Original investigation
 
-The 119 named cases share 110 inputs. Six ending variants and three identical input pairs
-reuse fixtures. The original two additional regression inputs remain active.
-Trailing-tab closers now format; backtick-containing backtick headers remain skipped.
+The 119 original cases are mapped below to current inputs, including inactive wanted outputs.
+They originally shared 110 inputs; subsequent cleanup combined overlapping cases further.
+The six original CRLF variants share document coverage here; focused unit tests now check
+ending behavior instead of generating variants for every fixture.
 
-The [original 119-case map](../../../plans/2026-11-15-0756-markdown-extraction-poc/FIXTURES.md)
-continues to identify each original input. Those paths are relative to `specs/`, except for
-these three relocations:
+Trailing-tab closers and engine-option chunks now format. Backtick-containing backtick headers
+remain skipped. Partial-tab inputs skip when stripping the document prefix would split a tab.
+Raw math/TeX examples and unsupported metadata may differ from their wanted outputs under
+`failing/`; this map records coverage, not a claim that every original expectation still passes.
+The two extra original regressions are covered by `specs/preservation/surrounding_text.md`
+and `specs/languages/r_dot_foo_with_options.md`.
 
-| Original path | Current path |
+| Exploration case | Current fixture |
 | --- | --- |
-| `metadata/later_yaml.md` | `failing/metadata/later_yaml.md` |
-| `metadata/second_yaml.md` | `failing/metadata/second_yaml.md` |
-| `metadata/toml.md` | `failing/metadata/toml.md` |
-
-The original map's trailing-tab skip wording is historical: `specs/fences/closer_trailing_tab.md`
-now expects formatted R. The engine-option fixtures also now expect formatted R: engine
-settings are preserved as text and do not change eligibility. The two extra original regressions are covered by
-the tabbed list in `specs/preservation/surrounding_text.md` and `specs/languages/r_dot_foo_with_options.md`.
+| header r | `specs/preservation/final_newline.md` |
+| header R | `specs/headers/plain_uppercase_r.md` |
+| header {r} | `specs/headers/executable_r.md` |
+| header {R} | `specs/headers/executable_uppercase_r.md` |
+| header {r setup} | `specs/headers/rmarkdown_label.md` |
+| header {r, echo=FALSE} | `specs/headers/rmarkdown_comma_options.md` |
+| header {r setup, include=FALSE} | `specs/headers/rmarkdown_label_options.md` |
+| header {r setup, fig.cap="A } brace", cache=TRUE} | `specs/headers/caption_with_brace.md` |
+| header {r setup, fig.width=if (TRUE) 4 else 6} | `specs/headers/option_expression.md` |
+| header {r #cell echo=false} | `specs/headers/quarto_cell_attributes.md` |
+| header {.r} | `specs/headers/pandoc_r_class.md` |
+| header {.R} | `specs/headers/pandoc_uppercase_r_class.md` |
+| header {#id .r} | `specs/headers/pandoc_id_before_class.md` |
+| header {.r #id} | `specs/headers/pandoc_id_after_class.md` |
+| header {key=value .r} | `specs/headers/pandoc_attribute_before_class.md` |
+| ignore  | `specs/languages/unlabeled.md` |
+| ignore python | `specs/languages/plain_python.md` |
+| ignore {python} | `specs/languages/executable_python.md` |
+| ignore {racket} | `specs/languages/racket.md` |
+| ignore {racket .r} | `specs/languages/racket_with_r_class.md` |
+| ignore {python .r} | `specs/languages/python_with_r_class.md` |
+| ignore {r.foo} | `specs/languages/r_dot_foo.md` |
+| ignore {=r} | `specs/languages/raw_r.md` |
+| ignore {=r .r} | `specs/languages/raw_r_with_class.md` |
+| ignore {.ruby .r} | `specs/languages/first_class_is_ruby.md` |
+| ignore {#r} | `specs/languages/id_only.md` |
+| ignore {echo=r} | `specs/languages/attribute_only.md` |
+| ignore {title="stuff .r more"} | `specs/languages/quoted_r_class.md` |
+| ignore rubbish | `specs/languages/rubbish.md` |
+| ignore ruby | `specs/languages/ruby.md` |
+| fence ~~~ | `specs/fences/tilde.md` |
+| fence ~~~~~ | `specs/fences/long_tilde.md` |
+| fence &#96;&#96;&#96;&#96; | `specs/fences/long_backtick.md` |
+| fence &#96;&#96;&#96; | `specs/containers/div.md` |
+| closer '&#96;&#96;&#96;&#96;' | `specs/fences/longer_closer.md` |
+| closer '&#96;&#96;&#96;  ' | `specs/fences/closer_trailing_spaces.md` |
+| closer '&#96;&#96;&#96;\t' | `specs/fences/closer_trailing_tab.md` |
+| invalid closer '&#96;&#96;' | `specs/fences/short_closer.md` |
+| invalid closer '~~~' | `specs/fences/mismatched_closer.md` |
+| invalid closer '&#96;&#96;&#96;bad' | `specs/fences/annotated_closer.md` |
+| invalid closer '&#96;&#96;&#96;\x0c' | `specs/fences/closer_trailing_form_feed.md` |
+| closer at EOF | `specs/fences/closer_at_eof.md` |
+| unclosed R | `specs/fences/unclosed_r.md` |
+| unclosed other hides R | `specs/preservation/unclosed_example.md` |
+| outer example | `specs/preservation/outer_example.md` |
+| outer example with options | `specs/preservation/outer_example_with_options.md` |
+| mixed fence inside string | `specs/strings/prefixes/top_level.md` |
+| prefix '  ' | `specs/preservation/surrounding_text.md` |
+| prefix '> ' | `specs/preservation/surrounding_text.md` |
+| prefix '> > ' | `specs/preservation/surrounding_text.md` |
+| prefix '>\t' | `specs/strings/prefixes/tabbed_quote.md` |
+| prefix '    ' | `specs/preservation/four_space_indented_code.md` |
+| prefix '\t' | `specs/preservation/tab_indented_code.md` |
+| list | `specs/preservation/surrounding_text.md` |
+| ordered | `specs/preservation/surrounding_text.md` |
+| nested list | `specs/preservation/surrounding_text.md` |
+| quote list | `specs/strings/prefixes/quoted_list.md` |
+| list continuation | `specs/containers/list_continuation.md` |
+| list then independent chunk | `specs/containers/list_then_independent_chunk.md` |
+| quoted unclosed before independent chunk | `specs/containers/unclosed_quote_then_independent_chunk.md` |
+| callout | `specs/containers/callout.md` |
+| div | `specs/containers/div.md` |
+| raw div | `specs/containers/raw_div.md` |
+| footnote continuation | `specs/containers/footnote.md` |
+| definition list | `specs/containers/definition_list.md` |
+| YAML '' | `specs/metadata/yaml.md` |
+| YAML '\ufeff' | `specs/metadata/bom_yaml.md` |
+| html comment | `specs/preservation/html_comment.md` |
+| script | `specs/preservation/script.md` |
+| pre | `specs/preservation/pre.md` |
+| math | `failing/raw/math.md` |
+| TeX verbatim | `failing/raw/tex_verbatim.md` |
+| TeX minted | `failing/raw/tex_minted.md` |
+| unsupported attrs | `specs/preservation/unsupported_attributes.md` |
+| indented code | `specs/preservation/indented_code.md` |
+| shortcode | `specs/preservation/shortcode.md` |
+| broken prose | `specs/preservation/broken_prose.md` |
+| options preserved | `specs/options/separators.md` |
+| invalid R beside valid R | `specs/preservation/invalid_r.md` |
+| suppressed R beside valid R | `specs/preservation/suppressed_r.md` |
+| raw string '' | `specs/strings/prefixes/top_level.md` |
+| raw string '  ' | `specs/strings/prefixes/indented.md` |
+| raw string '> ' | `specs/strings/prefixes/quote.md` |
+| split-tab string | `specs/preservation/partial_tab.md` |
+| closer at EOF CRLF | `specs/fences/closer_at_eof.md` (original CRLF variant; see focused ending tests) |
+| quote list CRLF | `specs/strings/prefixes/quoted_list.md` (original CRLF variant; see focused ending tests) |
+| footnote continuation CRLF | `specs/containers/footnote.md` (original CRLF variant; see focused ending tests) |
+| YAML '' CRLF | `specs/metadata/yaml.md` (original CRLF variant; see focused ending tests) |
+| options preserved CRLF | `specs/options/separators.md` (original CRLF variant; see focused ending tests) |
+| raw string '  ' CRLF | `specs/strings/prefixes/indented.md` (original CRLF variant; see focused ending tests) |
+| TeX display | `failing/raw/tex_display.md` |
+| unclosed math | `failing/raw/unclosed_math.md` |
+| unclosed TeX | `failing/raw/unclosed_tex.md` |
+| normal math | `specs/raw/ordinary_math.md` |
+| normal TeX | `specs/raw/ordinary_tex.md` |
+| raw boundary inside R 'x=r"(first\n$$\nlast)"\n' | `specs/strings/math_boundary.md` |
+| raw boundary inside R 'x=r"(first\n\\begin{verbatim}\nlast)"\n' | `specs/strings/tex_boundary.md` |
+| quoted math | `failing/raw/quoted_math.md` |
+| raw boundary inside metadata | `specs/metadata/raw_boundary.md` |
+| strict language {racket .r} | `specs/languages/racket_with_r_class.md` (shared identical input) |
+| strict language {title="stuff .r more"} | `specs/languages/quoted_r_class.md` (shared identical input) |
+| strict language {title=".r"} | `specs/languages/quoted_class_only.md` |
+| strict language {title=" .r "} | `specs/languages/quoted_class_spaces.md` |
+| strict language {r, engine="python"} | `specs/options/engine_python.md` (shared identical input) |
+| strict language {r, engine='python'} | `specs/options/engine_single_quotes.md` |
+| later YAML | `failing/metadata/later_yaml.md` |
+| second YAML | `failing/metadata/second_yaml.md` |
+| TeX same nested | `failing/raw/nested_tex.md` |
+| quoted TeX | `failing/raw/quoted_tex.md` |
+| engine caution {r, engine="python"} | `specs/options/engine_python.md` |
+| engine caution {r, engine="R"} | `specs/options/engine_r.md` |
+| engine caution {r, "engine"="python"} | `specs/options/engine_quoted_key.md` |
+| engine caution {r, fig.cap="engine=python"} | `specs/options/engine_inside_caption.md` |
+| engine cell option | `specs/options/cell_engine.md` |
+| header expression {r, fig.cap = &#96;caption&#96;} | `specs/headers/backtick_caption.md` |
+| header expression {r, &#96;echo&#96;=FALSE} | `specs/headers/backtick_option_name.md` |
+| header expression {r, echo=FALSE}   | `specs/headers/comma_options_trailing_spaces.md` |
+| raw boundary in HTML comment | `specs/preservation/raw_boundary_in_html_comment.md` |
+| TOML metadata | `failing/metadata/toml.md` |
 
 ## Duplicate fixture cleanup
 
@@ -222,16 +337,17 @@ string bodies. When restoring it, also check the quoted-list CRLF regression in
 [local upstream issue draft](../../../plans/biome-upstream-issues/quoted-list-tab-fence.md).
 No issue has been filed; add the real upstream URL here after a human files it.
 
-The [conversion plan](../../../plans/2026-11-15-1238-convert-to-biome-markdown.md) records the
-accepted costs. Unsupported metadata can expose stored examples for formatting or hide a
-later independent chunk. Definition-list syntax can also hide a later chunk. Passing four-space
-definition and footnote examples do not establish general support for these extensions.
+These are accepted limits of the current Biome-based extraction. Unsupported metadata and
+math/TeX regions can expose stored examples for formatting or hide later chunks. Definition-list
+syntax can also hide a later chunk. Passing definition and footnote examples do not establish
+general support. Air adds no alternate parser or raw-region exclusion pass. The
+[Quarto feature plan](../../../plans/2026-11-13-1934-quarto-support.md) owns remaining integration.
 
 After a Biome upgrade or an agreed support change, verify each wanted output directly.
-Move each working input and snapshot from `failing/` to `specs/`, remove its leading explanatory
-comment from input and snapshot, review the snapshot, and run its normal byte and repeat-formatting
-checks. Update this map and the crate README. One fixed tab bug does not resolve unsupported
-definition lists or metadata.
+Move each working input and snapshot from `failing/` to `specs/`, remove any leading explanatory
+comment from input and snapshot, review the snapshot, and run its normal repeat-formatting check
+plus relevant byte-level ending tests. Update this map and the crate README. One fixed tab bug
+does not resolve unsupported definition lists or metadata.
 
 Before retiring the experiment, a temporary check against the production formatter matched all
 124 recorded native outputs and confirmed all 13 annotated inactive inputs still differed from
