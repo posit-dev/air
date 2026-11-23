@@ -2,7 +2,6 @@ use std::ops::Range;
 
 use biome_markdown_parser::MarkdownParserOptions;
 use biome_markdown_parser::parse_markdown;
-use biome_markdown_syntax::MarkdownSyntaxKind;
 use biome_markdown_syntax::MdFencedCodeBlock;
 use biome_rowan::AstNode;
 
@@ -39,23 +38,6 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
         MarkdownParserOptions::default().with_frontmatter(true),
     );
     let root = parsed.syntax();
-    let protected = root
-        .descendants()
-        .filter(|node| {
-            matches!(
-                node.kind(),
-                MarkdownSyntaxKind::MD_FENCED_CODE_BLOCK
-                    | MarkdownSyntaxKind::MD_INDENT_CODE_BLOCK
-                    | MarkdownSyntaxKind::MD_HTML_BLOCK
-                    | MarkdownSyntaxKind::MD_FRONTMATTER
-            )
-        })
-        .map(|node| {
-            let range = node.text_range_with_trivia();
-            usize::from(range.start())..usize::from(range.end())
-        })
-        .collect::<Vec<_>>();
-    let opaque = opaque_ranges(source, &protected);
     let mut blocks = Vec::new();
     for fence in root.descendants().filter_map(MdFencedCodeBlock::cast) {
         let opening = fence.l_fence().map_err(|_| FormatError::Range)?;
@@ -77,13 +59,6 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
         };
         let body_end = line_start(source, usize::from(closing.text_trimmed_range().start()));
         let body = body_start.min(body_end)..body_end;
-        if opaque.iter().any(|range| range.contains(&body.start)) {
-            tracing::trace!(
-                offset = body.start,
-                "Skipping code block inside raw content"
-            );
-            continue;
-        }
         let opening_prefix =
             slice(source, line_start(source, start)..start)?.trim_start_matches('\u{feff}');
         let indent = indentation(opening_prefix);
@@ -182,60 +157,6 @@ fn remove_indent(
         remaining -= consumed;
         *spaces += width - consumed;
     }
-}
-
-fn opaque_ranges(source: &str, protected: &[Range<usize>]) -> Vec<Range<usize>> {
-    let mut ranges = Vec::new();
-    let mut current: Option<(usize, String, String, usize)> = None;
-    let mut start = 0;
-    let mut index = 0;
-    for line in source.split_inclusive('\n') {
-        let end = start + line.len();
-        let text = line.trim_matches([' ', '\t', '>', '\r', '\n']);
-        if let Some((opening, closer, opener, depth)) = &mut current {
-            if text == closer {
-                *depth -= 1;
-                if *depth == 0 {
-                    ranges.push(*opening..end);
-                    current = None;
-                }
-            } else if closer != opener && text.starts_with(opener.as_str()) {
-                *depth += 1;
-            }
-        } else {
-            while index < protected.len() && protected[index].end <= start {
-                index += 1;
-            }
-            let inside = protected
-                .get(index)
-                .is_some_and(|range| range.start < end && range.end > start);
-            if !inside {
-                let delimiters = if text == "$$" {
-                    Some((text.to_string(), text.to_string()))
-                } else if text == "\\[" {
-                    Some((text.to_string(), "\\]".to_string()))
-                } else if let Some(rest) = text.strip_prefix("\\begin{") {
-                    rest.split_once('}').and_then(|(name, _)| {
-                        (!name.is_empty()
-                            && name
-                                .bytes()
-                                .all(|byte| byte.is_ascii_alphabetic() || byte == b'*'))
-                        .then(|| (format!("\\begin{{{name}}}"), format!("\\end{{{name}}}")))
-                    })
-                } else {
-                    None
-                };
-                if let Some((opener, closer)) = delimiters {
-                    current = Some((start, closer, opener, 1));
-                }
-            }
-        }
-        start = end;
-    }
-    if let Some((opening, _, _, _)) = current {
-        ranges.push(opening..source.len());
-    }
-    ranges
 }
 
 fn is_r(header: &str) -> bool {
