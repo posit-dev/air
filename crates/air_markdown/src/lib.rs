@@ -84,7 +84,8 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
     let ending = options.line_ending();
     let mut replacement = String::with_capacity(formatted.len());
     for line in &lines[..header_len] {
-        push_with_line_ending(&mut replacement, line.original, ending.into());
+        replacement.push_str(&block.prefix);
+        push_with_line_ending(&mut replacement, line.text, ending.into());
     }
     if header_len > 0 {
         replacement.push_str(&block.prefix);

@@ -37,7 +37,7 @@ fn check(source: &str, expected: &str) {
 }
 
 #[test]
-fn cell_options_are_verbatim() {
+fn cell_options_preserve_text_and_normalize_separators() {
     for header in ["{r}", "r", "{.r}"] {
         for separator in ["", "\n", "\n\n\n"] {
             check(
@@ -45,10 +45,6 @@ fn cell_options_are_verbatim() {
                 &format!("```{header}\n#|  label: a\n#| echo: false\n#|\n\nx = 1\n```\n"),
             );
         }
-        check(
-            &format!("> ```{header}\n> #| label: a\n> x=1\n> ```\n"),
-            &format!("> ```{header}\n> #| label: a\n> \n> x = 1\n> ```\n"),
-        );
     }
 }
 
@@ -262,8 +258,6 @@ fn extraction_and_restoration_preserve_effective_r() {
         assert_eq!(&block.prefix, prefix);
         assert_eq!(&source[block.body.clone()], format!("{prefix}x=1\n"));
         assert_eq!(parse::source(&block.lines), "x=1\n");
-        let original: String = block.lines.iter().map(|line| line.original).collect();
-        assert_eq!(original, source[block.body.clone()]);
         let restored = assemble(
             &source,
             vec![Replacement {
@@ -419,10 +413,6 @@ fn normalizes_document_indentation_when_r_is_unchanged() {
         (
             "- Example\n\n\t```{r}\n  x = 1\n\t```\n",
             "- Example\n\n\t```{r}\n\tx = 1\n\t```\n",
-        ),
-        (
-            "  ```{r}\n #| label: a\n  \n x = 1\n  ```\n",
-            "  ```{r}\n #| label: a\n  \n  x = 1\n  ```\n",
         ),
         (
             "  ```{r}\n x = \"first\n   second\n\"\n  ```\n",

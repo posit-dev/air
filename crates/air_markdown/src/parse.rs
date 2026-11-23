@@ -14,7 +14,6 @@ pub(crate) struct Block<'a> {
 }
 
 pub(crate) struct Line<'a> {
-    pub(crate) original: &'a str,
     pub(crate) text: &'a str,
     pub(crate) leading_spaces: usize,
 }
@@ -66,7 +65,7 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
         let indent = indentation(opening_prefix);
         let Some(lines) = slice(source, body.clone())?
             .split_inclusive('\n')
-            .map(|original| extract_line(original, fenced_code_block.quote_depth(), indent))
+            .map(|line| extract_line(line, fenced_code_block.quote_depth(), indent))
             .collect::<Option<Vec<_>>>()
         else {
             tracing::trace!(
@@ -107,8 +106,8 @@ fn indentation(prefix: &str) -> usize {
     column.saturating_sub(quote_end)
 }
 
-fn extract_line(original: &str, quotes: usize, indent: usize) -> Option<Line<'_>> {
-    let bytes = original.as_bytes();
+fn extract_line(line: &str, quotes: usize, indent: usize) -> Option<Line<'_>> {
+    let bytes = line.as_bytes();
     let mut start = 0;
     let mut column = 0;
     let mut spaces = 0;
@@ -131,8 +130,7 @@ fn extract_line(original: &str, quotes: usize, indent: usize) -> Option<Line<'_>
     }
     remove_indent(bytes, &mut start, &mut column, &mut spaces, indent);
     Some(Line {
-        original,
-        text: original.get(start..)?,
+        text: line.get(start..)?,
         leading_spaces: spaces,
     })
 }
