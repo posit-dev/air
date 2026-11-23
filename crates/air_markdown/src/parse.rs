@@ -92,13 +92,24 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatErr
             continue;
         }
 
-        let start = usize::from(opening.text_trimmed_range().start());
-        let body_start = line_end(source, start);
-        let body_end = line_start(source, usize::from(closing.text_trimmed_range().start()));
-        let body_range = body_start.min(body_end)..body_end;
-        let opening_prefix =
-            source[line_start(source, start)..start].trim_start_matches('\u{feff}');
-        let indent = indentation(opening_prefix);
+        let opening_fence_start = usize::from(opening.text_trimmed_range().start());
+        let closing_fence_start = usize::from(closing.text_trimmed_range().start());
+
+        let body_start = line_end(source, opening_fence_start);
+        let body_end = line_start(source, closing_fence_start);
+        let body_range = body_start..body_end;
+
+        // From beginning of the line up to the opening fence of the code block
+        // is considered the prefix we normalize all code block body lines to.
+        let prefix = &source[line_start(source, opening_fence_start)..opening_fence_start];
+
+        // If by some chance it was the very first line in the doc AND that doc
+        // happens to have a BOM, we skip the BOM to avoid pushing it in front
+        // of every code block body line.
+        let prefix = prefix.trim_start_matches('\u{feff}');
+
+        let indent = indentation(prefix);
+
         let Some(lines) = source[body_range.clone()]
             .split_inclusive('\n')
             .map(|line| extract_line(line, fenced_code_block.quote_depth(), indent))
@@ -110,7 +121,19 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatErr
             );
             continue;
         };
-        let prefix = opening_prefix
+
+        // Replace anything besides whitespace and quotes (`>`) with a space,
+        // i.e.:
+        //
+        // ````markdown
+        // 1. ```r
+        //    1+1
+        //    ```
+        // ````
+        //
+        // Has a prefix of `1. ` and we should end up with `  ` as the prefix to
+        // insert before each code body line after we format it.
+        let prefix = prefix
             .chars()
             .map(|ch| {
                 if matches!(ch, ' ' | '\t' | '>') {
@@ -120,6 +143,7 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatErr
                 }
             })
             .collect();
+
         block_bodies.push(BlockBody {
             range: body_range,
             lines,
@@ -133,13 +157,17 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatErr
 fn indentation(prefix: &str) -> usize {
     let mut column = 0;
     let mut quote_end = 0;
-    let bytes = prefix.as_bytes();
-    for (index, byte) in bytes.iter().enumerate() {
+
+    let prefix = prefix.as_bytes();
+
+    for (index, byte) in prefix.iter().enumerate() {
         column += if *byte == b'\t' { 4 - column % 4 } else { 1 };
+
         if *byte == b'>' {
-            quote_end = column + usize::from(matches!(bytes.get(index + 1), Some(b' ' | b'\t')));
+            quote_end = column + usize::from(matches!(prefix.get(index + 1), Some(b' ' | b'\t')));
         }
     }
+
     column.saturating_sub(quote_end)
 }
 
