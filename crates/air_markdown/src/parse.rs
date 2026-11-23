@@ -8,9 +8,29 @@ use biome_rowan::AstNode;
 use crate::FormatError;
 
 pub(crate) struct Block<'a> {
-    pub(crate) body: Range<usize>,
-    pub(crate) lines: Vec<&'a str>,
-    pub(crate) prefix: String,
+    /// Range of the code block body
+    range: Range<usize>,
+
+    /// Lines of the code block body after stripping out the prefix
+    lines: Vec<&'a str>,
+
+    /// Common prefix to push before each line of the code block body after
+    /// formatting
+    prefix: String,
+}
+
+impl<'a> Block<'a> {
+    pub(crate) fn range(&self) -> &Range<usize> {
+        &self.range
+    }
+
+    pub(crate) fn lines(&self) -> &[&'a str] {
+        &self.lines
+    }
+
+    pub(crate) fn prefix(&self) -> &str {
+        &self.prefix
+    }
 }
 
 pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
@@ -55,17 +75,17 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
         let start = usize::from(opening.text_trimmed_range().start());
         let body_start = line_end(source, start);
         let body_end = line_start(source, usize::from(closing.text_trimmed_range().start()));
-        let body = body_start.min(body_end)..body_end;
+        let body_range = body_start.min(body_end)..body_end;
         let opening_prefix =
             source[line_start(source, start)..start].trim_start_matches('\u{feff}');
         let indent = indentation(opening_prefix);
-        let Some(lines) = source[body.clone()]
+        let Some(lines) = source[body_range.clone()]
             .split_inclusive('\n')
             .map(|line| extract_line(line, fenced_code_block.quote_depth(), indent))
             .collect::<Option<Vec<_>>>()
         else {
             tracing::trace!(
-                offset = body.start,
+                offset = body_range.start,
                 "Skipping code block with uncertain container prefixes"
             );
             continue;
@@ -81,7 +101,7 @@ pub(crate) fn blocks(source: &str) -> Result<Vec<Block<'_>>, FormatError> {
             })
             .collect();
         blocks.push(Block {
-            body,
+            range: body_range,
             lines,
             prefix,
         });

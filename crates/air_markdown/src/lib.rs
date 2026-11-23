@@ -41,7 +41,7 @@ pub fn format_source(
     for block in blocks {
         if let Some(text) = format_block(&block, &options)? {
             replacements.push(Replacement {
-                range: block.body,
+                range: block.range().clone(),
                 text,
             });
         }
@@ -57,7 +57,7 @@ pub fn format_source(
 }
 
 fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String>, FormatError> {
-    let lines = &block.lines;
+    let lines = block.lines();
 
     let n_code_option_lines = lines
         .iter()
@@ -96,7 +96,7 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
     // - No prefix (i.e. a top-level code chunk aligned on the far left)
     // then we can just return the formatted result immediately without an extra
     // string allocation
-    if n_code_option_lines == 0 && block.prefix.is_empty() {
+    if n_code_option_lines == 0 && block.prefix().is_empty() {
         return Ok(Some(formatted));
     }
 
@@ -105,18 +105,18 @@ fn format_block(block: &Block, options: &RFormatOptions) -> Result<Option<String
 
     for line in &lines[..n_code_option_lines] {
         // Push code option lines (verbatim, but with normalized prefix!)
-        out.push_str(&block.prefix);
+        out.push_str(block.prefix());
         push_with_line_ending(&mut out, line, line_ending.into());
     }
     if n_code_option_lines > 0 && !formatted.is_empty() {
         // Push exactly 1 blank line between code options and code
         // (but we must have both code options and code before we push this)
-        out.push_str(&block.prefix);
+        out.push_str(block.prefix());
         out.push_str(line_ending.as_str());
     }
     for line in formatted.split_inclusive('\n') {
         // Push code lines with normalized prefix
-        out.push_str(&block.prefix);
+        out.push_str(block.prefix());
         out.push_str(line);
     }
 
