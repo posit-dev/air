@@ -4,6 +4,26 @@ use biome_rowan::AstNode;
 
 use crate::FormatError;
 
+/// The body of a code block
+///
+/// This does not include the lines containing the code block backticks
+///
+/// ````markdown
+/// ```r
+/// #| echo: false   # the body starts at the start of this line
+/// 1 + 1            # the body ends at the end of this line
+/// ```
+/// ````
+///
+/// The `lines` exclude the `prefix`, i.e. leading whitespace and quote `>`
+/// tokens, so they can be passed straight to the formatter.
+///
+/// ````markdown
+/// > ```r
+/// > #| echo: false   # the line will be `#| echo: false`
+/// > 1 + 1            # the line will be `1 + 1`
+/// > ```
+/// ````
 pub(crate) struct BlockBody<'a> {
     /// Range of the code block body
     range: Range<usize>,
