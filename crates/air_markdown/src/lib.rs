@@ -9,6 +9,8 @@ use settings::LineEnding;
 use crate::parse::Block;
 
 mod parse;
+#[cfg(test)]
+mod test;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum FormattedSource {
@@ -175,6 +177,3 @@ fn push_with_line_ending(output: &mut String, text: &str, line_ending: LineEndin
         });
     }
 }
-
-#[cfg(test)]
-mod test;
