@@ -19,7 +19,7 @@ info: options/prefixes.md
 >x <- 1
 > ```
 
-- ```{.r}
+- ```{r}
   #|  label: listed
   #| echo: false
 
@@ -55,7 +55,7 @@ info: options/prefixes.md
 > x <- 1
 > ```
 
-- ```{.r}
+- ```{r}
   #|  label: listed
   #| echo: false
   

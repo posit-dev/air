@@ -207,50 +207,40 @@ fn extract_line(line: &str, quotes: usize, indent: usize) -> Option<&str> {
     line.get(start..)
 }
 
-fn is_r(header: &str) -> bool {
-    let header = header.trim_matches([' ', '\t', '\r', '\n']);
-    if header.eq_ignore_ascii_case("r") {
+fn is_r(info_string: &str) -> bool {
+    if info_string.eq_ignore_ascii_case("r") {
+        // Plain old non-executable R block like
+        //
+        // ```r
+        // 1
+        // ```
         return true;
     }
-    let Some(attributes) = header
+
+    // Executable block like `{r}`, potentially with extra attributes
+    let Some(attributes) = info_string
         .strip_prefix('{')
-        .and_then(|header| header.strip_suffix('}'))
+        .and_then(|info_string| info_string.strip_suffix('}'))
     else {
         return false;
     };
-    let attributes = attributes.trim_start_matches([' ', '\t']);
-    let token = attributes
+
+    // Get first attribute, works for `{r setup}` and `{r, eval = FALSE}`
+    let attribute = attributes
         .split(|ch: char| ch.is_ascii_whitespace() || ch == ',')
         .next()
         .unwrap_or("");
-    if token.eq_ignore_ascii_case("r") {
+
+    if attribute.eq_ignore_ascii_case("r") {
+        // Executable R block like
+        //
+        // ```{r}
+        // 1
+        // ```
         return true;
     }
-    if !(token.starts_with('#')
-        || token.starts_with('.')
-        || token.contains('=') && !token.starts_with('='))
-    {
-        return false;
-    }
-    let mut quote = None;
-    let mut escaped = false;
-    let class = attributes
-        .split(|ch: char| {
-            if escaped {
-                escaped = false;
-                return false;
-            }
-            if ch == '\\' && quote.is_some() {
-                escaped = true;
-            } else if Some(ch) == quote {
-                quote = None;
-            } else if quote.is_none() && matches!(ch, '\'' | '"') {
-                quote = Some(ch);
-            }
-            quote.is_none() && ch.is_ascii_whitespace()
-        })
-        .find(|token| token.starts_with('.'));
-    class.is_some_and(|class| class.eq_ignore_ascii_case(".r"))
+
+    false
 }
 
 fn line_start(source: &str, offset: usize) -> usize {

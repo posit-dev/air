@@ -11,7 +11,7 @@
 >x <- 1
 > ```
 
-- ```{.r}
+- ```{r}
   #|  label: listed
   #| echo: false
 

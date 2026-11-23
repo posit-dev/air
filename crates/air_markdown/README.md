@@ -38,8 +38,9 @@ including when only the document indentation changes.
 ## Formatting and preservation
 
 Eligible fences include executable `{r}` fences with traditional labels and comma-style
-options, ordinary `r` fences, and Pandoc fences whose first class is `.r`. All preserve
-contiguous leading `#|` option lines verbatim. A successfully formatted block with both options
+options and ordinary `r` fences. Pandoc class headers such as `{.r}` are left unchanged.
+Eligible blocks preserve contiguous leading `#|` option lines verbatim.
+A successfully formatted block with both options
 and code gets exactly one blank line between them. Later `#|` lines use ordinary R comment
 rules.
 Language matching ignores ASCII case. Headers, labels, attributes, and fence lines retain
@@ -88,7 +89,7 @@ unsupported cases remain under `tests/failing/` until support is reviewed and ve
 
 Each input under `tests/specs/` has a neighboring `.md.snap` showing the full input and output.
 The [fixture map](tests/FIXTURES.md) accounts for the original and conversion investigations.
-There are 158 active inputs under `tests/specs/` and 26 inactive inputs under `tests/failing/`.
+There are 147 active inputs under `tests/specs/` and 26 inactive inputs under `tests/failing/`.
 The [Quarto feature checks](tests/FIXTURES.md#quarto-feature-checks) cover 23 working documents
 and three additional examples where HTML or a referenced footnote hides an R chunk.
 The runner formats each file exactly as read, then checks that formatting the result again

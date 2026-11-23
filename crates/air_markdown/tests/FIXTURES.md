@@ -129,6 +129,11 @@ Raw math/TeX examples and unsupported metadata may differ from their wanted outp
 The two extra original regressions are covered by `specs/preservation/surrounding_text.md`
 and `specs/languages/r_dot_foo_with_options.md`.
 
+Pandoc class headers such as `{.r}` are left unchanged. Class ordering and quoted-class
+variations were removed after header recognition was narrowed to `r` and `{r ...}`.
+Their rows below point to the remaining shared skip coverage. Option fixtures use `{r}`
+so they continue to test formatting rather than unsupported headers.
+
 | Exploration case | Current fixture |
 | --- | --- |
 | header r | `specs/preservation/final_newline.md` |
@@ -141,24 +146,24 @@ and `specs/languages/r_dot_foo_with_options.md`.
 | header {r setup, fig.cap="A } brace", cache=TRUE} | `specs/headers/caption_with_brace.md` |
 | header {r setup, fig.width=if (TRUE) 4 else 6} | `specs/headers/option_expression.md` |
 | header {r #cell echo=false} | `specs/headers/quarto_cell_attributes.md` |
-| header {.r} | `specs/headers/pandoc_r_class.md` |
-| header {.R} | `specs/headers/pandoc_uppercase_r_class.md` |
-| header {#id .r} | `specs/headers/pandoc_id_before_class.md` |
-| header {.r #id} | `specs/headers/pandoc_id_after_class.md` |
-| header {key=value .r} | `specs/headers/pandoc_attribute_before_class.md` |
+| ignore {.r} | `specs/headers/pandoc_r_class.md` |
+| ignore {.R} | Removed duplicate; shared skip coverage in `specs/headers/pandoc_r_class.md` |
+| ignore {#id .r} | Removed duplicate; shared skip coverage in `specs/headers/pandoc_r_class.md` |
+| ignore {.r #id} | Removed duplicate; shared skip coverage in `specs/headers/pandoc_r_class.md` |
+| ignore {key=value .r} | Removed duplicate; shared skip coverage in `specs/headers/pandoc_r_class.md` |
 | ignore  | `specs/languages/unlabeled.md` |
 | ignore python | `specs/languages/plain_python.md` |
 | ignore {python} | `specs/languages/executable_python.md` |
 | ignore {racket} | `specs/languages/racket.md` |
-| ignore {racket .r} | `specs/languages/racket_with_r_class.md` |
-| ignore {python .r} | `specs/languages/python_with_r_class.md` |
+| ignore {racket .r} | Removed duplicate; shared skip coverage in `specs/languages/racket.md` |
+| ignore {python .r} | Removed duplicate; shared skip coverage in `specs/languages/executable_python.md` |
 | ignore {r.foo} | `specs/languages/r_dot_foo.md` |
 | ignore {=r} | `specs/languages/raw_r.md` |
-| ignore {=r .r} | `specs/languages/raw_r_with_class.md` |
-| ignore {.ruby .r} | `specs/languages/first_class_is_ruby.md` |
+| ignore {=r .r} | Removed duplicate; shared skip coverage in `specs/languages/raw_r.md` |
+| ignore {.ruby .r} | Removed duplicate; shared skip coverage in `specs/headers/pandoc_r_class.md` |
 | ignore {#r} | `specs/languages/id_only.md` |
 | ignore {echo=r} | `specs/languages/attribute_only.md` |
-| ignore {title="stuff .r more"} | `specs/languages/quoted_r_class.md` |
+| ignore {title="stuff .r more"} | Removed duplicate; shared skip coverage in `specs/languages/attribute_only.md` |
 | ignore rubbish | `specs/languages/rubbish.md` |
 | ignore ruby | `specs/languages/ruby.md` |
 | fence ~~~ | `specs/fences/tilde.md` |
@@ -230,10 +235,10 @@ and `specs/languages/r_dot_foo_with_options.md`.
 | raw boundary inside R 'x=r"(first\n\\begin{verbatim}\nlast)"\n' | `specs/strings/tex_boundary.md` |
 | quoted math | `failing/raw/quoted_math.md` |
 | raw boundary inside metadata | `specs/metadata/raw_boundary.md` |
-| strict language {racket .r} | `specs/languages/racket_with_r_class.md` (shared identical input) |
-| strict language {title="stuff .r more"} | `specs/languages/quoted_r_class.md` (shared identical input) |
-| strict language {title=".r"} | `specs/languages/quoted_class_only.md` |
-| strict language {title=" .r "} | `specs/languages/quoted_class_spaces.md` |
+| strict language {racket .r} | Removed duplicate; shared skip coverage in `specs/languages/racket.md` |
+| strict language {title="stuff .r more"} | Removed duplicate; shared skip coverage in `specs/languages/attribute_only.md` |
+| strict language {title=".r"} | Removed duplicate; shared skip coverage in `specs/languages/attribute_only.md` |
+| strict language {title=" .r "} | Removed duplicate; shared skip coverage in `specs/languages/attribute_only.md` |
 | strict language {r, engine="python"} | `specs/options/engine_python.md` (shared identical input) |
 | strict language {r, engine='python'} | `specs/options/engine_single_quotes.md` |
 | later YAML | `failing/metadata/later_yaml.md` |
