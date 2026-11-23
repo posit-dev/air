@@ -1,3 +1,6 @@
+//! Prefer creating a snapshot test over adding to this file. These tests are
+//! only for cases that are very hard to snapshot.
+
 use air_r_formatter::context::RFormatOptions;
 use settings::LineEnding;
 
