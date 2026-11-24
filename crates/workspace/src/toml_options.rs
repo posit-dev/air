@@ -25,6 +25,7 @@ use settings::AssignmentStyle;
 use settings::IndentStyle;
 use settings::IndentWidth;
 use settings::LineWidth;
+use settings::Markdown;
 use settings::PersistentLineBreaks;
 use settings::Skip;
 use settings::Table;
@@ -135,6 +136,14 @@ pub struct FormatTomlOptions {
     /// 5)` can't be rewritten as `f(x = 5)` because that would parse as an argument named
     /// `x`. In these cases, the `<-` is left as is.
     pub assignment_style: Option<AssignmentStyle>,
+
+    /// # Whether or not to format Markdown files
+    ///
+    /// If this option is set to `true`, then R code blocks within Markdown (`.md`),
+    /// R Markdown (`.Rmd`), and Quarto (`.qmd`) files are all formatted.
+    ///
+    /// By default, this is `false`, but this may change in the future.
+    pub markdown: Option<bool>,
 
     /// # Patterns to exclude from formatting
     ///
@@ -264,6 +273,11 @@ impl TomlOptions {
                 None => PersistentLineBreaks::Respect,
             },
             assignment_style: format.assignment_style.unwrap_or_default(),
+            markdown: match format.markdown {
+                Some(true) => Markdown::Enabled,
+                Some(false) => Markdown::Disabled,
+                None => Markdown::Disabled,
+            },
             exclude: match format.exclude {
                 Some(exclude) => {
                     let exclude = exclude.iter().map(String::as_str);

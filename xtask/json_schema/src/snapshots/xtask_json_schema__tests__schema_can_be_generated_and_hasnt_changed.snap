@@ -132,6 +132,14 @@ expression: schema
             }
           ]
         },
+        "markdown": {
+          "title": "Whether or not to format Markdown files",
+          "description": "If this option is set to `true`, then R code blocks within Markdown (`.md`),\nR Markdown (`.Rmd`), and Quarto (`.qmd`) files are all formatted.\n\nBy default, this is `false`, but this may change in the future.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "persistent-line-breaks": {
           "title": "Whether or not to respect persistent line breaks",
           "description": "Air respects a small set of persistent line breaks as an indication that certain\nfunction calls or function signatures should be left expanded. If this option\nis set to `false`, persistent line breaks are ignored.\n\nIt may be preferable to ignore persistent line breaks if you prefer that `line-width`\nshould be the only value that influences line breaks.",

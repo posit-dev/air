@@ -12,7 +12,7 @@ Format R bodies while preserving surrounding text apart from whole-document line
 
 - [x] Add document snapshots, repeat-formatting checks, and focused line-ending tests
 
-- [ ] Add `format.markdown` with a false default and regenerate the schema
+- [x] Add `format.markdown` with a false default and regenerate the schema
 
 - [ ] Share file-kind resolution across discovery, paths, stdin, and editors
 

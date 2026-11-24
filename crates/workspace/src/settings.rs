@@ -15,6 +15,7 @@ use settings::AssignmentStyle;
 use settings::IndentStyle;
 use settings::IndentWidth;
 use settings::LineWidth;
+use settings::Markdown;
 use settings::PersistentLineBreaks;
 use settings::Skip;
 use settings::Table;
@@ -37,6 +38,7 @@ pub struct FormatSettings {
     pub line_width: LineWidth,
     pub persistent_line_breaks: PersistentLineBreaks,
     pub assignment_style: AssignmentStyle,
+    pub markdown: Markdown,
     pub exclude: Option<ExcludePatterns>,
     pub default_exclude: Option<DefaultExcludePatterns>,
     pub default_include: Option<DefaultIncludePatterns>,
@@ -57,6 +59,7 @@ impl Default for FormatSettings {
             line_width: Default::default(),
             persistent_line_breaks: Default::default(),
             assignment_style: Default::default(),
+            markdown: Default::default(),
             exclude: Default::default(),
             default_exclude: Some(Default::default()),
             default_include: Some(Default::default()),
@@ -79,5 +82,32 @@ impl FormatSettings {
             // Note that `clone()` on these options is ultimately on an `Arc`
             .with_skip(self.skip.clone())
             .with_table(self.table.clone())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use anyhow::Result;
+
+    use crate::settings::Settings;
+    use crate::toml::parse_air_inline_toml;
+    use settings::Markdown;
+
+    #[test]
+    fn test_resolve_markdown() -> Result<()> {
+        // Default
+        assert_eq!(Settings::default().format.markdown, Markdown::Disabled);
+
+        // Default `air.toml`
+        let settings = parse_air_inline_toml("")?.into_settings(None)?;
+        assert_eq!(settings.format.markdown, Markdown::Disabled);
+
+        let settings = parse_air_inline_toml("[format]\nmarkdown = false")?.into_settings(None)?;
+        assert_eq!(settings.format.markdown, Markdown::Disabled);
+
+        let settings = parse_air_inline_toml("[format]\nmarkdown = true")?.into_settings(None)?;
+        assert_eq!(settings.format.markdown, Markdown::Enabled);
+
+        Ok(())
     }
 }
