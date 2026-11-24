@@ -48,10 +48,10 @@ parsing. Extraction requires real fence tokens and uses original source offsets.
 
 | Case | Current behavior |
 | --- | --- |
-| Executable R, ordinary R, first Pandoc class `.r` | Format; recognize ASCII case variants, labels, and comma options |
+| Executable R and ordinary R | Format; recognize ASCII case variants, labels, and comma options; skip Pandoc class headers such as `{.r}` |
 | Leading `#\|` options | Preserve text; normalize prefixes and leave one blank line before nonempty code |
 | Later `#\|` lines and engine settings | Ordinary R comments; engine settings do not change eligibility |
-| Invalid R, missing closers, uncertain prefixes, partially consumed tabs | Skip that block quietly |
+| Invalid R, missing closers, or inconsistent body prefixes | Skip that block quietly |
 | Markdown parse errors | Reject the whole document with Biome diagnostics before formatting any chunks |
 | Skip-file directives | Preserve R code; document prefixes and option separators can still normalize |
 | Empty and option-only bodies | Normalize prefixes and remove extra blank lines without adding code |
@@ -61,6 +61,11 @@ Preserve fence/header text, initial YAML, BOMs, prose spacing, and final-newline
 Normalize LF/CRLF throughout successful output, including skipped content. R width excludes
 list/quote prefixes. Keep automatic detection unchanged: CRLF anywhere selects CRLF.
 Do not reparse output or add repair loops.
+
+Derive the body prefix from the opening fence, replacing list markers with spaces. Fences
+starting on a list item line must keep working. Strip that exact prefix from each body line;
+blank lines may contain only a shortened prefix. Preserve line endings and R string contents.
+Use the same prefix when rebuilding the block, without measuring indentation or tab widths.
 
 The [crate README](../crates/air_markdown/README.md) and
 [fixture map](../crates/air_markdown/tests/FIXTURES.md) describe current support and gaps.
@@ -135,6 +140,9 @@ and release binary size. Completion requires matching CLI/editor output and docu
 - No custom Markdown extensions; `.md`, `.rmd`, and `.qmd` cover the supported formats.
 
 - Use one Biome parser; no fallback parser, Rowan adapter, or formatter registry.
+
+- Require exact body prefixes; uneven spacing and equivalent tabs/spaces skip the whole block.
+  Shortened blank prefixes remain supported without interpreting Markdown indentation rules.
 
 - Unsupported metadata, definition lists, and footnotes can expose examples or hide chunks.
 
