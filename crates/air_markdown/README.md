@@ -28,7 +28,7 @@ The opening fence's prefix determines the expected body prefix, with list marker
 by spaces. This supports fences that start on a list item line, including numbered lists.
 Each body line must start with that exact prefix. Blank lines may contain a shortened prefix,
 such as `>` instead of `>   `, or no prefix. Extracted lines borrow their original text and
-keep their line endings. Newly printed lines use the full expected prefix.
+keep their line endings.
 Air does not infer indentation from the R body: spaces inside a multiline string can be data.
 If any line has a different prefix, Air leaves the whole block unchanged. Tabs must match
 literally; Air does not treat tabs and spaces as interchangeable or calculate tab widths.
@@ -56,9 +56,11 @@ Markdown parse errors reject the whole document, including otherwise valid R chu
 Syntax that Biome accepts can still have different boundaries in Quarto. Block skips do not
 produce user-facing warnings. Statement suppression and resolved R settings work as in plain R.
 
-Successfully formatted bodies use a consistent document prefix even when the extracted R
-already has the requested layout. Option-only blocks also normalize document prefixes and
-remove their trailing blank lines.
+Successfully formatted bodies restore the expected document prefix even when the extracted R
+already has the requested layout. For lines containing only a line ending, including the
+blank line after cell options, Air drops trailing spaces and tabs from the prefix. Spaces and
+tabs printed by the R formatter are preserved. Option-only blocks also normalize document
+prefixes and remove their trailing blank lines.
 The R formatter prints the configured line ending directly. Assembly copies replacements
 and converts original gaps, including skipped blocks, into one output buffer. It trusts
 parser-derived byte ranges and asserts that replacements are ordered and do not overlap.

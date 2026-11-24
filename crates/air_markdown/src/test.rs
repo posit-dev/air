@@ -36,8 +36,9 @@ fn mixed_endings_in_options_skipped_blocks_and_strings() {
 
 #[test]
 fn quoted_list_with_short_blank_prefix_and_crlf() {
-    let source = "> - ```r\r\n>   x<-1\r\n>\r\n>   y<-2\r\n>   ```\r\n";
-    let expected = "> - ```r\r\n>   x <- 1\r\n>   \r\n>   y <- 2\r\n>   ```\r\n";
+    let source = "> - ```r\r\n>   #| echo: false\r\n>   x<-1\r\n>\r\n>   y<-2\r\n>   ```\r\n";
+    let expected =
+        "> - ```r\r\n>   #| echo: false\r\n>\r\n>   x <- 1\r\n>\r\n>   y <- 2\r\n>   ```\r\n";
     assert_eq!(
         format(
             source,

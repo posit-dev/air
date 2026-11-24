@@ -19,7 +19,7 @@ info: containers/quoted_list_blank_prefix.md
 ````md
 > - ```r
 >   x <- 1
->   
+>
 >   y <- 2
 >   ```
 ````

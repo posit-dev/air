@@ -23,7 +23,7 @@ info: containers/ordered_list_blank.md
 
    ```r
    x <- 1
-   
+
    y <- 2
    ```
 ````

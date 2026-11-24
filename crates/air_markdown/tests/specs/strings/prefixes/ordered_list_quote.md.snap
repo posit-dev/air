@@ -52,7 +52,7 @@ neighbor<-2
     > x <- "first
     >     second
     >  third
-    > 
+    >
     > 	last"
     > y <- 2
     > ````
@@ -61,7 +61,7 @@ neighbor<-2
     > x <- r"(first
     >     second
     >  third
-    > 
+    >
     > 	last)"
     > y <- 2
     > ````

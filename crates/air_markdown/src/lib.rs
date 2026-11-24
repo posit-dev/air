@@ -94,12 +94,18 @@ fn format_block_body(
         .map_err(FormatError::Format)?;
     let formatted = formatted.print().map_err(FormatError::Print)?.into_code();
 
+    // Most lines get prepended with `prefix`. Empty lines get `prefix` without
+    // any trailing whitespace to avoid adding whitespace that "trim trailing
+    // whitespace" would remove anyways.
+    let prefix = block_body.prefix();
+    let prefix_empty_line = prefix.trim_end_matches([' ', '\t']);
+
     // In the most common case of:
     // - No code options (`#|`)
     // - No prefix (i.e. a top-level code chunk aligned on the far left)
     // then we can just return the formatted result immediately without an extra
     // string allocation
-    if n_code_option_lines == 0 && block_body.prefix().is_empty() {
+    if n_code_option_lines == 0 && prefix.is_empty() {
         return Ok(Some(formatted));
     }
 
@@ -108,18 +114,21 @@ fn format_block_body(
 
     for line in &lines[..n_code_option_lines] {
         // Push code option lines (verbatim, but with normalized prefix!)
-        out.push_str(block_body.prefix());
+        out.push_str(prefix);
         push_with_line_ending(&mut out, line, line_ending.into());
     }
     if n_code_option_lines > 0 && !formatted.is_empty() {
         // Push exactly 1 blank line between code options and code
         // (but we must have both code options and code before we push this)
-        out.push_str(block_body.prefix());
+        out.push_str(prefix_empty_line);
         out.push_str(line_ending.as_str());
     }
     for line in formatted.split_inclusive('\n') {
         // Push code lines with normalized prefix
-        out.push_str(block_body.prefix());
+        out.push_str(match line {
+            "\n" | "\r\n" => prefix_empty_line,
+            _ => prefix,
+        });
         out.push_str(line);
     }
 

@@ -31,19 +31,19 @@ info: containers/blank_lines_and_tabs.md
 ````md
 - ```{r}
   x <- 1
-  
+
   y <- 2
   ```
 
 - ```{r}
   x <- 1
-  
+
   y <- 2
   ```
 
 > ```{r}
 > x <- 1
-> 
+>
 > y <- 2
 > ```
 ````
