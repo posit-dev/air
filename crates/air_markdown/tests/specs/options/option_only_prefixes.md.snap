@@ -6,27 +6,6 @@ info: options/option_only_prefixes.md
 # Input
 
 ````md
-  ```{r}
- #|  label: a
- #| echo: false
-  ```
-
-- Example
-
-	```{r}
-  #|  label: a
-  #| echo: false
-  
-	```
-
-> ```{r}
->#|  label: a
->#| echo: false
->
->
->
-> ```
-
 > - ```{r}
 >   #|  label: a
 >   #| echo: false
@@ -37,23 +16,6 @@ info: options/option_only_prefixes.md
 # Output
 
 ````md
-  ```{r}
-  #|  label: a
-  #| echo: false
-  ```
-
-- Example
-
-	```{r}
-	#|  label: a
-	#| echo: false
-	```
-
-> ```{r}
-> #|  label: a
-> #| echo: false
-> ```
-
 > - ```{r}
 >   #|  label: a
 >   #| echo: false

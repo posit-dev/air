@@ -1,6 +1,6 @@
 ---
 source: crates/air_formatter_test/src/snapshot_builder.rs
-info: containers/unchanged_prefixes/tabbed.md
+info: preservation/unrecognized_prefix/tabbed_options_only.md
 ---
 
 # Input
@@ -9,7 +9,9 @@ info: containers/unchanged_prefixes/tabbed.md
 - Example
 
 	```{r}
-  x <- 1
+  #|  label: a
+  #| echo: false
+  
 	```
 ````
 
@@ -20,6 +22,8 @@ info: containers/unchanged_prefixes/tabbed.md
 - Example
 
 	```{r}
-	x <- 1
+  #|  label: a
+  #| echo: false
+  
 	```
 ````

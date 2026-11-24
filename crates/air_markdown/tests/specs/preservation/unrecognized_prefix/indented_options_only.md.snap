@@ -1,14 +1,14 @@
 ---
 source: crates/air_formatter_test/src/snapshot_builder.rs
-info: containers/unchanged_prefixes/indented_suppressed.md
+info: preservation/unrecognized_prefix/indented_options_only.md
 ---
 
 # Input
 
 ````md
   ```{r}
- # fmt: skip file
-  x=1
+ #|  label: a
+ #| echo: false
   ```
 ````
 
@@ -17,7 +17,7 @@ info: containers/unchanged_prefixes/indented_suppressed.md
 
 ````md
   ```{r}
-  # fmt: skip file
-  x=1
+ #|  label: a
+ #| echo: false
   ```
 ````

@@ -108,20 +108,6 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatErr
         // of every code block body line.
         let prefix = prefix.trim_start_matches('\u{feff}');
 
-        let indent = indentation(prefix);
-
-        let Some(lines) = source[body_range.clone()]
-            .split_inclusive('\n')
-            .map(|line| extract_line(line, fenced_code_block.quote_depth(), indent))
-            .collect::<Option<Vec<_>>>()
-        else {
-            tracing::trace!(
-                offset = body_range.start,
-                "Skipping code block with uncertain container prefixes"
-            );
-            continue;
-        };
-
         // Replace anything besides whitespace and quotes (`>`) with a space,
         // i.e.:
         //
@@ -131,9 +117,8 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatErr
         //    ```
         // ````
         //
-        // Has a prefix of `1. ` and we should end up with `  ` as the prefix to
-        // insert before each code body line after we format it.
-        let prefix = prefix
+        // has a prefix of `1. ` and instead we use `  ` as the prefix.
+        let prefix: String = prefix
             .chars()
             .map(|ch| {
                 if matches!(ch, ' ' | '\t' | '>') {
@@ -143,6 +128,17 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatErr
                 }
             })
             .collect();
+
+        // Our simple rule is that each line MUST have this `prefix` (or be a
+        // complete substring of it), otherwise we refuse to format this code
+        // block
+        let Some(lines) = source[body_range.clone()]
+            .split_inclusive('\n')
+            .map(|line| strip_line_prefix(line, &prefix))
+            .collect::<Option<Vec<_>>>()
+        else {
+            continue;
+        };
 
         block_bodies.push(BlockBody {
             range: body_range,
@@ -154,57 +150,73 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatErr
     Ok(block_bodies)
 }
 
-fn indentation(prefix: &str) -> usize {
-    let mut column = 0;
-    let mut quote_end = 0;
-
-    let prefix = prefix.as_bytes();
-
-    for (index, byte) in prefix.iter().enumerate() {
-        column += if *byte == b'\t' { 4 - column % 4 } else { 1 };
-
-        if *byte == b'>' {
-            quote_end = column + usize::from(matches!(prefix.get(index + 1), Some(b' ' | b'\t')));
-        }
+fn strip_line_prefix<'a>(line: &'a str, prefix: &str) -> Option<&'a str> {
+    // If we have an exact match of the expected `prefix`, we are done!
+    // Like `> 1 + 1\n` with a prefix of `> ` returning `1 + 1\n`.
+    if let Some(line) = line.strip_prefix(prefix) {
+        return Some(line);
     }
 
-    column.saturating_sub(quote_end)
-}
+    // As a special but important case, blank lines may have a shortened prefix,
+    // because trailing whitespace was trimmed, i.e.:
+    //
+    // With quotes:
+    //
+    // ````markdown
+    // > A quote
+    // >
+    // > ```r
+    // > 1 + 1
+    // >       # Trailing whitespace trimming results in ">" not "> " on this line
+    // > 2 + 2
+    // > ```
+    // ````
+    //
+    // With lists:
+    //
+    // ````markdown
+    // - A list
+    //
+    //   ```r
+    //   1 + 1
+    //         # Trailing whitespace trimming results in "" not "   " on this line
+    //   2 + 2
+    //   ```
+    // ````
+    //
+    // Our rule is that if the whole line is contained within the expected
+    // `prefix`, then we treat that line as if it was exactly the `prefix`
+    // followed by the line's newline characters. "Stripping" the prefix results
+    // in just the newline characters being returned as the line.
+    //
+    // It's important that the whole line be contained within the `prefix`. There
+    // are some finicky cases you can make up with multiline strings and tabs:
+    //
+    // ````markdown
+    // - A list
+    //
+    //   ```r
+    //   x <- "first
+    // \t
+    //   last"
+    //   ```
+    // ````
+    //
+    // Here the expected `prefix` is "  ", but the line in question is "\t",
+    // which isn't a substring of the `prefix`. We leave this whole block
+    // unchanged until the user fixes it. We aren't sure what they are trying to
+    // achieve and don't want to change their string's value (though it isn't
+    // clear how rmarkdown or quarto would handle this in the first place).
+    let prefix_substring = line.trim_end_matches(['\r', '\n']);
+    if prefix.starts_with(prefix_substring) {
+        // Mock the idea of `line.strip_prefix(prefix)`, stripping as much
+        // `prefix` as the `line` actually had
+        return Some(&line[prefix_substring.len()..]);
+    }
 
-fn extract_line(line: &str, quotes: usize, indent: usize) -> Option<&str> {
-    let bytes = line.as_bytes();
-    let mut start = 0;
-    let mut column = 0;
-    for _ in 0..quotes {
-        while matches!(bytes.get(start), Some(b' ' | b'\t')) {
-            column += if bytes[start] == b'\t' {
-                4 - column % 4
-            } else {
-                1
-            };
-            start += 1;
-        }
-        if bytes.get(start) != Some(&b'>') {
-            return None;
-        }
-        start += 1;
-        column += 1;
-    }
-    let mut remaining = indent + usize::from(quotes > 0);
-    while remaining > 0 && matches!(bytes.get(start), Some(b' ' | b'\t')) {
-        let width = if bytes[start] == b'\t' {
-            4 - column % 4
-        } else {
-            1
-        };
-        if width > remaining {
-            return None;
-        }
-        start += 1;
-        column += width;
-        remaining -= width;
-    }
-    line.get(start..)
+    // Otherwise we don't recognize this line as having the `prefix`,
+    // so we fail to format the whole code block
+    None
 }
 
 fn is_r(info_string: &str) -> bool {

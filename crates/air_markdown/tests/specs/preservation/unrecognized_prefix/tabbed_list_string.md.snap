@@ -1,0 +1,31 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/unrecognized_prefix/tabbed_list_string.md
+---
+
+# Input
+
+`````md
+-	````{r label, echo=FALSE}
+	x<-"first
+	    second
+	 third
+	
+		last"
+	y<-2
+	````
+`````
+
+
+# Output
+
+`````md
+-	````{r label, echo=FALSE}
+	x<-"first
+	    second
+	 third
+	
+		last"
+	y<-2
+	````
+`````

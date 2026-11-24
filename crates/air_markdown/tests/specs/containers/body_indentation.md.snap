@@ -11,11 +11,6 @@ info: containers/body_indentation.md
     1+2
   }
   ```
-
-  ```{r}
- x<-1
-  y<-2
-  ```
 ````
 
 
@@ -26,10 +21,5 @@ info: containers/body_indentation.md
   f <- function() {
     1 + 2
   }
-  ```
-
-  ```{r}
-  x <- 1
-  y <- 2
   ```
 ````

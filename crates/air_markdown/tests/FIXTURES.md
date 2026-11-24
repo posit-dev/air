@@ -15,6 +15,18 @@ after a complete closing fence when another outer list item follows. Davis repor
 upstream; the issue URL has not been recorded here. The fixture remains inactive until Biome
 accepts it without errors. Its snapshot preserves the wanted formatting, not today's rejection.
 
+## Unrecognized prefixes
+
+All 25 blocks rejected because their body prefix does not match are grouped under
+[specs/preservation/unrecognized_prefix/](specs/preservation/unrecognized_prefix/).
+Each fixture contains one rejected block and keeps its exact source text. The single
+`safe_neighbor.md` fixture also contains a recognized block that formats, proving that a
+rejected prefix does not prevent a later block from formatting.
+
+Working cases remain under `containers/`, `options/`, and `strings/prefixes/`. This includes
+list-line fences and shortened blank prefixes. Mixed fixtures were split so rejected cases
+no longer share snapshots with unrelated formatting checks.
+
 ## Quarto feature checks
 
 The 23 inputs under `specs/quarto/` exercise the public Markdown formatter. Each snapshot
@@ -85,26 +97,26 @@ CRLF and mixed endings, so Git cannot change those test inputs.
 | --- | --- | --- |
 | 1 | `cell_options_preserve_text_and_normalize_separators` | Moved to [options/separators.md](specs/options/separators.md): absent, single, and repeated blank separators |
 | 2 | `empty_and_option_only_blocks_remove_blank_lines` | Moved to [options/empty_blocks.md](specs/options/empty_blocks.md): empty bodies, whitespace, options, and trailing blanks |
-| 3 | `option_only_blocks_normalize_document_prefixes` | Moved to [options/option_only_prefixes.md](specs/options/option_only_prefixes.md): indented, tabbed-list, quoted, and quoted-list options |
+| 3 | `option_only_blocks_normalize_document_prefixes` | [options/option_only_prefixes.md](specs/options/option_only_prefixes.md) retains the recognized quoted-list case; rejected indented, tabbed-list, and quoted cases moved to `preservation/unrecognized_prefix/*_options_only.md` |
 | 4 | `invalid_blocks_keep_their_separators` | Moved to [options/invalid_r.md](specs/options/invalid_r.md), including a safe neighboring block |
 | 5 | `suppressed_r_still_normalizes_option_separators` | Moved to [options/suppression.md](specs/options/suppression.md): skip-file, generated-file, and statement suppression |
 | 6 | `later_options_are_r_comments` | Moved to [options/later_options.md](specs/options/later_options.md): later options follow ordinary R comment and string rules |
-| 7 | `indentation_is_not_inferred_from_the_r_body` | Moved to [containers/body_indentation.md](specs/containers/body_indentation.md) |
+| 7 | `indentation_is_not_inferred_from_the_r_body` | [containers/body_indentation.md](specs/containers/body_indentation.md) retains the recognized function; [short_indentation.md](specs/preservation/unrecognized_prefix/short_indentation.md) preserves the rejected block |
 | 8 | `document_endings_and_final_newline` | Moved readable examples to `preservation/{final_newline,no_line_endings,empty_document}.md`; BOM coverage already exists in [metadata/bom_yaml.md](specs/metadata/bom_yaml.md). A focused `missing_final_newline_is_preserved` unit test checks exact ending bytes |
 | 9 | `resolved_r_settings_are_used` | Moved to [settings/indent_style_and_line_width.md](specs/settings/indent_style_and_line_width.md), with tab and width settings in a leading `options` comment |
 | 10 | `replacement_ranges_are_checked` | Removed with `FormatError::Range`: broken internal ranges now panic through assertions and string indexing |
 | 11 | `extraction_and_restoration_preserve_effective_r` | Removed duplicate internal checks. Existing `containers/` snapshots already cover all nine inputs through the public formatter |
-| 12 | `parser_continuations_cover_blank_lines_and_tabs` | Moved to [containers/blank_lines_and_tabs.md](specs/containers/blank_lines_and_tabs.md). The tabbed list in [preservation/surrounding_text.md](specs/preservation/surrounding_text.md) and the quoted-list blank-prefix fixture cover the remaining inputs |
+| 12 | `parser_continuations_cover_blank_lines_and_tabs` | [containers/blank_lines_and_tabs.md](specs/containers/blank_lines_and_tabs.md) retains supported blank prefixes; [short_indentation_after_tab.md](specs/preservation/unrecognized_prefix/short_indentation_after_tab.md) holds the rejected case. The tabbed list in [preservation/surrounding_text.md](specs/preservation/surrounding_text.md) and the quoted-list blank-prefix fixture cover the remaining inputs |
 | 13 | `surrounding_text_is_preserved` | Moved to [preservation/surrounding_text.md](specs/preservation/surrounding_text.md), including Unicode and text after multiple container blocks |
 | 14 | `options_on_non_r_fences_are_preserved` | Moved to [options/non_r.md](specs/options/non_r.md) |
 | 15 | `tables_and_persistent_breaks_match_plain_r` | Moved to [settings/persistent_breaks_respect.md](specs/settings/persistent_breaks_respect.md) and [settings/persistent_breaks_ignore.md](specs/settings/persistent_breaks_ignore.md), with the chosen settings in leading `options` comments |
 | 16 | `quoted_list_with_short_blank_prefix_and_crlf` | The [containers/quoted_list_blank_prefix.md](specs/containers/quoted_list_blank_prefix.md) snapshot isolates the prefix change with already formatted R. A focused unit test checks CRLF input against both CRLF and LF output |
 | 17 | `mixed_endings_in_options_skipped_blocks_and_strings` | Kept as a focused unit test with explicit mixed-ending input and exact expected output for both LF and CRLF. It also checks a lone final carriage return |
-| 18 | `normalizes_document_indentation_when_r_is_unchanged` | Moved to eight separate snapshots in `specs/containers/unchanged_prefixes/` so neighboring list syntax cannot change what each example means |
-| 19 | `skipped_blocks_keep_uneven_document_indentation` | Moved to [preservation/uneven_skipped_prefixes.md](specs/preservation/uneven_skipped_prefixes.md) |
-| 20 | `partial_tabs_skip_the_chunk_and_preserve_a_safe_neighbor` | Expanded [preservation/partial_tab.md](specs/preservation/partial_tab.md) with all five partial-tab cases and a safe neighbor |
+| 18 | `normalizes_document_indentation_when_r_is_unchanged` | Seven rejected cases moved to `specs/preservation/unrecognized_prefix/`; [containers/ordered_list_blank.md](specs/containers/ordered_list_blank.md) retains supported shortened blank prefixes |
+| 19 | `skipped_blocks_keep_uneven_document_indentation` | [preservation/uneven_skipped_prefixes.md](specs/preservation/uneven_skipped_prefixes.md) retains non-R coverage; [unrecognized_prefix/invalid_r.md](specs/preservation/unrecognized_prefix/invalid_r.md) holds the rejected R prefix |
+| 20 | `partial_tabs_skip_the_chunk_and_preserve_a_safe_neighbor` | All five rejected blocks moved to [preservation/unrecognized_prefix/](specs/preservation/unrecognized_prefix/), including the one explicit `safe_neighbor.md` check |
 | 21 | `indented_strings_can_contain_fence_markers` | Moved to [strings/indented_fence_markers.md](specs/strings/indented_fence_markers.md) for normal and raw strings |
-| 22 | `generated_prefixes_preserve_effective_r_strings` | Replaced the generator with 17 readable fixtures in `specs/strings/prefixes/`, each retaining all four string bodies and a safe neighbor. Snapshots show exact expected text instead of comparing parser tokens |
+| 22 | `generated_prefixes_preserve_effective_r_strings` | Recognized containers remain in `specs/strings/prefixes/`; four rejected tabbed-list string bodies moved to `specs/preservation/unrecognized_prefix/tabbed_list_*.md`. The nested list/quote/list case remains inactive |
 | 23 | `generated_partial_documents_do_not_panic_or_change_twice` | Removed the 2,000-document random sweep. It was a general stress test rather than a named Markdown behavior; each real fixture still checks repeat formatting |
 | 24 | `accepted_skips_preserve_a_safe_neighbor` | Added the neighbor to existing [backtick_caption.md](specs/headers/backtick_caption.md) and [backtick_option_name.md](specs/headers/backtick_option_name.md) snapshots |
 | 25 | `trailing_tab_closer_and_neighbor_are_formatted` | Added the neighbor to existing [closer_trailing_tab.md](specs/fences/closer_trailing_tab.md), retaining its missing final newline |
@@ -123,7 +135,9 @@ The six original CRLF variants share document coverage here; focused unit tests 
 ending behavior instead of generating variants for every fixture.
 
 Trailing-tab closers and engine-option chunks now format. Backtick-containing backtick headers
-remain skipped. Partial-tab inputs skip when stripping the document prefix would split a tab.
+remain skipped. Body prefixes must match the opening fence's continuation prefix exactly;
+shortened blank prefixes are allowed. Uneven indentation and equivalent tabs/spaces now skip
+the whole block. Existing partial-tab inputs remain skipped.
 Raw math/TeX examples and unsupported metadata may differ from their wanted outputs under
 `failing/`; this map records coverage, not a claim that every original expectation still passes.
 The two extra original regressions are covered by `specs/preservation/surrounding_text.md`
@@ -219,7 +233,7 @@ so they continue to test formatting rather than unsupported headers.
 | raw string '' | `specs/strings/prefixes/top_level.md` |
 | raw string '  ' | `specs/strings/prefixes/indented.md` |
 | raw string '> ' | `specs/strings/prefixes/quote.md` |
-| split-tab string | `specs/preservation/partial_tab.md` |
+| split-tab string | `specs/preservation/unrecognized_prefix/tab_in_string.md` and `tab_in_raw_string.md` |
 | closer at EOF CRLF | `specs/fences/closer_at_eof.md` (original CRLF variant; see focused ending tests) |
 | quote list CRLF | `specs/strings/prefixes/quoted_list.md` (original CRLF variant; see focused ending tests) |
 | footnote continuation CRLF | `specs/containers/footnote.md` (original CRLF variant; see focused ending tests) |
@@ -283,8 +297,10 @@ paths under `specs/`; this table also updates references in the original investi
 
 Inputs with distinct syntax remain separate: BOM and non-BOM frontmatter, closing fences
 at EOF, incomplete fences, header spellings, option separators, and uneven document prefixes.
-Sixteen active string-prefix fixtures retain their different containers and all four string
-bodies. The seventeenth is preserved under `failing/strings/prefixes/list_quote_list.md`.
+Fifteen active string-prefix fixtures retain recognized containers and all four string bodies.
+The four rejected tabbed-list bodies are separate fixtures under
+`specs/preservation/unrecognized_prefix/`. The nested list/quote/list case remains under
+`failing/strings/prefixes/list_quote_list.md`.
 
 ## Conversion investigation
 
@@ -314,7 +330,7 @@ container. The full expected string text is visible in each snapshot.
 | Container '  > ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/indented_quote.md` |
 | Container '>   ', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/wide_quote.md` |
 | Container '>\t- ', bodies 0–2, LF/CRLF (6 cases) | `failing/containers/tabbed_quoted_list.md` |
-| Container '-\t', bodies 0–2, LF/CRLF (6 cases) | `specs/strings/prefixes/tabbed_list.md` |
+| Container '-\t', bodies 0–2, LF/CRLF (6 cases) | `specs/preservation/unrecognized_prefix/tabbed_list_*.md` |
 | unclosed TOML | `specs/metadata/unclosed_toml.md` |
 | unclosed later YAML | `specs/metadata/unclosed_later_yaml.md` |
 | later YAML ends dots | `failing/metadata/later_yaml_dots.md` |
@@ -347,6 +363,13 @@ math/TeX regions can expose stored examples for formatting or hide later chunks.
 syntax can also hide a later chunk. Passing definition and footnote examples do not establish
 general support. Air adds no alternate parser or raw-region exclusion pass. The
 [Quarto feature plan](../../../plans/2026-11-13-1934-quarto-support.md) owns remaining integration.
+
+Exact prefix matching replaces indentation measurement and quote-marker scanning. Active
+snapshots retain uneven-prefix examples as whole-block skips rather than wanted future support.
+List-line fences, numbered lists, shortened blank prefixes, multiline strings, and safe
+neighboring blocks retain coverage. The four tabbed-list string fixtures under
+`specs/preservation/unrecognized_prefix/` check that a tab cannot substitute for the opening
+line's space-plus-tab continuation prefix.
 
 After a Biome upgrade or an agreed support change, verify each wanted output directly.
 Move each working input and snapshot from `failing/` to `specs/`, remove any leading explanatory

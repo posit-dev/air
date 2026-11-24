@@ -24,13 +24,15 @@ real matching closer before its body can be replaced. Backticks and tildes work,
 longer closers, trailing tabs, and a final closer without a newline. Both complete fence lines
 retain their bytes apart from the configured line ending. Outer code examples are complete blocks.
 
-Source lines and parsed quote depth identify body prefixes, using four-column tab stops.
-Extracted lines borrow their original text. If removing a prefix would split a tab, Air leaves
-that block unchanged.
+The opening fence's prefix determines the expected body prefix, with list markers replaced
+by spaces. This supports fences that start on a list item line, including numbered lists.
+Each body line must start with that exact prefix. Blank lines may contain a shortened prefix,
+such as `>` instead of `>   `, or no prefix. Extracted lines borrow their original text and
+keep their line endings. Newly printed lines use the full expected prefix.
 Air does not infer indentation from the R body: spaces inside a multiline string can be data.
-Newly printed lines use the opening container's continuation prefix, with list markers replaced
-by spaces. Quotes, ordinary lists, nested combinations, callouts, and fenced divs have fixtures.
-Uncertain extraction quietly leaves the candidate alone.
+If any line has a different prefix, Air leaves the whole block unchanged. Tabs must match
+literally; Air does not treat tabs and spaces as interchangeable or calculate tab widths.
+Quotes, ordinary lists, nested combinations, callouts, and fenced divs have fixtures.
 
 Container snapshots under `tests/specs/` show how body prefixes are removed and restored,
 including when only the document indentation changes.
@@ -76,7 +78,7 @@ formatting.
 | Backtick-containing headers rejected by CommonMark | Leave these chunks unchanged |
 | Header or leading cell `engine` options | Preserve as text; format eligible bodies as R without interpreting the option |
 | HTML examples and initial YAML frontmatter | Preserve their fence-looking content |
-| Partially consumed tabs in document prefixes | Leave that block unchanged |
+| Inconsistent prefixes, including equivalent tabs and spaces | Leave the whole block unchanged; blank lines may have shortened prefixes |
 | Math and raw TeX containing fence examples | No extra protection; examples may format or hide later chunks |
 | HTML without separating blank lines | Can hide inner or immediately following R chunks |
 
@@ -89,11 +91,16 @@ unsupported cases remain under `tests/failing/` until support is reviewed and ve
 
 Each input under `tests/specs/` has a neighboring `.md.snap` showing the full input and output.
 The [fixture map](tests/FIXTURES.md) accounts for the original and conversion investigations.
-There are 147 active inputs under `tests/specs/` and 26 inactive inputs under `tests/failing/`.
+There are 163 active inputs under `tests/specs/` and 26 inactive inputs under `tests/failing/`.
 The [Quarto feature checks](tests/FIXTURES.md#quarto-feature-checks) cover 23 working documents
 and three additional examples where HTML or a referenced footnote hides an R chunk.
 The runner formats each file exactly as read, then checks that formatting the result again
 returns unchanged. It does not normalize the input or create line-ending variants.
+
+The 25 rejected-prefix fixtures live together under
+[tests/specs/preservation/unrecognized_prefix/](tests/specs/preservation/unrecognized_prefix/).
+Their snapshots preserve the input. Only `safe_neighbor.md` also contains a recognized block
+that formats; working prefix cases remain in their formatting groups.
 
 Fixtures can set options in a leading HTML comment marked `options`, using the same
 TOML settings as `air.toml`. The comment stays in the input and output snapshots. Examples live

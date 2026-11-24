@@ -1,0 +1,27 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/unrecognized_prefix/indented_options.md
+---
+
+# Input
+
+````md
+  ```{r}
+ #|  label: indented
+ #| echo: false
+ #|
+ x <- 1
+  ```
+````
+
+
+# Output
+
+````md
+  ```{r}
+ #|  label: indented
+ #| echo: false
+ #|
+ x <- 1
+  ```
+````

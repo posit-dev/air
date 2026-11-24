@@ -6,10 +6,6 @@ info: preservation/uneven_skipped_prefixes.md
 # Input
 
 ````md
-  ```{r}
- x = (
-  ```
-
   ```python
  x = 1
   ```
@@ -19,10 +15,6 @@ info: preservation/uneven_skipped_prefixes.md
 # Output
 
 ````md
-  ```{r}
- x = (
-  ```
-
   ```python
  x = 1
   ```

@@ -6,19 +6,6 @@ info: options/prefixes.md
 # Input
 
 ````md
-  ```{r}
- #|  label: indented
- #| echo: false
- #|
- x <- 1
-  ```
-
-> ```r
->#|  label: quoted
->#| echo: false
->x <- 1
-> ```
-
 - ```{r}
   #|  label: listed
   #| echo: false
@@ -26,48 +13,16 @@ info: options/prefixes.md
 
   x <- 1
   ```
-
-- Example
-
-	```{r}
-  #|  label: tabbed
-  #| echo: false
-  x <- 1
-	```
 ````
 
 
 # Output
 
 ````md
-  ```{r}
-  #|  label: indented
-  #| echo: false
-  #|
-  
-  x <- 1
-  ```
-
-> ```r
-> #|  label: quoted
-> #| echo: false
-> 
-> x <- 1
-> ```
-
 - ```{r}
   #|  label: listed
   #| echo: false
   
   x <- 1
   ```
-
-- Example
-
-	```{r}
-	#|  label: tabbed
-	#| echo: false
-	
-	x <- 1
-	```
 ````

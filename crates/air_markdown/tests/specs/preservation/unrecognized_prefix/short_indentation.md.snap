@@ -1,15 +1,14 @@
 ---
 source: crates/air_formatter_test/src/snapshot_builder.rs
-info: containers/unchanged_prefixes/indented_raw_string.md
+info: preservation/unrecognized_prefix/short_indentation.md
 ---
 
 # Input
 
 ````md
   ```{r}
- x <- r"(first
-   second
-)"
+ x<-1
+  y<-2
   ```
 ````
 
@@ -18,8 +17,7 @@ info: containers/unchanged_prefixes/indented_raw_string.md
 
 ````md
   ```{r}
-  x <- r"(first
-   second
-  )"
+ x<-1
+  y<-2
   ```
 ````
