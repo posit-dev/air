@@ -3,7 +3,7 @@
 ## Overview
 
 Expose the existing `air_markdown` formatter through Air's command line and editors.
-Formatting is opt-in for `.md`, `.rmd`, and `.qmd`, matched without regard to ASCII case.
+Formatting is opt-in for `.md`, `.Rmd`, `.rmd`, `.qmd`, and `.Qmd`.
 Format R bodies while preserving surrounding text apart from whole-document line endings.
 
 ## Checklist
@@ -80,14 +80,15 @@ markdown = true
 ```
 
 `format.markdown` defaults to false and applies everywhere. It enables formatting R code blocks
-in Markdown, R Markdown, and Quarto files. Recognize only `.md`, `.rmd`, and `.qmd`, including
-case variants such as `.Rmd`. Keep existing R file recognition unchanged.
+in Markdown, R Markdown, and Quarto files with the exact suffixes `.md`, `.Rmd`, `.rmd`,
+`.qmd`, and `.Qmd`. Keep existing R file recognition unchanged.
 
 Resolve file kind once in `workspace` using each file's effective settings. Preserve nested
-configuration replacement rules, ignores, and exclusions. Include the three Markdown extensions
-in discovery when enabled. Disabled Markdown must never fall back to R. `--force` bypasses
-filters without enabling Markdown or changing file kind; retain forced unknown-file R behavior.
-`--no-config` uses the disabled default.
+configuration replacement rules, ignores, and exclusions. Include the five Markdown suffixes
+in discovery when enabled. When Markdown is disabled, skip these files unless the CLI uses
+`--force`. Forced CLI input uses R when Markdown is disabled or the file kind is unknown.
+When Markdown is enabled, `--force` still formats recognized Markdown as Markdown.
+`--no-configuration` uses the disabled default.
 
 ### Command line
 
@@ -123,7 +124,7 @@ choice. Update existing editor guides and Zed registration where supported.
 ### Validation
 
 Test CLI write/check/stdin, configuration precedence, errors, and disabled/excluded files.
-Cover mixed-case supported extensions and rejection of custom Markdown extensions.
+Cover all five supported suffixes and reject other spellings such as `.RmD` and custom extensions.
 Test editor eligibility changes, diagnostic clearing, encodings, and ending-only edits.
 Add a focused Markdown parse-rejection test.
 Keep document snapshots and byte-level ending checks; do not execute R chunks.
@@ -137,7 +138,7 @@ and release binary size. Completion requires matching CLI/editor output and docu
 
 - No general Markdown, inline R, other-language, or Markdown selection formatting.
 
-- No custom Markdown extensions; `.md`, `.rmd`, and `.qmd` cover the supported formats.
+- No custom Markdown extensions; the five supported suffixes cover the supported formats.
 
 - Use one Biome parser; no fallback parser, Rowan adapter, or formatter registry.
 
