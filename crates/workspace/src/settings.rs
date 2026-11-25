@@ -2,6 +2,7 @@ mod default_exclude_patterns;
 mod default_include_patterns;
 mod default_table;
 mod exclude_patterns;
+mod extension;
 mod line_ending;
 
 pub(crate) use default_exclude_patterns::DEFAULT_EXCLUDE_PATTERNS;
@@ -11,6 +12,7 @@ pub(crate) use default_include_patterns::DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS;
 pub use default_include_patterns::DefaultIncludePatterns;
 pub use default_table::*;
 pub use exclude_patterns::ExcludePatterns;
+pub use extension::*;
 pub(crate) use line_ending::LineEnding;
 
 use air_r_formatter::context::RFormatOptions;
@@ -45,6 +47,7 @@ pub struct FormatSettings {
     pub exclude: Option<ExcludePatterns>,
     pub default_exclude: Option<DefaultExcludePatterns>,
     pub default_include: Option<DefaultIncludePatterns>,
+    pub extension_mapping: ExtensionMapping,
     pub skip: Option<Skip>,
     pub table: Option<Table>,
 }
@@ -70,6 +73,7 @@ impl Default for FormatSettings {
             exclude: Default::default(),
             default_exclude: Some(DEFAULT_EXCLUDE_PATTERNS.clone()),
             default_include: Some(DEFAULT_INCLUDE_PATTERNS.clone()),
+            extension_mapping: DEFAULT_EXTENSION_MAPPING.clone(),
             skip: Default::default(),
             table: Some(DEFAULT_TABLE.clone()),
         }

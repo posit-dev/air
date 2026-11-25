@@ -11,5 +11,6 @@ pub mod file_pattern;
 pub mod file_patterns;
 pub mod resolve;
 pub mod settings;
+pub mod source_language;
 pub mod toml;
 pub mod toml_options;

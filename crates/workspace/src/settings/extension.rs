@@ -1,0 +1,80 @@
+use std::path::Path;
+use std::sync::LazyLock;
+
+use rustc_hash::FxHashMap;
+
+use crate::source_language::SourceLanguage;
+
+pub(crate) static DEFAULT_EXTENSION_PAIRS: LazyLock<Vec<ExtensionPair>> = LazyLock::new(|| {
+    vec![
+        ExtensionPair::new(String::from("r"), SourceLanguage::R),
+        ExtensionPair::new(String::from("R"), SourceLanguage::R),
+    ]
+});
+
+pub(crate) static DEFAULT_MARKDOWN_EXTENSION_PAIRS: LazyLock<Vec<ExtensionPair>> =
+    LazyLock::new(|| {
+        vec![
+            ExtensionPair::new(String::from("md"), SourceLanguage::Markdown),
+            ExtensionPair::new(String::from("rmd"), SourceLanguage::Markdown),
+            ExtensionPair::new(String::from("Rmd"), SourceLanguage::Markdown),
+            ExtensionPair::new(String::from("qmd"), SourceLanguage::Markdown),
+            ExtensionPair::new(String::from("Qmd"), SourceLanguage::Markdown),
+        ]
+    });
+
+/// Used by [crate::settings::FormatSettings::default()] with just [DEFAULT_EXTENSION_PAIRS]
+/// since the `air.toml` `markdown` setting defaults to `false`
+pub(crate) static DEFAULT_EXTENSION_MAPPING: LazyLock<ExtensionMapping> = LazyLock::new(|| {
+    DEFAULT_EXTENSION_PAIRS
+        .iter()
+        .cloned()
+        .collect::<ExtensionMapping>()
+});
+
+/// Internal struct to hold a single `extension -> source_language` pairing to be loaded
+/// into an [ExtensionMapping]
+#[derive(Debug, Clone)]
+pub(crate) struct ExtensionPair {
+    extension: String,
+    source_language: SourceLanguage,
+}
+
+impl ExtensionPair {
+    const fn new(extension: String, source_language: SourceLanguage) -> Self {
+        Self {
+            extension,
+            source_language,
+        }
+    }
+}
+
+/// Mapping from a fixed set of known file extensions to their [SourceLanguage]
+///
+/// For example:
+/// - Maps `r/R` to [SourceLanguage::R]
+/// - When the `air.toml` `markdown` settings is active, maps
+///   `md/rmd/Rmd/qmd/Qmd` to [SourceLanguage::Markdown]
+#[derive(Debug, Clone)]
+pub struct ExtensionMapping(FxHashMap<String, SourceLanguage>);
+
+impl ExtensionMapping {
+    /// Return the [SourceLanguage] for the given file's extension, if known
+    ///
+    /// If unknown, returns `None`. The caller typically falls back to
+    /// [SourceLanguage::R] in this case.
+    pub fn get(&self, path: &Path) -> Option<SourceLanguage> {
+        let ext = path.extension()?.to_str()?;
+        self.0.get(ext).copied()
+    }
+}
+
+impl FromIterator<ExtensionPair> for ExtensionMapping {
+    fn from_iter<T: IntoIterator<Item = ExtensionPair>>(iter: T) -> Self {
+        Self(
+            iter.into_iter()
+                .map(|pair| (pair.extension, pair.source_language))
+                .collect(),
+        )
+    }
+}
