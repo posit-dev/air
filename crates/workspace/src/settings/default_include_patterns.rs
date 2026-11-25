@@ -23,8 +23,7 @@ pub(crate) static DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS: &[FilePattern] = &[
 /// Used by [crate::settings::FormatSettings]'s `default()` method
 ///
 /// Notably does not include [DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS] because
-/// [crate::settings::Markdown::default()] is
-/// [crate::settings::Markdown::Disabled].
+/// `markdown` is `false` by default.
 pub(crate) static DEFAULT_INCLUDE_PATTERNS: LazyLock<DefaultIncludePatterns> =
     LazyLock::new(|| {
         DefaultIncludePatterns::try_from_iter(DEFAULT_INCLUDE_FILE_PATTERNS.iter().cloned())

@@ -28,7 +28,6 @@ use settings::AssignmentStyle;
 use settings::IndentStyle;
 use settings::IndentWidth;
 use settings::LineWidth;
-use settings::Markdown;
 use settings::PersistentLineBreaks;
 use settings::Skip;
 use settings::Table;
@@ -260,11 +259,9 @@ impl TomlOptions {
             format.table
         };
 
-        let markdown = match format.markdown {
-            Some(true) => Markdown::Enabled,
-            Some(false) => Markdown::Disabled,
-            None => Markdown::Disabled,
-        };
+        // Currently we don't format markdown-ish files by default,
+        // so if the user doesn't set it we get `false` here
+        let markdown = format.markdown.unwrap_or_default();
 
         let format = FormatSettings {
             indent_style: format.indent_style.unwrap_or_default(),
@@ -282,7 +279,6 @@ impl TomlOptions {
                 None => PersistentLineBreaks::Respect,
             },
             assignment_style: format.assignment_style.unwrap_or_default(),
-            markdown,
             exclude: match format.exclude {
                 Some(exclude) => {
                     let exclude = exclude.into_iter().map(FilePattern::User);
@@ -299,12 +295,8 @@ impl TomlOptions {
             // cases right now.
             default_include: {
                 let mut default_include = DEFAULT_INCLUDE_FILE_PATTERNS.to_vec();
-                match markdown {
-                    Markdown::Enabled => {
-                        default_include
-                            .extend(DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS.iter().cloned());
-                    }
-                    Markdown::Disabled => (),
+                if markdown {
+                    default_include.extend(DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS.iter().cloned())
                 }
                 Some(DefaultIncludePatterns::try_from_iter(default_include)?)
             },
