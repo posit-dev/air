@@ -7,6 +7,7 @@
 
 pub mod config;
 pub mod discovery;
+pub mod file_pattern;
 pub mod file_patterns;
 pub mod resolve;
 pub mod settings;

@@ -6,6 +6,8 @@ use ignore::gitignore::Gitignore;
 use ignore::gitignore::GitignoreBuilder;
 use ignore::gitignore::Glob;
 
+use crate::file_pattern::FilePattern;
+
 /// Matcher for globs rooted at a directory
 ///
 /// When constructing the matcher, you supply a `root` path along with the `patterns` to
@@ -40,14 +42,15 @@ pub struct UnrootedFilePatterns {
 
 impl RootedFilePatterns {
     /// Construct [RootedFilePatterns] from an iterator of patterns
-    pub(crate) fn try_from_iter<'str, P, I>(root: P, patterns: I) -> anyhow::Result<Self>
+    pub(crate) fn try_from_iter<P, I>(root: P, patterns: I) -> anyhow::Result<Self>
     where
         P: AsRef<Path>,
-        I: IntoIterator<Item = &'str str>,
+        I: IntoIterator<Item = FilePattern>,
     {
         let mut builder = GitignoreBuilder::new(root);
 
         for pattern in patterns {
+            let pattern = pattern.as_str();
             builder.add_line(None, pattern)?;
         }
 
@@ -95,9 +98,9 @@ impl UnrootedFilePatterns {
     ///
     /// Every pattern must be unrooted, as verified by [is_unrooted]. A rooted pattern is
     /// a hard error, since there is no `root` for it to resolve against.
-    pub(crate) fn try_from_iter<'str, I>(patterns: I) -> anyhow::Result<Self>
+    pub(crate) fn try_from_iter<I>(patterns: I) -> anyhow::Result<Self>
     where
-        I: IntoIterator<Item = &'str str>,
+        I: IntoIterator<Item = FilePattern>,
     {
         // Use an empty `root` so that nothing is stripped from a `path` before matching
         let root = PathBuf::new();
@@ -105,6 +108,7 @@ impl UnrootedFilePatterns {
         let mut builder = GitignoreBuilder::new(root);
 
         for pattern in patterns {
+            let pattern = pattern.as_str();
             if !is_unrooted(pattern) {
                 return Err(err_rooted(pattern));
             }
@@ -207,13 +211,14 @@ fn err_rooted(pattern: &str) -> anyhow::Error {
 
 #[cfg(test)]
 mod test {
+    use crate::file_pattern::FilePattern;
     use crate::file_patterns::RootedFilePatterns;
     use crate::file_patterns::UnrootedFilePatterns;
     use crate::file_patterns::is_unrooted;
     use std::path::Path;
 
     fn from_str<P: AsRef<Path>>(root: P, pattern: &str) -> RootedFilePatterns {
-        let patterns = vec![pattern];
+        let patterns = vec![FilePattern::User(pattern.to_string())];
         RootedFilePatterns::try_from_iter(root, patterns).unwrap()
     }
 
@@ -343,7 +348,8 @@ mod test {
 
     #[test]
     fn test_unrooted_file_pattern_works_with_rooted_paths() -> anyhow::Result<()> {
-        let patterns = UnrootedFilePatterns::try_from_iter(vec!["**/cpp11.R"])?;
+        let patterns =
+            UnrootedFilePatterns::try_from_iter(vec![FilePattern::User("**/cpp11.R".to_string())])?;
 
         // These look like they have a `root`, which `Gitignore::matched_path_or_any_parents()`
         // would typically panic on, so we have our own version to avoid this, since
@@ -362,7 +368,8 @@ mod test {
 
         // The `folder/` shorthand also floats to any depth, even though the user didn't
         // write `**/`, because `add_line()` supplies the `**/` prefix for us
-        let patterns = UnrootedFilePatterns::try_from_iter(vec!["renv/"])?;
+        let patterns =
+            UnrootedFilePatterns::try_from_iter(vec![FilePattern::User("renv/".to_string())])?;
         assert!(
             patterns
                 .matched_path_or_any_parents("/etc/renv", true)
@@ -375,9 +382,13 @@ mod test {
     #[test]
     fn test_unrooted_file_pattern_rejects_rooted_patterns() {
         // A rooted pattern is a hard error, since there is no `root` for it to resolve against
-        let error = UnrootedFilePatterns::try_from_iter(vec!["/foo.R"]).unwrap_err();
+        let error =
+            UnrootedFilePatterns::try_from_iter(vec![FilePattern::User("/foo.R".to_string())])
+                .unwrap_err();
         insta::assert_snapshot!(error);
-        let error = UnrootedFilePatterns::try_from_iter(vec!["foo/bar.R"]).unwrap_err();
+        let error =
+            UnrootedFilePatterns::try_from_iter(vec![FilePattern::User("foo/bar.R".to_string())])
+                .unwrap_err();
         insta::assert_snapshot!(error);
     }
 

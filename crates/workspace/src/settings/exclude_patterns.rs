@@ -2,6 +2,7 @@ use std::path::Path;
 
 use ignore::gitignore::Glob;
 
+use crate::file_pattern::FilePattern;
 use crate::file_patterns::RootedFilePatterns;
 use crate::file_patterns::UnrootedFilePatterns;
 
@@ -24,9 +25,9 @@ impl ExcludePatterns {
     /// A `root` of `Some` roots the patterns at that directory. A `root` of `None` means
     /// there is no directory to root against, so every pattern must match at any depth,
     /// otherwise an error is thrown on creation.
-    pub(crate) fn try_from_iter<'str, I>(root: Option<&Path>, patterns: I) -> anyhow::Result<Self>
+    pub(crate) fn try_from_iter<I>(root: Option<&Path>, patterns: I) -> anyhow::Result<Self>
     where
-        I: IntoIterator<Item = &'str str>,
+        I: IntoIterator<Item = FilePattern>,
     {
         match root {
             Some(root) => Ok(Self::Rooted(RootedFilePatterns::try_from_iter(

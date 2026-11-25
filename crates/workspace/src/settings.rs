@@ -4,7 +4,10 @@ mod default_table;
 mod exclude_patterns;
 mod line_ending;
 
+pub(crate) use default_exclude_patterns::DEFAULT_EXCLUDE_PATTERNS;
 pub use default_exclude_patterns::DefaultExcludePatterns;
+pub(crate) use default_include_patterns::DEFAULT_INCLUDE_FILE_PATTERNS;
+pub(crate) use default_include_patterns::DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS;
 pub use default_include_patterns::DefaultIncludePatterns;
 pub use default_table::*;
 pub use exclude_patterns::ExcludePatterns;
@@ -19,6 +22,8 @@ use settings::Markdown;
 use settings::PersistentLineBreaks;
 use settings::Skip;
 use settings::Table;
+
+use crate::settings::default_include_patterns::DEFAULT_INCLUDE_PATTERNS;
 
 /// Resolved configuration settings used within air
 ///
@@ -49,8 +54,13 @@ pub struct FormatSettings {
 impl Default for FormatSettings {
     /// [Default] handler for [FormatSettings]
     ///
-    /// Notably:
-    /// - `default_exclude` and `default_include` are `Some(<default>)` rather than `None`
+    /// Used anywhere [Settings::default()] is called, such as the CLI with
+    /// `--no-configuration` or when no `air.toml` is found, and the LSP when no
+    /// `air.toml` is found.
+    ///
+    /// Notably `default_exclude` and `default_include` have non-`None`
+    /// defaults. And since `markdown` is [Markdown::Disabled] by default, the
+    /// [DEFAULT_INCLUDE_PATTERNS] don't include markdown patterns.
     fn default() -> Self {
         Self {
             indent_style: Default::default(),
@@ -61,8 +71,8 @@ impl Default for FormatSettings {
             assignment_style: Default::default(),
             markdown: Default::default(),
             exclude: Default::default(),
-            default_exclude: Some(Default::default()),
-            default_include: Some(Default::default()),
+            default_exclude: Some(DEFAULT_EXCLUDE_PATTERNS.clone()),
+            default_include: Some(DEFAULT_INCLUDE_PATTERNS.clone()),
             skip: Default::default(),
             table: Some(DEFAULT_TABLE.clone()),
         }

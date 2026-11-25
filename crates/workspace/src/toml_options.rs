@@ -14,8 +14,11 @@
 
 use std::path::Path;
 
+use crate::file_pattern::FilePattern;
+use crate::settings::DEFAULT_EXCLUDE_PATTERNS;
+use crate::settings::DEFAULT_INCLUDE_FILE_PATTERNS;
+use crate::settings::DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS;
 use crate::settings::DEFAULT_TABLE;
-use crate::settings::DefaultExcludePatterns;
 use crate::settings::DefaultIncludePatterns;
 use crate::settings::ExcludePatterns;
 use crate::settings::FormatSettings;
@@ -257,6 +260,12 @@ impl TomlOptions {
             format.table
         };
 
+        let markdown = match format.markdown {
+            Some(true) => Markdown::Enabled,
+            Some(false) => Markdown::Disabled,
+            None => Markdown::Disabled,
+        };
+
         let format = FormatSettings {
             indent_style: format.indent_style.unwrap_or_default(),
             indent_width: format.indent_width.unwrap_or_default(),
@@ -273,26 +282,32 @@ impl TomlOptions {
                 None => PersistentLineBreaks::Respect,
             },
             assignment_style: format.assignment_style.unwrap_or_default(),
-            markdown: match format.markdown {
-                Some(true) => Markdown::Enabled,
-                Some(false) => Markdown::Disabled,
-                None => Markdown::Disabled,
-            },
+            markdown,
             exclude: match format.exclude {
                 Some(exclude) => {
-                    let exclude = exclude.iter().map(String::as_str);
+                    let exclude = exclude.into_iter().map(FilePattern::User);
                     Some(ExcludePatterns::try_from_iter(root, exclude)?)
                 }
                 None => None,
             },
             default_exclude: match format.default_exclude.unwrap_or(true) {
-                true => Some(DefaultExcludePatterns::default()),
+                true => Some(DEFAULT_EXCLUDE_PATTERNS.clone()),
                 false => None,
             },
             // `include` and `default_include` are not currently exposed as toml options.
             // Theoretically could be for consistency, but there aren't any motivating use
             // cases right now.
-            default_include: Some(DefaultIncludePatterns::default()),
+            default_include: {
+                let mut default_include = DEFAULT_INCLUDE_FILE_PATTERNS.to_vec();
+                match markdown {
+                    Markdown::Enabled => {
+                        default_include
+                            .extend(DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS.iter().cloned());
+                    }
+                    Markdown::Disabled => (),
+                }
+                Some(DefaultIncludePatterns::try_from_iter(default_include)?)
+            },
             skip: format.skip,
             table,
         };
