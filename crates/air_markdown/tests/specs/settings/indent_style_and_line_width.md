@@ -37,3 +37,10 @@ the first line to break but not the second.
 >	f(1234567,12345)
 >	f(1234567,1234)
 >	```
+
+6 characters, but the prefix is 22 characters. A minimum line width of 1 is
+forced internally.
+
+> > > > > > > > > > > ```r
+> > > > > > > > > > > f(1,2)
+> > > > > > > > > > > ```
