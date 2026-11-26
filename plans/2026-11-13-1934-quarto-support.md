@@ -2,160 +2,199 @@
 
 ## Overview
 
-Expose the existing `air_markdown` formatter through Air's command line and editors.
-Formatting is opt-in for `.md`, `.Rmd`, `.rmd`, `.qmd`, and `.Qmd`.
-Format R bodies while preserving surrounding text apart from whole-document line endings.
+Let Air format R code blocks in Markdown, R Markdown, and Quarto from the command line and
+from editors. Users opt in with `format.markdown = true`. Air keeps the surrounding document
+text and applies the chosen line endings to the whole file.
+
+## Where the branch stands
+
+Reviewed through `2e551cb9` on `feature/q2`.
+
+- [x] Build the Biome-based Markdown formatter and cover its output with snapshots
+
+- [x] Match exact block prefixes and trim only the added prefix on empty output lines
+
+- [x] Add the opt-in TOML setting, generated schema, and schema snapshot
+
+- [x] Build the default include patterns and extension map from the effective settings
+
+`format.markdown` is still a setting in `air.toml`. Loading it now builds two things Air
+can use directly. `DefaultIncludePatterns` decides which filenames to pick up, and
+`ExtensionMapping` says whether a filename uses the R or Markdown formatter. The separate
+internal `Markdown` setting type was removed. `SourceLanguage` names the two formatters.
+
+The CLI walker and named stdin already use the new include patterns. Both still run the R
+formatter on everything they accept. A named `.qmd` stdin input with an R fence currently
+fails with an R parse error when Markdown is enabled. The editor also still parses every open
+document as R. The next step is to use the extension map in the CLI, then in the editor.
 
 ## Checklist
 
-- [x] Implement shared Biome extraction, R formatting, and document assembly
+### 1. Finish the command line
 
-- [x] Add document snapshots, repeat-formatting checks, and focused line-ending tests
+- [ ] Make the Markdown include patterns and extension map agree on the same filenames
 
-- [x] Add `format.markdown` with a false default and regenerate the schema
+- [x] Use `SourceLanguage` in the existing CLI formatter for paths and named stdin
 
-- [ ] Share file-kind resolution across discovery, paths, stdin, and editors
+- [ ] Test discovery, opt-in and force behavior, write and check, and parse errors
 
-- [ ] Test nested settings, exclusions, force, no-config, and disabled support
+### 2. Finish the language server
 
-- [ ] Connect CLI write, check, named stdin, and parse-error diagnostics
+- [ ] Store the editor language ID and keep an R parse only for R documents
 
-- [ ] Store editor language IDs and distinguish R parses from Markdown text
+- [ ] Resolve Markdown eligibility from current settings for each formatting request
 
-- [ ] Connect whole-document formatting and guard selection and R-only requests
+- [ ] Connect whole-document formatting and guard selections and R-only requests
 
-- [ ] Report editor parse errors without popups and clear stale diagnostics
+- [ ] Preserve Markdown line endings through document changes and formatting edits
 
-- [ ] Preserve editor ending information and support ending-only edits
+- [ ] Publish Markdown parse errors and clear them when they no longer apply
 
-- [ ] Update editor selectors without changing Markdown indentation settings
+- [ ] Test saved and unsaved tabs, settings reloads, Unicode positions, and R notebooks
 
-- [ ] Test editor changes, settings reloads, encodings, untitled files, and notebook cells
+### 3. Connect editors and verify the release
 
-- [ ] Document setup, configuration, check behavior, and known limits
+- [ ] Update editor activation and selectors and keep Markdown indentation independent
 
-- [ ] Run workspace/editor checks, release builds, and size/performance comparisons
+- [ ] Make project setup choose Air for Quarto on save when the folder opts in
 
-- [ ] Run the simplify check and confirm CLI/editor results agree
+- [ ] Document setup, command-line behavior, and known limits
+
+- [ ] Run workspace and editor checks and compare CLI and editor output
+
+- [ ] Check release builds, binary size, and formatting speed, then run the simplify check
 
 ## Details
 
-### Current formatter
+### What the formatter already does
 
-`crates/air_markdown` owns extraction and reconstruction; callers supply text and resolved
-R options. Biome uses the workspace pin, initial YAML support, and default non-GFM/non-MDX
-parsing. Extraction requires real fence tokens and uses original source offsets.
+`air_markdown` takes text and resolved R options. It uses the workspace's pinned Biome parser
+with initial YAML frontmatter enabled and GFM and MDX disabled. It requires real opening and
+closing fences and uses their positions in the original input. [Formatter README](../crates/air_markdown/README.md)
 
-| Case | Current behavior |
+| Input | What Air does |
 | --- | --- |
-| Executable R and ordinary R | Format; recognize ASCII case variants, labels, and comma options; skip Pandoc class headers such as `{.r}` |
-| Leading `#\|` options | Preserve text; normalize prefixes and leave one blank line before nonempty code |
-| Later `#\|` lines and engine settings | Ordinary R comments; engine settings do not change eligibility |
-| Invalid R, missing closers, or inconsistent body prefixes | Skip that block quietly |
-| Markdown parse errors | Reject the whole document with Biome diagnostics before formatting any chunks |
-| Skip-file directives | Preserve R code; document prefixes and option separators can still normalize |
-| Empty and option-only bodies | Normalize prefixes and remove extra blank lines without adding code |
-| Formatter/printer failures | Return errors; corrupt internal ranges assert or panic through slicing |
+| Plain `r` and executable `{r}` fences | Match ASCII case variants. Accept labels and comma options in braces. Skip Pandoc class headers such as `{.r}`. |
+| Leading `#\|` lines | Preserve their text and add one blank line before nonempty code. Treat later `#\|` lines as ordinary R comments. |
+| Empty or option-only bodies | Normalize the document prefix and drop extra blank lines. |
+| Invalid R, missing closing fence, or inconsistent prefix | Skip the block quietly. |
+| Skip-file directives | Preserve the R code. The document prefix and option separator can still change. |
+| Markdown parse errors | Reject the document before formatting any blocks. |
+| Unexpected R formatter or printer errors | Return an error to the caller. |
 
-Preserve fence/header text, initial YAML, BOMs, prose spacing, and final-newline presence.
-Normalize LF/CRLF throughout successful output, including skipped content. R width excludes
-list/quote prefixes. Keep automatic detection unchanged: CRLF anywhere selects CRLF.
-Do not reparse output or add repair loops.
+For a fence on a list item line, Air replaces the list marker with spaces to get the expected
+prefix. Every body line needs that exact prefix. Blank lines can have a shortened prefix,
+such as `>` in place of `>   `. When printing a blank line, Air drops trailing spaces and tabs
+from the added prefix. It preserves whitespace printed by the R formatter, including whitespace
+inside strings. R line width excludes the document prefix.
 
-Derive the body prefix from the opening fence, replacing list markers with spaces. Fences
-starting on a list item line must keep working. Strip that exact prefix from each body line;
-blank lines may contain only a shortened prefix. Preserve line endings and R string contents.
-Use the same prefix when rebuilding the block, without measuring indentation or tab widths.
+Successful formatting keeps fence and header text, initial YAML, BOMs, surrounding prose, and
+whether the document ends with a newline. It normalizes LF or CRLF across the entire document,
+including skipped blocks. With `line-ending = "auto"`, any CRLF in the input selects CRLF.
+The [fixture map](../crates/air_markdown/tests/FIXTURES.md) records the syntax covered by the
+snapshots, repeat-formatting checks, and cases that still fail.
 
-The [crate README](../crates/air_markdown/README.md) and
-[fixture map](../crates/air_markdown/tests/FIXTURES.md) describe current support and gaps.
-Snapshots check complete output and unchanged second formatting. Focused unit tests check
-mixed endings, the quoted-list CRLF regression, and missing final newlines.
-
-### Settings and discovery
+### Settings and the command line
 
 ```toml
 [format]
 markdown = true
 ```
 
-`format.markdown` defaults to false and applies everywhere. It enables formatting R code blocks
-in Markdown, R Markdown, and Quarto files with the exact suffixes `.md`, `.Rmd`, `.rmd`,
-`.qmd`, and `.Qmd`. Keep existing R file recognition unchanged.
+The default is `false`. With the setting on, the supported suffixes are exactly `.md`, `.Rmd`,
+`.rmd`, `.qmd`, and `.Qmd`. Keep the existing `.r` and `.R` behavior. Use one list of Markdown
+suffixes to drive inclusion and formatter choice. Use the map's extension rules for both.
+For example, treat a basename of just `.md` as unknown, since it has no `Path::extension()`.
 
-Resolve file kind once in `workspace` using each file's effective settings. Preserve nested
-configuration replacement rules, ignores, and exclusions. Include the five Markdown suffixes
-in discovery when enabled. When Markdown is disabled, skip these files unless the CLI uses
-`--force`. Forced CLI input uses R when Markdown is disabled or the file kind is unknown.
-When Markdown is enabled, `--force` still formats recognized Markdown as Markdown.
-`--no-configuration` uses the disabled default.
+Keep the walker, nested `air.toml` replacement rules, ignore rules, and exclusion checks.
+Resolve the formatter using the same effective settings that admitted the file or stdin path.
+A named stdin path can be missing from disk. Use the existing CLI source helper for both
+formatters so paths and stdin share the same change detection and error handling.
 
-### Command line
+| Input | Expected behavior |
+| --- | --- |
+| Supported Markdown with the setting on | Use the Markdown formatter, including with `--force`. |
+| Supported Markdown with the setting off | Skip ordinarily. With `--force`, use the R formatter. |
+| Unknown suffix, such as `.RmD` or `.txt` | Skip ordinarily. With `--force`, use the R formatter. |
+| `--no-configuration` | Use factory settings, so Markdown is off. The same force rules apply. |
+| Excluded input | Keep the existing behavior for paths and stdin. Skipped stdin passes through in write mode and succeeds in check mode. |
 
-Route paths and `--stdin-file-path` through the shared formatter; the stdin path need not exist.
-Keep reads, writes, diagnostics, and exit statuses in the CLI. Disabled or excluded Markdown
-stdin passes through unchanged in write mode; retain the existing excluded-input check behavior.
+A check fails if formatting would change the output, including line endings. A skipped block
+alone does not cause failure. On a Markdown parse error, use the existing console diagnostics
+with the original source and path. Keep the file untouched and leave stdout empty for named
+stdin. Use the nested-list parse failure from the Markdown fixtures to test this through the CLI.
+Cover all five suffixes and test a nested config that turns off a parent's opt-in.
 
-Check mode fails when output would change, including ending-only changes. Skipped blocks alone
-do not fail it. Markdown parse errors leave input untouched and fail write/check; named stdin
-emits no formatted stdout. Use existing console diagnostics with the original source and path.
+### Formatting in the editor
 
-### Editors
+Use the extension map for saved Markdown documents. Use the editor's actual language ID for
+unsaved Markdown, R Markdown, and Quarto tabs. Check whether the resolved map supports Markdown
+before formatting an unsaved tab. Reuse the existing rule for choosing settings for unsaved
+tabs, which uses the workspace when exactly one is open and falls back to Air's usual defaults
+otherwise. A Markdown language ID on a saved file with an unsupported suffix never enables it.
+Preserve the R language-ID fallback for `.Rprofile`, `NAMESPACE`, unsaved R, and R notebook cells.
 
-Store the `didOpen` language ID and distinguish R parses from Markdown text. Resolve file kind
-and settings on each request. Use language IDs for untitled documents and retain the existing
-R fallback. A Markdown ID never enables a custom file extension or bypasses `format.markdown`.
-Parse Markdown when formatting, without a second incremental parse cache.
+Keep Markdown as text and parse it on a whole-document format request. Keep the existing R
+parse for R documents. Apply the current exclusions and settings at request time so an open
+tab picks up changes to `air.toml`. Return no edits for Markdown selections. Guard R-only
+requests such as syntax and format tree views. Use Air's R settings for chunks and keep the
+editor's Markdown indentation out of them. Limit R indentation updates from `syncFileSettings`
+to R documents.
 
-Use `air_markdown` for whole-document requests. Return no edits for unchanged text or Markdown
-selections; guard R-only inspection requests. Preserve plain R and notebook-cell behavior.
-Publish Markdown parse diagnostics without popups; clear them after edits, successful formatting,
-close, or settings changes that make the document ineligible. Do not add obsolete header hints.
+Keep the actual Markdown line endings when opening the document and applying changes. A single
+LF/CRLF preference cannot tell Air which endings are present in a mixed file. Use the same
+line-ending choice as the CLI and reuse the editor's edit helpers where they fit. Send a
+whole-document replacement if changing endings requires one. Check early that VS Code and
+Positron apply ending-only edits, since an editor may normalize inserted text to its current
+line endings. Verify UTF-8, UTF-16, and UTF-32 positions with CRLF and non-ASCII text. Preserve
+the plain R edit and notebook-cell behavior.
 
-Retain original ending information across edits. Use a whole-document replacement for ending-only
-changes when needed; preserve UTF-8/16/32 positions and avoid double CRLF conversion.
-Keep document indentation separate from R options and guard `syncFileSettings` accordingly.
+If formatting finds a Markdown parse error, show it in the editor's Problems view and return
+no edits. Use the existing diagnostic sender with the document version. Clear the error after
+an edit, successful formatting, close, or a settings change that makes the document ineligible.
+Keep diagnostics tied to the formatting request.
 
-Verify language IDs before updating VS Code/Positron activation and selectors for Markdown,
-Quarto, and R Markdown, including untitled files.
-Preserve Quarto's cell formatter and user defaults; review initialization's `quarto.quarto`
-choice. Update existing editor guides and Zed registration where supported.
+### Editor setup and release checks
 
-### Validation
+Verify the actual language IDs in VS Code and Positron before expanding activation and document
+selectors. Keep the existing R notebook-cell selector. Update Zed registration where its
+language support allows it. Document how to select Air for whole-document formatting and how
+Quarto users can still choose the Quarto extension's cell formatter.
 
-Test CLI write/check/stdin, configuration precedence, errors, and disabled/excluded files.
-Cover all five supported suffixes and reject other spellings such as `.RmD` and custom extensions.
-Test editor eligibility changes, diagnostic clearing, encodings, and ending-only edits.
-Add a focused Markdown parse-rejection test.
-Keep document snapshots and byte-level ending checks; do not execute R chunks.
+When Air initializes a VS Code or Positron workspace folder, select Air as the Quarto
+format-on-save provider if the folder's effective settings enable Markdown. Keep the existing
+Quarto provider choice when the setting is off. Have the setup command ask the running Air
+server for the folder's opt-in after creating or finding the config. Resolve it through Air's
+config reader so both `air.toml` and `.air.toml` work and setup can see a newly created file.
+Retain the existing setup behavior with older Air binaries that cannot answer the request.
 
-Run `just test --workspace`, `cargo fmt --all --check`, workspace Clippy with warnings denied,
-and `just gen-schema`. Run existing editor type/lint/build/integration checks. Exercise existing
-macOS/Linux/Windows release coverage, including ARM, and compare representative formatting time
-and release binary size. Completion requires matching CLI/editor output and documented limits.
+This is a folder-wide choice. A nested config can opt individual files out of Air formatting.
+If Air is the selected provider, those files will get no format-on-save edits from Air.
+Document how to select Quarto's provider again and that changing `air.toml` later changes
+eligibility without rewriting the editor setting. Fix the fixture map's link to the removed
+quoted-list issue draft when updating the docs.
+
+Run `just test --workspace`, the existing formatting and Clippy checks, and `just gen-schema`.
+Run the editor type, lint, build, and integration checks. Compare CLI and editor output for the
+same settings using a document with nested R blocks, non-ASCII text, and mixed line endings.
+Use the existing macOS, Linux, and Windows release builds, including ARM, and compare binary
+size and representative formatting speed against the branch base.
 
 ## Non-goals and accepted costs
 
-- No general Markdown, inline R, other-language, or Markdown selection formatting.
+- Air formats fenced R bodies. Inline R, other languages, general Markdown formatting, and
+  Markdown selection formatting stay outside this work.
 
-- No custom Markdown extensions; the five supported suffixes cover the supported formats.
+- Custom file extensions stay outside this work. Use the existing extension map and one Biome
+  parser without a second parser, a formatter registry, or an output repair loop.
 
-- Use one Biome parser; no fallback parser, Rowan adapter, or formatter registry.
+- Inconsistent prefixes can leave an entire block untouched. Tabs and spaces match literally.
+  Skipped blocks can still see a line-ending change, and a check can pass with skipped R code.
 
-- Require exact body prefixes; uneven spacing and equivalent tabs/spaces skip the whole block.
-  Shortened blank prefixes remain supported without interpreting Markdown indentation rules.
-
-- Unsupported metadata, definition lists, and footnotes can expose examples or hide chunks.
-
-- Math/TeX fence examples have no extra protection; nine wanted cases remain inactive.
-
-- Biome's quoted-list/tab bug can skip chunks; its nested-list bug can reject a document.
-
-- HTML without separating blank lines can hide chunks. Passing examples imply no full dialect support.
-
-- Invalid R and unsafe blocks can remain unformatted while check succeeds; endings may still change.
-
-- Keep accepted gaps under `tests/failing/`; restore each only after checking its wanted output.
+- Later metadata, definition lists, footnotes, math, raw TeX, and some HTML can hide chunks or
+  expose fence examples. A Biome quoted-list/tab bug can hide a chunk, and another nested-list
+  bug can reject a document. Keep the wanted outputs under `tests/failing/` until the formatter
+  can produce them.
 
 ---
 
