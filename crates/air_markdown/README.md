@@ -30,8 +30,8 @@ Each body line must start with that exact prefix. Blank lines may contain a shor
 such as `>` instead of `>   `, or no prefix. Extracted lines borrow their original text and
 keep their line endings.
 Air does not infer indentation from the R body: spaces inside a multiline string can be data.
-If any line has a different prefix, Air leaves the whole block unchanged. Tabs must match
-literally; Air does not treat tabs and spaces as interchangeable or calculate tab widths.
+If any line has a different prefix, Air leaves the whole block unchanged. Prefix matching
+requires the same tabs and spaces on each line.
 Quotes, ordinary lists, nested combinations, callouts, and fenced divs have fixtures.
 
 Container snapshots under `tests/specs/` show how body prefixes are removed and restored,
@@ -55,6 +55,10 @@ recognizes their boundaries.
 Markdown parse errors reject the whole document, including otherwise valid R chunks.
 Syntax that Biome accepts can still have different boundaries in Quarto. Block skips do not
 produce user-facing warnings. Statement suppression and resolved R settings work as in plain R.
+
+Air subtracts the document prefix from the configured line width before formatting R code.
+Tabs in the prefix advance to the next four-column stop, and the R width has a minimum of one
+column.
 
 Successfully formatted bodies restore the expected document prefix even when the extracted R
 already has the requested layout. For lines containing only a line ending, including the

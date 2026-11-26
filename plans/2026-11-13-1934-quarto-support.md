@@ -86,7 +86,8 @@ For a fence on a list item line, Air replaces the list marker with spaces to get
 prefix. Every body line needs that exact prefix. Blank lines can have a shortened prefix,
 such as `>` in place of `>   `. When printing a blank line, Air drops trailing spaces and tabs
 from the added prefix. It preserves whitespace printed by the R formatter, including whitespace
-inside strings. R line width excludes the document prefix.
+inside strings. Air subtracts the document prefix from the configured line width, counting tabs
+at four-column stops. R gets at least one column for formatting.
 
 Successful formatting keeps fence and header text, initial YAML, BOMs, surrounding prose, and
 whether the document ends with a newline. It normalizes LF or CRLF across the entire document,

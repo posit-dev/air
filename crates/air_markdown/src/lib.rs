@@ -5,6 +5,7 @@ use air_r_parser::RParserOptions;
 use biome_formatter::FormatOptions;
 use biome_parser::diagnostic::ParseDiagnostic;
 use settings::LineEnding;
+use settings::LineWidth;
 
 use crate::parse::BlockBody;
 
@@ -88,9 +89,31 @@ fn format_block_body(
         return Ok(None);
     }
 
+    // Most lines get prepended with `prefix`. Empty lines get `prefix` without
+    // any trailing whitespace to avoid adding whitespace that "trim trailing
+    // whitespace" would remove anyways.
+    let prefix = block_body.prefix();
+    let prefix_empty_line = prefix.trim_end_matches([' ', '\t']);
+
+    let line_width = options.line_width();
+
+    // Dynamically adjust the user's line width by subtracting out the prefix
+    // width. Should be stable because we don't mess with block indentation.
+    //
+    // Safety: Always within bounds because we start with a valid line width and
+    // use safe bounded subtraction.
+    let block_line_width = line_width
+        .value()
+        .saturating_sub(prefix_width(prefix))
+        .max(1);
+    let block_line_width = LineWidth::try_from(block_line_width)
+        .expect("Block line width is guaranteed to be within the allowed range");
+
+    let block_options = options.clone().with_line_width(block_line_width);
+
     // Format! Note that the code chunk comes out with the correct line ending
     // from here.
-    let Ok(formatted) = air_r_formatter::format_node(options.clone(), &parsed.syntax()) else {
+    let Ok(formatted) = air_r_formatter::format_node(block_options, &parsed.syntax()) else {
         // Silently skip block level format errors, typically unactionable internal issues
         return Ok(None);
     };
@@ -99,12 +122,6 @@ fn format_block_body(
         return Ok(None);
     };
     let formatted = formatted.into_code();
-
-    // Most lines get prepended with `prefix`. Empty lines get `prefix` without
-    // any trailing whitespace to avoid adding whitespace that "trim trailing
-    // whitespace" would remove anyways.
-    let prefix = block_body.prefix();
-    let prefix_empty_line = prefix.trim_end_matches([' ', '\t']);
 
     // In the most common case of:
     // - No code options (`#|`)
@@ -139,6 +156,27 @@ fn format_block_body(
     }
 
     Ok(Some(out))
+}
+
+/// Compute the prefix width
+///
+/// According to the commonmark spec, a tab is interpreted as as tab stop of 4
+/// characters https://spec.commonmark.org/0.31.2/. We cross our fingers that
+/// every markdown flavor we care to support also respects this.
+fn prefix_width(prefix: &str) -> u16 {
+    const TAB_STOP: usize = 4;
+
+    let mut width = 0;
+
+    for byte in prefix.bytes() {
+        let increment = match byte {
+            b'\t' => TAB_STOP - (width % TAB_STOP),
+            _ => 1,
+        };
+        width += increment;
+    }
+
+    u16::try_from(width).unwrap_or(u16::MAX)
 }
 
 fn assemble(source: &str, replacements: Vec<Replacement>, line_ending: LineEnding) -> String {
