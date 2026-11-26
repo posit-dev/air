@@ -145,9 +145,11 @@ fn format_stdin<P: AsRef<Path>>(
 
     let source = read_stdin().map_err(|error| vec![StdinReadDiagnostic::new(error).into()])?;
 
+    let source_language = settings.extension_mapping.get(path);
+
     let options = settings.to_format_options(&source);
 
-    match source::format_source(&source, options) {
+    match source::format_source(&source, source_language, options) {
         Ok(FormattedSource::Changed(formatted)) => Ok(FormattedStdin::Changed(formatted)),
         Ok(FormattedSource::Unchanged) => Ok(FormattedStdin::Unchanged(source)),
         Err(FormatSourceError::Parse(diagnostics)) => {

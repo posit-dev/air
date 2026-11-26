@@ -182,9 +182,11 @@ fn format_path<P: AsRef<Path>>(
     let source = std::fs::read_to_string(path)
         .map_err(|error| vec![ReadDiagnostic::new(path, error).into()])?;
 
+    let source_language = settings.extension_mapping.get(path);
+
     let options = settings.to_format_options(&source);
 
-    match source::format_source(&source, options) {
+    match source::format_source(&source, source_language, options) {
         Ok(formatted) => Ok(formatted),
         Err(FormatSourceError::Parse(diagnostics)) => {
             Err(from_parse_diagnostics(path, &source, diagnostics))

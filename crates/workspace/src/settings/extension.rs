@@ -59,13 +59,18 @@ impl ExtensionPair {
 pub struct ExtensionMapping(FxHashMap<String, SourceLanguage>);
 
 impl ExtensionMapping {
-    /// Return the [SourceLanguage] for the given file's extension, if known
-    ///
-    /// If unknown, returns `None`. The caller typically falls back to
-    /// [SourceLanguage::R] in this case.
-    pub fn get(&self, path: &Path) -> Option<SourceLanguage> {
-        let ext = path.extension()?.to_str()?;
-        self.0.get(ext).copied()
+    /// Return the [SourceLanguage] for the given file's extension
+    pub fn get(&self, path: &Path) -> SourceLanguage {
+        let Some(extension) = path.extension() else {
+            return SourceLanguage::Unknown;
+        };
+        let Some(extension) = extension.to_str() else {
+            return SourceLanguage::Unknown;
+        };
+        let Some(source_language) = self.0.get(extension).copied() else {
+            return SourceLanguage::Unknown;
+        };
+        source_language
     }
 }
 

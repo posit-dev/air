@@ -82,6 +82,8 @@ impl Default for FormatSettings {
 
 impl FormatSettings {
     /// Finalize `RFormatOptions` in preparation for a formatting operation on `source`
+    ///
+    /// Currently intended to work with any `source`, R or Markdown
     pub fn to_format_options(&self, source: &str) -> RFormatOptions {
         RFormatOptions::new()
             .with_indent_style(self.indent_style)

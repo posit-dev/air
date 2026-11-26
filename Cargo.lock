@@ -44,6 +44,7 @@ dependencies = [
 name = "air"
 version = "0.13.0"
 dependencies = [
+ "air_markdown",
  "air_r_formatter",
  "air_r_parser",
  "anyhow",

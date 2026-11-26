@@ -1,6 +1,7 @@
 use air_r_formatter::context::RFormatOptions;
 use air_r_parser::RParserOptions;
 use biome_parser::diagnostic::ParseDiagnostic;
+use workspace::source_language::SourceLanguage;
 
 #[derive(Debug)]
 pub(crate) enum FormattedSource {
@@ -21,6 +22,18 @@ pub(crate) enum FormatSourceError {
 
 pub(crate) fn format_source(
     source: &str,
+    source_language: SourceLanguage,
+    format_options: RFormatOptions,
+) -> Result<FormattedSource, FormatSourceError> {
+    match source_language {
+        SourceLanguage::R => format_r_source(source, format_options),
+        SourceLanguage::Markdown => format_markdown_source(source, format_options),
+        SourceLanguage::Unknown => format_r_source(source, format_options),
+    }
+}
+
+fn format_r_source(
+    source: &str,
     format_options: RFormatOptions,
 ) -> Result<FormattedSource, FormatSourceError> {
     let parse = air_r_parser::parse(source, RParserOptions::default());
@@ -38,5 +51,24 @@ pub(crate) fn format_source(
         Ok(FormattedSource::Unchanged)
     } else {
         Ok(FormattedSource::Changed(formatted))
+    }
+}
+
+fn format_markdown_source(
+    source: &str,
+    format_options: RFormatOptions,
+) -> Result<FormattedSource, FormatSourceError> {
+    match air_markdown::format_source(source, format_options) {
+        Ok(formatted) => match formatted {
+            air_markdown::FormattedSource::Changed(formatted) => {
+                Ok(FormattedSource::Changed(formatted))
+            }
+            air_markdown::FormattedSource::Unchanged => Ok(FormattedSource::Unchanged),
+        },
+        Err(error) => match error {
+            air_markdown::FormatSourceError::Parse(diagnostics) => {
+                Err(FormatSourceError::Parse(diagnostics))
+            }
+        },
     }
 }
