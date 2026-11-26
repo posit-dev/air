@@ -158,27 +158,6 @@ fn format_block_body(
     Ok(Some(out))
 }
 
-/// Compute the prefix width
-///
-/// According to the commonmark spec, a tab is interpreted as as tab stop of 4
-/// characters https://spec.commonmark.org/0.31.2/. We cross our fingers that
-/// every markdown flavor we care to support also respects this.
-fn prefix_width(prefix: &str) -> u16 {
-    const TAB_STOP: usize = 4;
-
-    let mut width = 0;
-
-    for byte in prefix.bytes() {
-        let increment = match byte {
-            b'\t' => TAB_STOP - (width % TAB_STOP),
-            _ => 1,
-        };
-        width += increment;
-    }
-
-    u16::try_from(width).unwrap_or(u16::MAX)
-}
-
 fn assemble(source: &str, replacements: Vec<Replacement>, line_ending: LineEnding) -> String {
     let mut output = String::with_capacity(source.len());
 
@@ -232,4 +211,25 @@ fn push_with_line_ending(output: &mut String, text: &str, line_ending: LineEndin
             LineEnding::Crlf => "\r\n",
         });
     }
+}
+
+/// Compute the prefix width
+///
+/// According to the commonmark spec, a tab is interpreted as as tab stop of 4
+/// characters https://spec.commonmark.org/0.31.2/. We cross our fingers that
+/// every markdown flavor we care to support also respects this.
+fn prefix_width(prefix: &str) -> u16 {
+    const TAB_STOP: usize = 4;
+
+    let mut width = 0;
+
+    for byte in prefix.bytes() {
+        let increment = match byte {
+            b'\t' => TAB_STOP - (width % TAB_STOP),
+            _ => 1,
+        };
+        width += increment;
+    }
+
+    u16::try_from(width).unwrap_or(u16::MAX)
 }
