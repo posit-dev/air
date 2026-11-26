@@ -2,7 +2,7 @@ use std::ops::Range;
 
 use biome_rowan::AstNode;
 
-use crate::FormatError;
+use crate::FormatSourceError;
 
 /// The body of a code block
 ///
@@ -50,7 +50,7 @@ impl<'a> BlockBody<'a> {
     }
 }
 
-pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatError> {
+pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatSourceError> {
     let parsed = biome_markdown_parser::parse_markdown(
         source,
         biome_markdown_parser::MarkdownParserOptions::default().with_frontmatter(true),
@@ -64,7 +64,7 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatErr
         // constructs that biome doesn't recognize don't cause a parse error),
         // so if we do see one we bail instead of trying to format a potentially
         // very broken document.
-        return Err(FormatError::Parse(parsed.into_diagnostics()));
+        return Err(FormatSourceError::Parse(parsed.into_diagnostics()));
     }
 
     let root = parsed.syntax();

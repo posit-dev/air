@@ -19,10 +19,8 @@ pub enum FormattedSource {
 }
 
 #[derive(Debug)]
-pub enum FormatError {
+pub enum FormatSourceError {
     Parse(Vec<ParseDiagnostic>),
-    Format(biome_formatter::FormatError),
-    Print(biome_formatter::PrintError),
 }
 
 struct Replacement {
@@ -33,7 +31,7 @@ struct Replacement {
 pub fn format_source(
     source: &str,
     options: RFormatOptions,
-) -> Result<FormattedSource, FormatError> {
+) -> Result<FormattedSource, FormatSourceError> {
     let block_bodies = parse::block_bodies(source)?;
 
     let mut replacements = Vec::with_capacity(block_bodies.len());
@@ -59,7 +57,7 @@ pub fn format_source(
 fn format_block_body(
     block_body: &BlockBody,
     options: &RFormatOptions,
-) -> Result<Option<String>, FormatError> {
+) -> Result<Option<String>, FormatSourceError> {
     let lines = block_body.lines();
 
     let n_code_option_lines = lines
@@ -83,16 +81,24 @@ fn format_block_body(
     let parsed = air_r_parser::parse(&code, RParserOptions::default());
 
     if parsed.has_errors() {
-        // Skip blocks with parse errors quietly
+        // Silently skip block level parse errors. Could be actionable by the
+        // user, but we don't have a good way to map them to actual line numbers
+        // right now (could perhaps add the opening token offset to each range
+        // with `ParseDiagnostic::set_location_offset()`).
         return Ok(None);
     }
 
-    // Format! Format or print errors would be stranger issues worth stopping
-    // and reporting for. Note that the code chunk comes out with the correct
-    // line ending from here.
-    let formatted = air_r_formatter::format_node(options.clone(), &parsed.syntax())
-        .map_err(FormatError::Format)?;
-    let formatted = formatted.print().map_err(FormatError::Print)?.into_code();
+    // Format! Note that the code chunk comes out with the correct line ending
+    // from here.
+    let Ok(formatted) = air_r_formatter::format_node(options.clone(), &parsed.syntax()) else {
+        // Silently skip block level format errors, typically unactionable internal issues
+        return Ok(None);
+    };
+    let Ok(formatted) = formatted.print() else {
+        // Silently skip block level print errors, typically unactionable internal issues
+        return Ok(None);
+    };
+    let formatted = formatted.into_code();
 
     // Most lines get prepended with `prefix`. Empty lines get `prefix` without
     // any trailing whitespace to avoid adding whitespace that "trim trailing
