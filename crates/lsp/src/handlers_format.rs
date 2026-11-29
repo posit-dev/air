@@ -35,7 +35,11 @@ pub(crate) fn document_formatting(
         }
     }
 
-    if doc.parse.has_errors() {
+    // Parse on demand when we get a format request. It's so fast it doesn't
+    // require any kind of incrementality.
+    let parse = air_r_parser::parse(&doc.contents, Default::default());
+
+    if parse.has_errors() {
         // Refuse to format in the face of parse errors, but only log a warning
         // rather than returning an LSP error, as toast notifications here are distracting.
         tracing::warn!("Failed to format {uri}. Can't format when there are parse errors.");
@@ -44,7 +48,7 @@ pub(crate) fn document_formatting(
 
     let format_options = workspace_settings.to_format_options(&doc.contents, &doc.settings);
 
-    let formatted = air_r_formatter::format_node(format_options, &doc.parse.syntax())?;
+    let formatted = air_r_formatter::format_node(format_options, &parse.syntax())?;
     let formatted = formatted.print()?;
     let mut formatted = formatted.into_code();
 
@@ -97,7 +101,11 @@ pub(crate) fn document_range_formatting(
         }
     }
 
-    if doc.parse.has_errors() {
+    // Parse on demand when we get a format request. It's so fast it doesn't
+    // require any kind of incrementality.
+    let parse = air_r_parser::parse(&doc.contents, Default::default());
+
+    if parse.has_errors() {
         // Refuse to format in the face of parse errors, but only log a warning
         // rather than returning an LSP error, as toast notifications here are distracting.
         tracing::warn!("Failed to format {uri}. Can't format when there are parse errors.");
@@ -106,7 +114,7 @@ pub(crate) fn document_range_formatting(
 
     let range = from_proto::text_range(params.range, &doc.line_index, doc.position_encoding)?;
 
-    let logical_lines = find_deepest_enclosing_logical_lines(doc.parse.syntax(), range);
+    let logical_lines = find_deepest_enclosing_logical_lines(parse.syntax(), range);
     if logical_lines.is_empty() {
         tracing::warn!("Can't find logical line");
         return Ok(None);

@@ -32,23 +32,19 @@ document as R. The next step is to use the extension map in the CLI, then in the
 
 ### 1. Finish the command line
 
-- [ ] Make the Markdown include patterns and extension map agree on the same filenames
-
 - [x] Use `SourceLanguage` in the existing CLI formatter for paths and named stdin
 
 - [ ] Test discovery, opt-in and force behavior, write and check, and parse errors
 
 ### 2. Finish the language server
 
-- [ ] Store the editor language ID and keep an R parse only for R documents
+- [ ] Store the editor language ID
 
 - [ ] Resolve Markdown eligibility from current settings for each formatting request
 
 - [ ] Connect whole-document formatting and guard selections and R-only requests
 
 - [ ] Preserve Markdown line endings through document changes and formatting edits
-
-- [ ] Publish Markdown parse errors and clear them when they no longer apply
 
 - [ ] Test saved and unsaved tabs, settings reloads, Unicode positions, and R notebooks
 

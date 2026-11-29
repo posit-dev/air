@@ -22,10 +22,6 @@ pub struct Document {
     /// Encoding used by [tower_lsp::Position] `character` offsets
     pub position_encoding: PositionEncoding,
 
-    /// We store the syntax tree in the document for now.
-    /// We will think about laziness and incrementality in the future.
-    pub parse: air_r_parser::RParse,
-
     /// The version of the document we last synchronized with.
     /// None if the document hasn't been synchronized yet.
     pub version: Option<i32>,
@@ -36,9 +32,7 @@ pub struct Document {
 
 impl std::fmt::Debug for Document {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Document")
-            .field("syntax", &self.parse)
-            .finish()
+        f.debug_struct("Document").finish()
     }
 }
 
@@ -64,15 +58,11 @@ impl Document {
         // Create line index to keep track of newline offsets
         let line_index = biome_line_index::LineIndex::new(&contents);
 
-        // Parse document immediately for now
-        let parse = air_r_parser::parse(&contents, Default::default());
-
         Self {
             contents,
             line_index,
             endings,
             position_encoding,
-            parse,
             version,
             settings: Default::default(),
         }
@@ -122,54 +112,25 @@ impl Document {
 
         // Rebuild the `line_index` after applying the final edit, and sync other fields
         self.line_index = biome_line_index::LineIndex::new(&self.contents);
-        self.parse = air_r_parser::parse(&self.contents, Default::default());
         self.version = Some(new_version);
-    }
-
-    /// Convenient accessor that returns an annotated `SyntaxNode` type
-    pub fn syntax(&self) -> air_r_syntax::RSyntaxNode {
-        self.parse.syntax()
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use air_r_syntax::RSyntaxNode;
     use biome_text_size::{TextRange, TextSize};
-
-    use aether_lsp_utils::proto::to_proto;
-    use aether_lsp_utils::text_edit::TextEdit;
 
     use super::*;
 
     #[test]
     fn test_document_starts_at_0_with_leading_whitespace() {
         let document = Document::doodle("\n\n# hi there");
-        let root = document.syntax();
+        let parse = air_r_parser::parse(&document.contents, Default::default());
+        let root = parse.syntax();
         assert_eq!(
             root.text_range_with_trivia(),
             TextRange::new(TextSize::from(0), TextSize::from(12))
         );
-    }
-
-    #[test]
-    fn test_document_syntax() {
-        let mut doc = Document::doodle("foo(bar)");
-
-        let original_syntax: RSyntaxNode = doc.parse.syntax();
-        insta::assert_debug_snapshot!(original_syntax);
-
-        let edit = TextEdit::replace(
-            TextRange::new(TextSize::from(4_u32), TextSize::from(7)),
-            String::from("1 + 2"),
-        );
-        let edits =
-            to_proto::doc_edit_vec(edit, &doc.line_index, doc.position_encoding, doc.endings)
-                .unwrap();
-        doc.on_did_change(edits, 1);
-
-        let updated_syntax: RSyntaxNode = doc.parse.syntax();
-        insta::assert_debug_snapshot!(updated_syntax);
     }
 
     #[test]

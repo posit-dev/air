@@ -23,19 +23,20 @@ pub(crate) enum ViewFileKind {
 
 pub(crate) fn view_file(params: ViewFileParams, state: &WorldState) -> anyhow::Result<String> {
     let doc = state.get_document_or_error(&params.text_document.uri)?;
+    let parse = air_r_parser::parse(&doc.contents, Default::default());
 
     match params.kind {
         ViewFileKind::SyntaxTree => {
-            if doc.parse.has_errors() {
+            if parse.has_errors() {
                 return Ok(String::from("*Parse error*"));
             }
 
-            let syntax = doc.syntax();
+            let syntax = parse.syntax();
             Ok(format!("{syntax:#?}"))
         }
 
         ViewFileKind::FormatTree => {
-            if doc.parse.has_errors() {
+            if parse.has_errors() {
                 return Ok(String::from("*Parse error*"));
             }
 
@@ -45,7 +46,7 @@ pub(crate) fn view_file(params: ViewFileParams, state: &WorldState) -> anyhow::R
                 .with_indent_style(IndentStyle::Space)
                 .with_line_width(line_width);
 
-            let formatted = format_node(options.clone(), &doc.parse.syntax())?;
+            let formatted = format_node(options.clone(), &parse.syntax())?;
             Ok(format!("{}", formatted.into_document()))
         }
     }
