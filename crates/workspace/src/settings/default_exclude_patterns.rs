@@ -34,8 +34,15 @@ pub(crate) static DEFAULT_EXCLUDE_FILE_PATTERNS: &[FilePattern] = &[
     FilePattern::Builtin("**/import-standalone-*.R"),
 ];
 
-/// Used by [crate::toml_options::TomlOptions::into_settings()] and
-/// the [crate::settings::FormatSettings::default()]
+pub(crate) static DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS: &[FilePattern] = &[
+    // Directories
+    FilePattern::Builtin("**/testthat/_snaps/"),
+];
+
+/// Used by [crate::settings::FormatSettings]'s `default()` method
+///
+/// Notably does not include [DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS] because
+/// `markdown` is `false` by default.
 pub(crate) static DEFAULT_EXCLUDE_PATTERNS: LazyLock<DefaultExcludePatterns> =
     LazyLock::new(|| {
         DefaultExcludePatterns::try_from_iter(DEFAULT_EXCLUDE_FILE_PATTERNS.iter().cloned())
@@ -66,11 +73,16 @@ impl Deref for DefaultExcludePatterns {
 #[cfg(test)]
 mod test {
     use crate::settings::DEFAULT_EXCLUDE_PATTERNS;
+    use crate::settings::DefaultExcludePatterns;
     use crate::settings::default_exclude_patterns::DEFAULT_EXCLUDE_FILE_PATTERNS;
+    use crate::settings::default_exclude_patterns::DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS;
 
     #[test]
     fn test_doublestar_default_patterns() {
         let _ = DEFAULT_EXCLUDE_FILE_PATTERNS
+            .iter()
+            .map(|pattern| assert!(pattern.as_str().starts_with("**/")));
+        let _ = DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS
             .iter()
             .map(|pattern| assert!(pattern.as_str().starts_with("**/")));
     }
@@ -105,6 +117,20 @@ mod test {
                 .matched("pkg/R/import-standalone-foo.R", false)
                 .is_some()
         );
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_default_exclude_markdown() -> anyhow::Result<()> {
+        let default_patterns = DefaultExcludePatterns::try_from_iter(
+            DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS.iter().cloned(),
+        )
+        .expect("Can create default exclude file patterns");
+
+        // testthat/_snaps/ folder full of `.md` snapshots
+        assert!(default_patterns.matched("testthat/_snaps", true).is_some());
+        assert!(default_patterns.matched("testthat/_snaps", false).is_none());
 
         Ok(())
     }

@@ -15,12 +15,14 @@
 use std::path::Path;
 
 use crate::file_pattern::FilePattern;
-use crate::settings::DEFAULT_EXCLUDE_PATTERNS;
+use crate::settings::DEFAULT_EXCLUDE_FILE_PATTERNS;
+use crate::settings::DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS;
 use crate::settings::DEFAULT_EXTENSION_PAIRS;
 use crate::settings::DEFAULT_INCLUDE_FILE_PATTERNS;
 use crate::settings::DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS;
 use crate::settings::DEFAULT_MARKDOWN_EXTENSION_PAIRS;
 use crate::settings::DEFAULT_TABLE;
+use crate::settings::DefaultExcludePatterns;
 use crate::settings::DefaultIncludePatterns;
 use crate::settings::ExcludePatterns;
 use crate::settings::ExtensionMapping;
@@ -289,9 +291,17 @@ impl TomlOptions {
                 }
                 None => None,
             },
-            default_exclude: match format.default_exclude.unwrap_or(true) {
-                true => Some(DEFAULT_EXCLUDE_PATTERNS.clone()),
-                false => None,
+            default_exclude: {
+                if format.default_exclude.unwrap_or(true) {
+                    let mut default_exclude = DEFAULT_EXCLUDE_FILE_PATTERNS.to_vec();
+                    if markdown {
+                        default_exclude
+                            .extend(DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS.iter().cloned())
+                    }
+                    Some(DefaultExcludePatterns::try_from_iter(default_exclude)?)
+                } else {
+                    None
+                }
             },
             // `include` and `default_include` are not currently exposed as toml options.
             // Theoretically could be for consistency, but there aren't any motivating use

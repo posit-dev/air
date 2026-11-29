@@ -5,6 +5,8 @@ mod exclude_patterns;
 mod extension;
 mod line_ending;
 
+pub(crate) use default_exclude_patterns::DEFAULT_EXCLUDE_FILE_PATTERNS;
+pub(crate) use default_exclude_patterns::DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS;
 pub(crate) use default_exclude_patterns::DEFAULT_EXCLUDE_PATTERNS;
 pub use default_exclude_patterns::DefaultExcludePatterns;
 pub(crate) use default_include_patterns::DEFAULT_INCLUDE_FILE_PATTERNS;
