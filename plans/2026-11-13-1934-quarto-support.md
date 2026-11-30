@@ -38,21 +38,21 @@ document as R. The next step is to use the extension map in the CLI, then in the
 
 ### 2. Finish the language server
 
-- [ ] Store the editor language ID
+- [x] Store the editor language ID
 
-- [ ] Resolve Markdown eligibility from current settings for each formatting request
+- [x] Resolve Markdown eligibility from current settings for each formatting request
 
-- [ ] Connect whole-document formatting and guard selections and R-only requests
+- [x] Connect whole-document formatting and guard selections and R-only requests
 
-- [ ] Preserve Markdown line endings through document changes and formatting edits
+- [x] Preserve Markdown line endings through document changes and formatting edits
 
 - [ ] Test saved and unsaved tabs, settings reloads, Unicode positions, and R notebooks
 
 ### 3. Connect editors and verify the release
 
-- [ ] Update editor activation and selectors and keep Markdown indentation independent
+- [x] Update editor activation and selectors and keep Markdown indentation independent
 
-- [ ] Make project setup choose Air for Quarto on save when the folder opts in
+- [x] Make project setup choose Air for Quarto on save when the folder opts in
 
 - [ ] Investigate what needs to change for the Zed extension if anything
 
@@ -61,6 +61,18 @@ document as R. The next step is to use the extension map in the CLI, then in the
 - [ ] Run workspace and editor checks and compare CLI and editor output
 
 - [ ] Check release builds, binary size, and formatting speed, then run the simplify check
+
+### 4. Questions Davis came up with ad-hoc
+
+- [ ] Test `--force` with `markdown = false` behavior with `foo.qmd`
+
+- [ ] If we format `.md` by default, `README.md` needs to be special cased if it looks generated
+
+- [ ] Support `fmt: skip` or `fmt: off/on` html comments
+
+- [ ] Test bulleted list GFM support
+
+- [ ] `discover_r_file_paths` should be renamed
 
 ## Details
 
