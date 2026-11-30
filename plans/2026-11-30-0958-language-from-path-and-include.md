@@ -53,27 +53,27 @@ language is carried all the way to the formatter.
 
 ### 2. Carry the language to the formatter
 
-- [ ] Add `DiscoveredFile { path, language }`, and return it from the walker
-- [ ] Write the language step out in `visit_format()`'s two `Include` arms
+- [x] Add `DiscoveredFile { path, language }`, and return it from the walker
+- [x] Write the language step out in `visit_format()`'s two `Include` arms
 - [x] Rename `discover_r_file_paths()` to `discover_files()`
-- [ ] Pass the discovered language into `format_path()` instead of looking it up
-- [ ] Make `is_stdin_formattable()` return `Option<SourceLanguage>`, and pass it on
-- [ ] Write the same language step out in `is_stdin_formattable()`'s two `Include` arms
-- [ ] Merge the LSP's `source_language()` and `is_document_excluded_from_formatting()`
-- [ ] Use the merged function in both format handlers
+- [x] Pass the discovered language into `format_path()` instead of looking it up
+- [x] Make `is_stdin_formattable()` return `Option<SourceLanguage>`, and pass it on
+- [x] Write the same language step out in `is_stdin_formattable()`'s two `Include` arms
+- [x] Merge the LSP's `source_language()` and `is_document_excluded_from_formatting()`
+- [x] Use the merged function in both format handlers
 
 ### 3. Delete the old lookup
 
-- [ ] Drop the `Unknown` arms in `source::format_source()` and both LSP format handlers
-- [ ] Remove `SourceLanguage::Unknown`
-- [ ] Delete `settings/extension.rs` and `FormatSettings::extension_mapping`
+- [x] Drop the `Unknown` arms in `source::format_source()` and both LSP format handlers
+- [x] Remove `SourceLanguage::Unknown`
+- [x] Delete `settings/extension.rs` and `FormatSettings::extension_mapping`
 
 ### 4. Settings
 
-- [ ] Remove `TomlOptions::markdown` and every `if markdown` branch
-- [ ] Merge the Markdown include list into `DEFAULT_INCLUDE_FILE_PATTERNS`, minus `**/*.md`
+- [x] Remove `TomlOptions::markdown` and every `if markdown` branch
+- [x] Merge the Markdown include list into `DEFAULT_INCLUDE_FILE_PATTERNS`, minus `**/*.md`
 - [ ] Add `**/.Rprofile` and `**/Rprofile.site` to `DEFAULT_INCLUDE_FILE_PATTERNS`
-- [ ] Merge `DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS` into `DEFAULT_EXCLUDE_FILE_PATTERNS`
+- [x] Merge `DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS` into `DEFAULT_EXCLUDE_FILE_PATTERNS`
 - [ ] Move the rooted/unrooted enum out of `ExcludePatterns` into `ConfigurationFilePatterns`
 - [ ] Rebuild `ExcludePatterns` as a wrapper around it, and add `IncludePatterns`
 - [ ] Add `include` and `default-include` to `TomlOptions` and `FormatSettings`

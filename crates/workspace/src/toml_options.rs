@@ -14,11 +14,6 @@
 
 use std::path::Path;
 
-use crate::file_pattern::FilePattern;
-use crate::settings::DEFAULT_EXCLUDE_FILE_PATTERNS;
-use crate::settings::DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS;
-use crate::settings::DEFAULT_INCLUDE_FILE_PATTERNS;
-use crate::settings::DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS;
 use crate::settings::DEFAULT_TABLE;
 use crate::settings::DefaultExcludePatterns;
 use crate::settings::DefaultIncludePatterns;
@@ -141,14 +136,6 @@ pub struct FormatTomlOptions {
     /// `x`. In these cases, the `<-` is left as is.
     pub assignment_style: Option<AssignmentStyle>,
 
-    /// # Whether or not to format Markdown files
-    ///
-    /// If this option is set to `true`, then R code blocks within Markdown (`.md`),
-    /// R Markdown (`.Rmd`), and Quarto (`.qmd`) files are all formatted.
-    ///
-    /// By default, this is `false`, but this may change in the future.
-    pub markdown: Option<bool>,
-
     /// # Patterns to exclude from formatting
     ///
     /// By default, Air will refuse to format files matched by patterns listed in
@@ -261,10 +248,6 @@ impl TomlOptions {
             format.table
         };
 
-        // Currently we don't format markdown-ish files by default,
-        // so if the user doesn't set it we get `false` here
-        let markdown = format.markdown.unwrap_or_default();
-
         let format = FormatSettings {
             indent_style: format.indent_style.unwrap_or_default(),
             indent_width: format.indent_width.unwrap_or_default(),
@@ -283,33 +266,19 @@ impl TomlOptions {
             assignment_style: format.assignment_style.unwrap_or_default(),
             exclude: match format.exclude {
                 Some(exclude) => {
-                    let exclude = exclude.into_iter().map(FilePattern::User);
+                    let exclude = exclude.iter().map(String::as_str);
                     Some(ExcludePatterns::try_from_iter(root, exclude)?)
                 }
                 None => None,
             },
-            default_exclude: {
-                if format.default_exclude.unwrap_or(true) {
-                    let mut default_exclude = DEFAULT_EXCLUDE_FILE_PATTERNS.to_vec();
-                    if markdown {
-                        default_exclude
-                            .extend(DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS.iter().cloned())
-                    }
-                    Some(DefaultExcludePatterns::try_from_iter(default_exclude)?)
-                } else {
-                    None
-                }
+            default_exclude: match format.default_exclude.unwrap_or(true) {
+                true => Some(DefaultExcludePatterns::default()),
+                false => None,
             },
             // `include` and `default_include` are not currently exposed as toml options.
             // Theoretically could be for consistency, but there aren't any motivating use
             // cases right now.
-            default_include: {
-                let mut default_include = DEFAULT_INCLUDE_FILE_PATTERNS.to_vec();
-                if markdown {
-                    default_include.extend(DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS.iter().cloned())
-                }
-                Some(DefaultIncludePatterns::try_from_iter(default_include)?)
-            },
+            default_include: Some(DefaultIncludePatterns::default()),
             skip: format.skip,
             table,
         };

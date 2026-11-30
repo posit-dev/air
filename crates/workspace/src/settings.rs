@@ -4,12 +4,7 @@ mod default_table;
 mod exclude_patterns;
 mod line_ending;
 
-pub(crate) use default_exclude_patterns::DEFAULT_EXCLUDE_FILE_PATTERNS;
-pub(crate) use default_exclude_patterns::DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS;
-pub(crate) use default_exclude_patterns::DEFAULT_EXCLUDE_PATTERNS;
 pub use default_exclude_patterns::DefaultExcludePatterns;
-pub(crate) use default_include_patterns::DEFAULT_INCLUDE_FILE_PATTERNS;
-pub(crate) use default_include_patterns::DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS;
 pub use default_include_patterns::DefaultIncludePatterns;
 pub use default_table::*;
 pub use exclude_patterns::ExcludePatterns;
@@ -23,8 +18,6 @@ use settings::LineWidth;
 use settings::PersistentLineBreaks;
 use settings::Skip;
 use settings::Table;
-
-use crate::settings::default_include_patterns::DEFAULT_INCLUDE_PATTERNS;
 
 /// Resolved configuration settings used within air
 ///
@@ -59,8 +52,7 @@ impl Default for FormatSettings {
     /// `air.toml` is found.
     ///
     /// Notably `default_exclude` and `default_include` have non-`None`
-    /// defaults. And since `markdown` is `false` by default, the
-    /// [DEFAULT_INCLUDE_PATTERNS] don't include markdown patterns.
+    /// defaults.
     fn default() -> Self {
         Self {
             indent_style: Default::default(),
@@ -70,8 +62,8 @@ impl Default for FormatSettings {
             persistent_line_breaks: Default::default(),
             assignment_style: Default::default(),
             exclude: Default::default(),
-            default_exclude: Some(DEFAULT_EXCLUDE_PATTERNS.clone()),
-            default_include: Some(DEFAULT_INCLUDE_PATTERNS.clone()),
+            default_exclude: Some(DefaultExcludePatterns::default()),
+            default_include: Some(DefaultIncludePatterns::default()),
             skip: Default::default(),
             table: Some(DEFAULT_TABLE.clone()),
         }

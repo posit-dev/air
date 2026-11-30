@@ -1,7 +1,6 @@
 use std::ops::Deref;
 use std::sync::LazyLock;
 
-use crate::file_pattern::FilePattern;
 use crate::file_patterns::UnrootedFilePatterns;
 
 /// The set of default exclude patterns
@@ -9,9 +8,9 @@ use crate::file_patterns::UnrootedFilePatterns;
 /// Importantly, default patterns apply with or without a physical `air.toml`,
 /// meaning that we absolutely cannot use globs that only match absolute paths
 /// underneath a `root`. We supply [ignore::gitignore::GitignoreBuilder] a
-/// `root` of the empty string when building [DEFAULT_EXCLUDE_FILE_PATTERNS],
-/// which means that nothing is stripped from paths by `ignore` before
-/// performing a match (which is why the patterns can't match absolute paths).
+/// `root` of the empty string when building [DEFAULT_EXCLUDE_PATTERNS], which
+/// means that nothing is stripped from paths by `ignore` before performing a
+/// match (which is why the patterns can't match absolute paths).
 ///
 /// In a default pattern, you cannot use:
 /// - Preceding `/`, like `/renv`, as that only matches `{root}/renv`
@@ -21,44 +20,39 @@ use crate::file_patterns::UnrootedFilePatterns;
 /// must start with `**/`. Note that [ignore::gitignore::GitignoreBuilder] ensures that
 /// `.git/` is equivalent to `**/.git/` and `cpp11.R` is equivalent to `**/cpp11.R`, so
 /// this prefixing happens eventually anyways.
-pub(crate) static DEFAULT_EXCLUDE_FILE_PATTERNS: &[FilePattern] = &[
+static DEFAULT_EXCLUDE_PATTERN_NAMES: &[&str] = &[
     // Directories
     // The trailing `/` prevents matching a non-directory file named, for example, `renv`.
-    FilePattern::Builtin("**/.git/"),
-    FilePattern::Builtin("**/renv/"),
-    FilePattern::Builtin("**/revdep/"),
+    "**/.git/",
+    "**/renv/",
+    "**/revdep/",
+    "**/testthat/_snaps/",
     // Files
-    FilePattern::Builtin("**/cpp11.R"),
-    FilePattern::Builtin("**/RcppExports.R"),
-    FilePattern::Builtin("**/extendr-wrappers.R"),
-    FilePattern::Builtin("**/import-standalone-*.R"),
+    "**/cpp11.R",
+    "**/RcppExports.R",
+    "**/extendr-wrappers.R",
+    "**/import-standalone-*.R",
 ];
 
-pub(crate) static DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS: &[FilePattern] = &[
-    // Directories
-    FilePattern::Builtin("**/testthat/_snaps/"),
-];
+static DEFAULT_EXCLUDE_PATTERNS: LazyLock<UnrootedFilePatterns> = LazyLock::new(|| {
+    UnrootedFilePatterns::try_from_iter(DEFAULT_EXCLUDE_PATTERN_NAMES.iter().copied())
+        .expect("Can create default exclude patterns")
+});
 
-/// Used by [crate::settings::FormatSettings]'s `default()` method
+/// Typed wrapper around [DEFAULT_EXCLUDE_PATTERNS]
 ///
-/// Notably does not include [DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS] because
-/// `markdown` is `false` by default.
-pub(crate) static DEFAULT_EXCLUDE_PATTERNS: LazyLock<DefaultExcludePatterns> =
-    LazyLock::new(|| {
-        DefaultExcludePatterns::try_from_iter(DEFAULT_EXCLUDE_FILE_PATTERNS.iter().cloned())
-            .expect("Can create default exclude patterns")
-    });
+/// Allows for free creation of [DefaultExcludePatterns] structs without needing to clone
+/// the global [DEFAULT_EXCLUDE_PATTERNS] object.
+#[derive(Debug)]
+pub struct DefaultExcludePatterns(&'static UnrootedFilePatterns);
 
-/// Typed wrapper representing default exclude patterns
-#[derive(Debug, Clone)]
-pub struct DefaultExcludePatterns(UnrootedFilePatterns);
-
-impl DefaultExcludePatterns {
-    pub(crate) fn try_from_iter<I>(patterns: I) -> anyhow::Result<Self>
-    where
-        I: IntoIterator<Item = FilePattern>,
-    {
-        Ok(Self(UnrootedFilePatterns::try_from_iter(patterns)?))
+impl Default for DefaultExcludePatterns {
+    /// Default exclude patterns
+    ///
+    /// Used in the [Default] method of [crate::settings::FormatSettings] to ensure that
+    /// virtual `air.toml`s use the default exclude patterns.
+    fn default() -> Self {
+        Self(&DEFAULT_EXCLUDE_PATTERNS)
     }
 }
 
@@ -66,30 +60,25 @@ impl Deref for DefaultExcludePatterns {
     type Target = UnrootedFilePatterns;
 
     fn deref(&self) -> &Self::Target {
-        &self.0
+        self.0
     }
 }
 
 #[cfg(test)]
 mod test {
-    use crate::settings::DEFAULT_EXCLUDE_PATTERNS;
-    use crate::settings::DefaultExcludePatterns;
-    use crate::settings::default_exclude_patterns::DEFAULT_EXCLUDE_FILE_PATTERNS;
-    use crate::settings::default_exclude_patterns::DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS;
+    use crate::settings::default_exclude_patterns::DEFAULT_EXCLUDE_PATTERN_NAMES;
+    use crate::settings::default_exclude_patterns::DefaultExcludePatterns;
 
     #[test]
     fn test_doublestar_default_patterns() {
-        let _ = DEFAULT_EXCLUDE_FILE_PATTERNS
+        let _ = DEFAULT_EXCLUDE_PATTERN_NAMES
             .iter()
-            .map(|pattern| assert!(pattern.as_str().starts_with("**/")));
-        let _ = DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS
-            .iter()
-            .map(|pattern| assert!(pattern.as_str().starts_with("**/")));
+            .map(|pattern| assert!(pattern.starts_with("**/")));
     }
 
     #[test]
     fn test_default_exclude() -> anyhow::Result<()> {
-        let default_patterns = &DEFAULT_EXCLUDE_PATTERNS;
+        let default_patterns = DefaultExcludePatterns::default();
 
         assert!(default_patterns.matched("renv", true).is_some());
         assert!(default_patterns.matched("renv", false).is_none());
@@ -98,6 +87,10 @@ mod test {
                 .matched_path_or_any_parents("renv/activate.R", false)
                 .is_some()
         );
+
+        // `testthat/_snaps/` folder can contain `.R` or `.md` snapshots
+        assert!(default_patterns.matched("testthat/_snaps", true).is_some());
+        assert!(default_patterns.matched("testthat/_snaps", false).is_none());
 
         assert!(default_patterns.matched("cpp11.R", false).is_some());
         assert!(default_patterns.matched("foo/cpp11.R", false).is_some());
@@ -117,20 +110,6 @@ mod test {
                 .matched("pkg/R/import-standalone-foo.R", false)
                 .is_some()
         );
-
-        Ok(())
-    }
-
-    #[test]
-    fn test_default_exclude_markdown() -> anyhow::Result<()> {
-        let default_patterns = DefaultExcludePatterns::try_from_iter(
-            DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS.iter().cloned(),
-        )
-        .expect("Can create default exclude file patterns");
-
-        // testthat/_snaps/ folder full of `.md` snapshots
-        assert!(default_patterns.matched("testthat/_snaps", true).is_some());
-        assert!(default_patterns.matched("testthat/_snaps", false).is_none());
 
         Ok(())
     }
