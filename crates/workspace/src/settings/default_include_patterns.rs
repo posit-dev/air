@@ -11,7 +11,7 @@ use crate::file_patterns::UnrootedFilePatterns;
 /// See `DEFAULT_EXCLUDE_FILE_PATTERNS` for details on the exact structure of what can
 /// be supplied here.
 pub(crate) static DEFAULT_INCLUDE_FILE_PATTERNS: &[FilePattern] =
-    &[FilePattern::Builtin("**/*.[R,r]")];
+    &[FilePattern::Builtin("**/*.[Rr]")];
 
 /// The set of additional default include patterns if `markdown` is supported
 pub(crate) static DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS: &[FilePattern] = &[
