@@ -2,12 +2,14 @@ mod default_exclude_patterns;
 mod default_include_patterns;
 mod default_table;
 mod exclude_patterns;
+mod include_patterns;
 mod line_ending;
 
 pub use default_exclude_patterns::DefaultExcludePatterns;
 pub use default_include_patterns::DefaultIncludePatterns;
 pub use default_table::*;
 pub use exclude_patterns::ExcludePatterns;
+pub use include_patterns::IncludePatterns;
 pub(crate) use line_ending::LineEnding;
 
 use air_r_formatter::context::RFormatOptions;
