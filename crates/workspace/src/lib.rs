@@ -6,6 +6,7 @@
 //
 
 pub mod config;
+pub mod configuration_file_patterns;
 pub mod discovery;
 pub mod file_patterns;
 pub mod resolve;
