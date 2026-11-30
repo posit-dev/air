@@ -48,8 +48,8 @@ language is carried all the way to the formatter.
 
 ### 1. Language comes from the path
 
-- [ ] Add `SourceLanguage::from_path()` returning `Option`: exact file name first, then suffix
-- [ ] Unit test file names, every suffix, case variants, and a file named just `.md`
+- [x] Add `SourceLanguage::from_path()` returning `Option`: exact file name first, then suffix
+- [x] Unit test file names, every suffix, case variants, and a file named just `.md`
 
 ### 2. Carry the language to the formatter
 
