@@ -11,7 +11,6 @@ use workspace::source_language::SourceLanguage;
 use crate::documents::Document;
 use crate::file_patterns::is_document_excluded_from_formatting;
 use crate::main_loop::LspState;
-use crate::source_language::source_language;
 use crate::state::WorldState;
 use crate::workspaces::WorkspaceSettings;
 
@@ -33,20 +32,24 @@ pub(crate) fn document_formatting(
         }
     }
 
-    let source_language = source_language(
-        path.as_deref(),
-        doc.language_id(),
-        &workspace_settings.settings().format,
-    );
+    let source_language = match path.as_deref() {
+        Some(path) => SourceLanguage::from_path(path),
+        None => doc.language_id().source_language(),
+    };
+
+    let Some(source_language) = source_language else {
+        // Can happen with:
+        // - A matched user `include` that Air's language list doesn't know,
+        //   i.e. `include = ["*.txt"]`
+        // - An untitled tab whose language id isn't known (non-issue for VS
+        //   Code because the document selector restricts what we get to known
+        //   language ids, but could happen with other IDEs)
+        return Ok(None);
+    };
 
     match source_language {
         SourceLanguage::R => document_formatting_r(uri, doc, workspace_settings),
         SourceLanguage::Markdown => document_formatting_markdown(uri, doc, workspace_settings),
-        SourceLanguage::Unknown => {
-            // Can happen if we get a markdown doc when `markdown = false`.
-            // Otherwise should not happen based on our document selector.
-            Ok(None)
-        }
     }
 }
 
@@ -154,11 +157,20 @@ pub(crate) fn document_range_formatting(
         }
     }
 
-    let source_language = source_language(
-        path.as_deref(),
-        doc.language_id(),
-        &workspace_settings.settings().format,
-    );
+    let source_language = match path.as_deref() {
+        Some(path) => SourceLanguage::from_path(path),
+        None => doc.language_id().source_language(),
+    };
+
+    let Some(source_language) = source_language else {
+        // Can happen with:
+        // - A matched user `include` that Air's language list doesn't know,
+        //   i.e. `include = ["*.txt"]`
+        // - An untitled tab whose language id isn't known (non-issue for VS
+        //   Code because the document selector restricts what we get to known
+        //   language ids, but could happen with other IDEs)
+        return Ok(None);
+    };
 
     match source_language {
         SourceLanguage::R => {
@@ -166,11 +178,6 @@ pub(crate) fn document_range_formatting(
         }
         SourceLanguage::Markdown => {
             // We don't support range formatting for markdown
-            Ok(None)
-        }
-        SourceLanguage::Unknown => {
-            // Can happen if we get a markdown doc when `markdown = false`.
-            // Otherwise should not happen based on our document selector.
             Ok(None)
         }
     }

@@ -9,6 +9,7 @@ use workspace::discovery::discover_files;
 use workspace::resolve::PathResolver;
 use workspace::settings::FormatSettings;
 use workspace::settings::Settings;
+use workspace::source_language::SourceLanguage;
 
 use crate::ExitStatus;
 use crate::commands::format::ConfigurationMode;
@@ -84,7 +85,7 @@ fn format_paths_write<P: AsRef<Path>>(
     exclude: discovery::Exclude,
     include: discovery::Include,
 ) -> Vec<Error> {
-    let paths = discover_files(
+    let files = discover_files(
         paths,
         resolver,
         default_settings,
@@ -95,20 +96,23 @@ fn format_paths_write<P: AsRef<Path>>(
 
     let mut diagnostics = Vec::new();
 
-    for path in paths {
-        let path = match path {
-            Ok(path) => path,
+    for file in files {
+        let file = match file {
+            Ok(file) => file,
             Err(error) => {
                 diagnostics.push(WalkDiagnostic::new(error).into());
                 continue;
             }
         };
 
+        let path = file.path();
+        let source_language = file.source_language();
+
         let settings = resolver
-            .resolve(&path)
+            .resolve(path)
             .map_or(default_settings, |item| item.value());
 
-        let formatted = match format_path(&path, &settings.format) {
+        let formatted = match format_path(path, source_language, &settings.format) {
             Ok(formatted) => formatted,
             Err(errors) => {
                 diagnostics.extend(errors);
@@ -116,8 +120,8 @@ fn format_paths_write<P: AsRef<Path>>(
             }
         };
 
-        if let Err(error) = write_path(&path, formatted) {
-            diagnostics.push(WriteDiagnostic::new(&path, error).into());
+        if let Err(error) = write_path(path, formatted) {
+            diagnostics.push(WriteDiagnostic::new(path, error).into());
         }
     }
 
@@ -131,7 +135,7 @@ fn format_paths_check<P: AsRef<Path>>(
     exclude: discovery::Exclude,
     include: discovery::Include,
 ) -> (Vec<PathBuf>, Vec<Error>) {
-    let paths = discover_files(
+    let files = discover_files(
         paths,
         resolver,
         default_settings,
@@ -143,20 +147,23 @@ fn format_paths_check<P: AsRef<Path>>(
     let mut changed = Vec::new();
     let mut diagnostics = Vec::new();
 
-    for path in paths {
-        let path = match path {
-            Ok(path) => path,
+    for file in files {
+        let file = match file {
+            Ok(file) => file,
             Err(error) => {
                 diagnostics.push(WalkDiagnostic::new(error).into());
                 continue;
             }
         };
 
+        let path = file.path();
+        let source_language = file.source_language();
+
         let settings = resolver
-            .resolve(&path)
+            .resolve(path)
             .map_or(default_settings, |item| item.value());
 
-        let formatted = match format_path(&path, &settings.format) {
+        let formatted = match format_path(path, source_language, &settings.format) {
             Ok(formatted) => formatted,
             Err(errors) => {
                 diagnostics.extend(errors);
@@ -164,7 +171,7 @@ fn format_paths_check<P: AsRef<Path>>(
             }
         };
 
-        if let Some(path) = check_path(&path, formatted) {
+        if let Some(path) = check_path(path, formatted) {
             changed.push(path);
         }
     }
@@ -174,6 +181,7 @@ fn format_paths_check<P: AsRef<Path>>(
 
 fn format_path<P: AsRef<Path>>(
     path: P,
+    source_language: SourceLanguage,
     settings: &FormatSettings,
 ) -> std::result::Result<FormattedSource, Vec<Error>> {
     let path = path.as_ref();
@@ -181,8 +189,6 @@ fn format_path<P: AsRef<Path>>(
 
     let source = std::fs::read_to_string(path)
         .map_err(|error| vec![ReadDiagnostic::new(path, error).into()])?;
-
-    let source_language = settings.extension_mapping.get_from_path(path);
 
     let options = settings.to_format_options(&source);
 

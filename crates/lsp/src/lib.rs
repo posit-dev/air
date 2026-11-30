@@ -13,7 +13,6 @@ pub mod main_loop;
 pub mod notifications;
 pub mod settings;
 pub mod settings_vsc;
-pub mod source_language;
 pub mod state;
 pub mod tower_lsp;
 pub mod workspaces;

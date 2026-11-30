@@ -28,7 +28,6 @@ pub(crate) fn format_source(
     match source_language {
         SourceLanguage::R => format_r_source(source, format_options),
         SourceLanguage::Markdown => format_markdown_source(source, format_options),
-        SourceLanguage::Unknown => format_r_source(source, format_options),
     }
 }
 

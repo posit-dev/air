@@ -17,15 +17,12 @@ use std::path::Path;
 use crate::file_pattern::FilePattern;
 use crate::settings::DEFAULT_EXCLUDE_FILE_PATTERNS;
 use crate::settings::DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS;
-use crate::settings::DEFAULT_EXTENSION_PAIRS;
 use crate::settings::DEFAULT_INCLUDE_FILE_PATTERNS;
 use crate::settings::DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS;
-use crate::settings::DEFAULT_MARKDOWN_EXTENSION_PAIRS;
 use crate::settings::DEFAULT_TABLE;
 use crate::settings::DefaultExcludePatterns;
 use crate::settings::DefaultIncludePatterns;
 use crate::settings::ExcludePatterns;
-use crate::settings::ExtensionMapping;
 use crate::settings::FormatSettings;
 use crate::settings::LineEnding;
 use crate::settings::Settings;
@@ -312,13 +309,6 @@ impl TomlOptions {
                     default_include.extend(DEFAULT_INCLUDE_MARKDOWN_FILE_PATTERNS.iter().cloned())
                 }
                 Some(DefaultIncludePatterns::try_from_iter(default_include)?)
-            },
-            extension_mapping: {
-                let mut extension_mapping = DEFAULT_EXTENSION_PAIRS.to_vec();
-                if markdown {
-                    extension_mapping.extend(DEFAULT_MARKDOWN_EXTENSION_PAIRS.iter().cloned());
-                }
-                ExtensionMapping::from_iter(extension_mapping)
             },
             skip: format.skip,
             table,

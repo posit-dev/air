@@ -7,8 +7,6 @@ use std::path::Path;
 pub enum SourceLanguage {
     R,
     Markdown,
-    // TODO!: Remove this
-    Unknown,
 }
 
 impl SourceLanguage {

@@ -21,6 +21,7 @@ use crate::settings::DefaultExcludePatterns;
 use crate::settings::DefaultIncludePatterns;
 use crate::settings::ExcludePatterns;
 use crate::settings::Settings;
+use crate::source_language::SourceLanguage;
 use crate::toml::ParseTomlError;
 use crate::toml::find_air_toml_in_directory;
 use crate::toml::parse_air_toml;
@@ -183,7 +184,22 @@ fn parse_settings(toml: &Path, root: Option<&Path>) -> Result<Settings, Discover
         })
 }
 
-type DiscoveredFiles = Vec<Result<PathBuf, ignore::Error>>;
+pub struct DiscoveredFile {
+    path: PathBuf,
+    source_language: SourceLanguage,
+}
+
+impl DiscoveredFile {
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    pub fn source_language(&self) -> SourceLanguage {
+        self.source_language
+    }
+}
+
+type DiscoveredFiles = Vec<Result<DiscoveredFile, ignore::Error>>;
 
 /// File discovery mode
 ///
@@ -446,31 +462,58 @@ impl FilesVisitor<'_> {
             Include::Matched => {
                 // Files that haven't been excluded are only included if they match a
                 // `default_include` pattern, even if they are directly supplied by the user!
-                match any_include_matched_path(path, settings.format.default_include.as_ref()) {
-                    Some(glob) => {
-                        tracing::trace!(
-                            "Included due to '{glob}': {path}",
-                            glob = glob.original(),
-                            path = path.display()
-                        );
-                        self.files.push(Ok(entry.into_path()));
-                        ignore::WalkState::Continue
-                    }
-                    None => {
-                        tracing::trace!(
-                            "Excluded due to not matching an include: {path}",
-                            path = path.display()
-                        );
-                        ignore::WalkState::Continue
-                    }
-                }
+                //
+                // TODO!: Tweak for `include` as well
+                let Some(glob) =
+                    any_include_matched_path(path, settings.format.default_include.as_ref())
+                else {
+                    tracing::trace!(
+                        "Excluded due to not matching an include: {path}",
+                        path = path.display()
+                    );
+                    return ignore::WalkState::Continue;
+                };
+
+                // Files that pass the `default_include` check must also map to
+                // a recognizable language (R or Markdown) within our hardcoded
+                // list. For example, this rejects `include = ["*.txt"]`.
+                let Some(source_language) = SourceLanguage::from_path(path) else {
+                    tracing::trace!(
+                        "Excluded due to unknown language despite '{glob}': {path}",
+                        glob = glob.original(),
+                        path = path.display()
+                    );
+                    return ignore::WalkState::Continue;
+                };
+
+                tracing::trace!(
+                    "Included due to '{glob}': {path}",
+                    glob = glob.original(),
+                    path = path.display()
+                );
+                self.files.push(Ok(DiscoveredFile {
+                    path: entry.into_path(),
+                    source_language,
+                }));
+                ignore::WalkState::Continue
             }
             Include::Everything => {
+                let source_language = match SourceLanguage::from_path(path) {
+                    Some(source_language) => source_language,
+                    None => {
+                        // With `--force`, treat unrecognized `path`s as R, i.e.
+                        // so you can do `air format test.txt --force`.
+                        SourceLanguage::R
+                    }
+                };
                 tracing::trace!(
                     "Included due to including everything: {path}",
                     path = path.display()
                 );
-                self.files.push(Ok(entry.into_path()));
+                self.files.push(Ok(DiscoveredFile {
+                    path: entry.into_path(),
+                    source_language,
+                }));
                 ignore::WalkState::Continue
             }
         }
@@ -565,6 +608,7 @@ mod test {
     use tempfile::TempDir;
 
     use crate::config::set_user_config_directory_env_var;
+    use crate::discovery::DiscoveredFile;
     use crate::discovery::Exclude;
     use crate::discovery::Include;
     use crate::discovery::Mode;
@@ -573,6 +617,7 @@ mod test {
     use crate::discovery::discover_user_settings;
     use crate::resolve::PathResolver;
     use crate::settings::Settings;
+    use crate::source_language::SourceLanguage;
 
     #[test]
     fn test_finds_typical_r_files() -> anyhow::Result<()> {
@@ -592,7 +637,7 @@ mod test {
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
 
-        let mut paths = discover_files(
+        let mut files = discover_files(
             &[tempdir],
             &resolver,
             &default_settings,
@@ -601,14 +646,27 @@ mod test {
             Include::Matched,
         );
 
-        assert_eq!(paths.len(), 2);
-        let mut paths = [paths.pop().unwrap()?, paths.pop().unwrap()?];
-        paths.sort();
+        assert_eq!(files.len(), 2);
+        let mut files = [files.pop().unwrap()?, files.pop().unwrap()?];
+        files.sort_by(|file1, file2| file1.path().cmp(file2.path()));
 
-        let mut expect = [test_path, test2_path];
-        expect.sort();
+        let mut expect = [
+            DiscoveredFile {
+                path: test_path,
+                source_language: SourceLanguage::R,
+            },
+            DiscoveredFile {
+                path: test2_path,
+                source_language: SourceLanguage::R,
+            },
+        ];
+        expect.sort_by(|file1, file2| file1.path().cmp(file2.path()));
 
-        assert_eq!(paths, expect);
+        assert_eq!(files[0].path(), expect[0].path());
+        assert_eq!(files[0].source_language(), expect[0].source_language());
+
+        assert_eq!(files[1].path(), expect[1].path());
+        assert_eq!(files[1].source_language(), expect[1].source_language());
 
         Ok(())
     }
@@ -627,7 +685,7 @@ mod test {
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
 
-        let mut paths = discover_files(
+        let mut files = discover_files(
             &[tempdir],
             &resolver,
             &default_settings,
@@ -636,10 +694,10 @@ mod test {
             Include::Matched,
         );
 
-        assert_eq!(paths.len(), 1);
-        let path = paths.pop().unwrap()?;
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
 
-        assert_eq!(path, test_r);
+        assert_eq!(file.path(), test_r.as_path());
 
         Ok(())
     }
@@ -663,7 +721,7 @@ mod test {
             let start = &[&test_big_r];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let mut paths = discover_files(
+            let mut files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -671,8 +729,8 @@ mod test {
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert_eq!(paths.len(), 1);
-            assert_eq!(paths.pop().unwrap().unwrap(), test_big_r);
+            assert_eq!(files.len(), 1);
+            assert_eq!(files.pop().unwrap().unwrap().path(), test_big_r);
         }
 
         {
@@ -681,7 +739,7 @@ mod test {
             let start = &[&test_little_r];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let mut paths = discover_files(
+            let mut files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -689,8 +747,8 @@ mod test {
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert_eq!(paths.len(), 1);
-            assert_eq!(paths.pop().unwrap().unwrap(), test_little_r);
+            assert_eq!(files.len(), 1);
+            assert_eq!(files.pop().unwrap().unwrap().path(), test_little_r);
         }
 
         {
@@ -702,7 +760,7 @@ mod test {
             let start = &[&test_qmd];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -710,7 +768,7 @@ mod test {
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert_eq!(paths.len(), 0);
+            assert_eq!(files.len(), 0);
         }
 
         Ok(())
@@ -745,7 +803,7 @@ mod test {
             let start = &[tempdir];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let mut paths = discover_files(
+            let mut files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -753,8 +811,8 @@ mod test {
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert_eq!(paths.len(), 1);
-            assert_eq!(paths.pop().unwrap().unwrap(), test_path);
+            assert_eq!(files.len(), 1);
+            assert_eq!(files.pop().unwrap().unwrap().path(), test_path);
         }
 
         {
@@ -764,7 +822,7 @@ mod test {
             let start = &[tempdir.join("R").join("cpp11.R")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -772,7 +830,7 @@ mod test {
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert_eq!(paths.len(), 0);
+            assert_eq!(files.len(), 0);
         }
 
         {
@@ -782,7 +840,7 @@ mod test {
             let start = &[tempdir.join("renv")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -790,7 +848,7 @@ mod test {
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert_eq!(paths.len(), 0);
+            assert_eq!(files.len(), 0);
         }
 
         {
@@ -800,7 +858,7 @@ mod test {
             let start = &[tempdir.join("renv").join("activate.R")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -808,7 +866,7 @@ mod test {
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert_eq!(paths.len(), 0);
+            assert_eq!(files.len(), 0);
         }
 
         {
@@ -818,7 +876,7 @@ mod test {
             let start = &[tempdir.join("renv").join("subdir")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -826,7 +884,7 @@ mod test {
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert_eq!(paths.len(), 0);
+            assert_eq!(files.len(), 0);
         }
 
         Ok(())
@@ -862,7 +920,7 @@ exclude = ["exclude/"]
             resolver.add(&settings.directory, settings.settings);
             let default_settings = Settings::default();
 
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -870,7 +928,7 @@ exclude = ["exclude/"]
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert!(paths.is_empty());
+            assert!(files.is_empty());
         }
 
         {
@@ -886,7 +944,7 @@ exclude = ["exclude/"]
             resolver.add(&settings.directory, settings.settings);
             let default_settings = Settings::default();
 
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -894,7 +952,7 @@ exclude = ["exclude/"]
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert!(paths.is_empty());
+            assert!(files.is_empty());
         }
 
         {
@@ -910,7 +968,7 @@ exclude = ["exclude/"]
             resolver.add(&settings.directory, settings.settings);
             let default_settings = Settings::default();
 
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -918,7 +976,7 @@ exclude = ["exclude/"]
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert!(paths.is_empty());
+            assert!(files.is_empty());
         }
 
         {
@@ -934,7 +992,7 @@ exclude = ["exclude/"]
             resolver.add(&settings.directory, settings.settings);
             let default_settings = Settings::default();
 
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -942,7 +1000,7 @@ exclude = ["exclude/"]
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert!(paths.is_empty());
+            assert!(files.is_empty());
         }
 
         Ok(())
@@ -962,7 +1020,7 @@ exclude = ["exclude/"]
         let start = &[&cpp11_path];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
-        let mut paths = discover_files(
+        let mut files = discover_files(
             start,
             &resolver,
             &default_settings,
@@ -970,8 +1028,8 @@ exclude = ["exclude/"]
             Exclude::Nothing,
             Include::Matched,
         );
-        assert_eq!(paths.len(), 1);
-        assert_eq!(paths.pop().unwrap().unwrap(), cpp11_path);
+        assert_eq!(files.len(), 1);
+        assert_eq!(files.pop().unwrap().unwrap().path(), cpp11_path);
 
         Ok(())
     }
@@ -998,7 +1056,7 @@ exclude = ["exclude/"]
         let start = &[tempdir];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
-        let mut paths = discover_files(
+        let mut files = discover_files(
             start,
             &resolver,
             &default_settings,
@@ -1007,16 +1065,33 @@ exclude = ["exclude/"]
             Include::Matched,
         );
 
-        assert_eq!(paths.len(), 2);
-        let mut paths = [paths.pop().unwrap().unwrap(), paths.pop().unwrap().unwrap()];
-        paths.sort();
-        let mut expect = [test_path, cpp11_path];
-        expect.sort();
-        assert_eq!(paths, expect);
+        assert_eq!(files.len(), 2);
+
+        let mut files = [files.pop().unwrap().unwrap(), files.pop().unwrap().unwrap()];
+        files.sort_by(|file1, file2| file1.path().cmp(file2.path()));
+
+        let mut expect = [
+            DiscoveredFile {
+                path: test_path,
+                source_language: SourceLanguage::R,
+            },
+            DiscoveredFile {
+                path: cpp11_path,
+                source_language: SourceLanguage::R,
+            },
+        ];
+        expect.sort_by(|file1, file2| file1.path().cmp(file2.path()));
+
+        assert_eq!(files[0].path(), expect[0].path());
+        assert_eq!(files[0].source_language(), expect[0].source_language());
+
+        assert_eq!(files[1].path(), expect[1].path());
+        assert_eq!(files[1].source_language(), expect[1].source_language());
 
         Ok(())
     }
 
+    // TODO!: This test is wrong now
     #[test]
     fn test_include_everything_allows_non_r_files() -> anyhow::Result<()> {
         let tempdir = TempDir::new()?;
@@ -1029,7 +1104,7 @@ exclude = ["exclude/"]
         let start = &[&test_qmd];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
-        let mut paths = discover_files(
+        let mut files = discover_files(
             start,
             &resolver,
             &default_settings,
@@ -1037,12 +1112,13 @@ exclude = ["exclude/"]
             Exclude::Matched,
             Include::Everything,
         );
-        assert_eq!(paths.len(), 1);
-        assert_eq!(paths.pop().unwrap().unwrap(), test_qmd);
+        assert_eq!(files.len(), 1);
+        assert_eq!(files.pop().unwrap().unwrap().path(), test_qmd);
 
         Ok(())
     }
 
+    // TODO!: This test is wrong now
     #[test]
     fn test_include_everything_recursive_case() -> anyhow::Result<()> {
         let tempdir = TempDir::new()?;
@@ -1065,7 +1141,7 @@ exclude = ["exclude/"]
         let start = &[tempdir];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
-        let mut paths = discover_files(
+        let mut files = discover_files(
             start,
             &resolver,
             &default_settings,
@@ -1074,12 +1150,28 @@ exclude = ["exclude/"]
             Include::Everything,
         );
 
-        assert_eq!(paths.len(), 2);
-        let mut paths = [paths.pop().unwrap().unwrap(), paths.pop().unwrap().unwrap()];
-        paths.sort();
-        let mut expect = [test_path, test_qmd];
-        expect.sort();
-        assert_eq!(paths, expect);
+        assert_eq!(files.len(), 2);
+
+        let mut files = [files.pop().unwrap().unwrap(), files.pop().unwrap().unwrap()];
+        files.sort_by(|file1, file2| file1.path().cmp(file2.path()));
+
+        let mut expect = [
+            DiscoveredFile {
+                path: test_path,
+                source_language: SourceLanguage::R,
+            },
+            DiscoveredFile {
+                path: test_qmd,
+                source_language: SourceLanguage::R,
+            },
+        ];
+        expect.sort_by(|file1, file2| file1.path().cmp(file2.path()));
+
+        assert_eq!(files[0].path(), expect[0].path());
+        assert_eq!(files[0].source_language(), expect[0].source_language());
+
+        assert_eq!(files[1].path(), expect[1].path());
+        assert_eq!(files[1].source_language(), expect[1].source_language());
 
         Ok(())
     }
@@ -1110,7 +1202,7 @@ ignore/
             let start = &[tempdir];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -1118,7 +1210,7 @@ ignore/
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert!(paths.is_empty());
+            assert!(files.is_empty());
         }
 
         {
@@ -1132,7 +1224,7 @@ ignore/
             let start = &[tempdir.join("ignore")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_files(
+            let files = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -1140,7 +1232,7 @@ ignore/
                 Exclude::Matched,
                 Include::Matched,
             );
-            assert_eq!(paths.len(), 2);
+            assert_eq!(files.len(), 2);
         }
 
         Ok(())
