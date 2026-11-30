@@ -1,6 +1,7 @@
 use settings::LineEnding;
 use tower_lsp::lsp_types;
 
+use crate::language::LanguageId;
 use crate::settings::DocumentSettings;
 use aether_lsp_utils::proto::PositionEncoding;
 use aether_lsp_utils::proto::from_proto;
@@ -18,6 +19,9 @@ pub struct Document {
 
     /// Original line endings, before normalization to Unix line endings
     pub endings: LineEnding,
+
+    /// Language id provided by the client
+    language_id: LanguageId,
 
     /// Encoding used by [tower_lsp::Position] `character` offsets
     pub position_encoding: PositionEncoding,
@@ -40,6 +44,7 @@ impl Document {
     pub fn new(
         contents: String,
         version: Option<i32>,
+        language_id: LanguageId,
         position_encoding: PositionEncoding,
     ) -> Self {
         // Detect existing endings
@@ -62,21 +67,26 @@ impl Document {
             contents,
             line_index,
             endings,
+            language_id,
             position_encoding,
             version,
             settings: Default::default(),
         }
     }
 
+    pub fn language_id(&self) -> LanguageId {
+        self.language_id
+    }
+
     /// For unit tests
     pub fn doodle(contents: &str) -> Self {
-        Self::new(contents.into(), None, PositionEncoding::Utf8)
+        Self::new(contents.into(), None, LanguageId::R, PositionEncoding::Utf8)
     }
 
     #[cfg(test)]
     pub fn doodle_and_range(contents: &str) -> (Self, biome_text_size::TextRange) {
         let (contents, range) = crate::test::extract_marked_range(contents);
-        let doc = Self::new(contents, None, PositionEncoding::Utf8);
+        let doc = Self::new(contents, None, LanguageId::R, PositionEncoding::Utf8);
         (doc, range)
     }
 
@@ -170,13 +180,14 @@ mod tests {
             text: String::from("bar"),
         }];
 
-        let mut document = Document::new("a𐐀b".into(), None, PositionEncoding::Utf8);
+        let mut document = Document::new("a𐐀b".into(), None, LanguageId::R, PositionEncoding::Utf8);
         document.on_did_change(utf8_content_changes, 1);
         assert_eq!(document.contents, "a𐐀bar");
 
         let mut document = Document::new(
             "a𐐀b".into(),
             None,
+            LanguageId::R,
             PositionEncoding::Wide(biome_line_index::WideEncoding::Utf16),
         );
         document.on_did_change(utf16_content_changes, 1);

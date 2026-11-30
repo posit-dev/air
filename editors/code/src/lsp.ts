@@ -197,13 +197,32 @@ export class Lsp {
 		};
 
 		let clientOptions: lc.LanguageClientOptions = {
-			// Look for unnamed scheme
+			// Each `language` here maps to a `LanguageId` in
+			// `crates/lsp/src/language.rs`
 			documentSelector: [
+				// Untitled documents. These have no path, so the language name
+				// is all we can use to route to the correct formatter.
 				{ language: "r", scheme: "untitled" },
-				{ language: "r", scheme: "file" },
+				{ language: "markdown", scheme: "untitled" },
+				// Notably the "quarto" language is contributed by the Quarto
+				// extension, so would only appear if that is also active
+				{ language: "quarto", scheme: "untitled" },
+
+				// Jupyter notebook cells (including Quarto with "native"
+				// support on). Again, no real path, so we use the language
+				// name.
 				{ language: "r", scheme: "vscode-notebook-cell" },
-				{ language: "r", pattern: "**/*.{r,R}" },
-				{ language: "r", pattern: "**/*.{rprofile,Rprofile}" },
+
+				// R files on disk
+				{ scheme: "file", pattern: "**/*.[Rr]" },
+				// TODO!: Fix this more completely (needs CLI support too, and
+				// `ExtensionMapping` doesn't detect it)
+				{ scheme: "file", pattern: "**/.Rprofile" },
+
+				// Markdown files on disk
+				{ scheme: "file", pattern: "**/*.md" },
+				{ scheme: "file", pattern: "**/*.[Rr]md" },
+				{ scheme: "file", pattern: "**/*.[Qq]md" },
 			],
 			outputChannel: this.channel,
 			initializationOptions: initializationOptions,

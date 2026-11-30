@@ -13,7 +13,7 @@ import { workspaceFolderFormatting } from "./workspace-folder-formatting";
  *
  * - Creates an empty `air.toml` if neither `air.toml` nor `.air.toml` already exist
  * - Creates `extensions.json` recommending `Posit.air-vscode`
- * - Updates `settings.json` to format-on-save R and Quarto, and sets default formatters
+ * - Updates `settings.json` to format-on-save R, Quarto, and RMarkdown, and sets default formatters
  * - Updates `.Rbuildignore` to ignore `.vscode/` and `air.toml` if one existed
  *
  * Optionally, the user can request an immediate formatting of the workspace folder
@@ -151,13 +151,16 @@ async function updateSettingsJson(
 		vscode.ConfigurationTarget.WorkspaceFolder,
 	);
 
+	// The Quarto extension "contributes" the `[quarto]` language, and
+	// recognizes both `.qmd` and `.rmd` as `[quarto]`
+	// https://github.com/quarto-dev/quarto/blob/4b1043aec3990549b91598b216448b72e80df5ef/apps/vscode/package.json#L49-L59
 	const configQuarto = config.inspect("[quarto]")?.workspaceFolderValue || {};
 	await config.update(
 		"[quarto]",
 		{
 			...configQuarto,
 			"editor.formatOnSave": true,
-			"editor.defaultFormatter": "quarto.quarto",
+			"editor.defaultFormatter": "Posit.air-vscode",
 		},
 		vscode.ConfigurationTarget.WorkspaceFolder,
 	);

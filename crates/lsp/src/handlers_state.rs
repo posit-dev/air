@@ -29,6 +29,7 @@ use url::Url;
 
 use crate::capabilities::AirClientCapabilities;
 use crate::documents::Document;
+use crate::language::LanguageId;
 use crate::logging;
 use crate::logging::LogMessageSender;
 use crate::main_loop::LspState;
@@ -139,8 +140,14 @@ pub(crate) async fn did_open(
     let contents = params.text_document.text;
     let uri = params.text_document.uri;
     let version = params.text_document.version;
+    let language_id = LanguageId::from(params.text_document.language_id.as_str());
 
-    let document = Document::new(contents, Some(version), lsp_state.position_encoding);
+    let document = Document::new(
+        contents,
+        Some(version),
+        language_id,
+        lsp_state.position_encoding,
+    );
     state.documents.insert(uri.clone(), document);
 
     // Propagate client settings to Air

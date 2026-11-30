@@ -59,18 +59,23 @@ impl ExtensionPair {
 pub struct ExtensionMapping(FxHashMap<String, SourceLanguage>);
 
 impl ExtensionMapping {
+    /// Return the [SourceLanguage] for the given extension
+    pub fn get_from_extension(&self, extension: &str) -> SourceLanguage {
+        self.0
+            .get(extension)
+            .copied()
+            .unwrap_or(SourceLanguage::Unknown)
+    }
+
     /// Return the [SourceLanguage] for the given file's extension
-    pub fn get(&self, path: &Path) -> SourceLanguage {
+    pub fn get_from_path(&self, path: &Path) -> SourceLanguage {
         let Some(extension) = path.extension() else {
             return SourceLanguage::Unknown;
         };
         let Some(extension) = extension.to_str() else {
             return SourceLanguage::Unknown;
         };
-        let Some(source_language) = self.0.get(extension).copied() else {
-            return SourceLanguage::Unknown;
-        };
-        source_language
+        self.get_from_extension(extension)
     }
 }
 

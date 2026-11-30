@@ -54,6 +54,8 @@ document as R. The next step is to use the extension map in the CLI, then in the
 
 - [ ] Make project setup choose Air for Quarto on save when the folder opts in
 
+- [ ] Investigate what needs to change for the Zed extension if anything
+
 - [ ] Document setup, command-line behavior, and known limits
 
 - [ ] Run workspace and editor checks and compare CLI and editor output

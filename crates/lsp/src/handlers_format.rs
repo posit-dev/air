@@ -1,12 +1,19 @@
+use std::path::PathBuf;
+
 use aether_lsp_utils::proto::{from_proto, to_proto};
 use air_r_syntax::{RStatementList, RSyntaxKind, RSyntaxNode, WalkEvent};
 use biome_rowan::{AstNode, Language, SyntaxElement};
 use biome_text_size::{TextRange, TextSize};
 use tower_lsp::lsp_types;
+use url::Url;
+use workspace::source_language::SourceLanguage;
 
+use crate::documents::Document;
 use crate::file_patterns::is_document_excluded_from_formatting;
 use crate::main_loop::LspState;
+use crate::source_language::source_language;
 use crate::state::WorldState;
+use crate::workspaces::WorkspaceSettings;
 
 #[tracing::instrument(level = "info", skip_all)]
 pub(crate) fn document_formatting(
@@ -16,25 +23,38 @@ pub(crate) fn document_formatting(
 ) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
     let uri = &params.text_document.uri;
     let doc = state.get_document_or_error(uri)?;
-
     let workspace_settings = lsp_state.workspace_document_settings(uri);
+    let path = uri_file_path(uri);
 
-    match uri.to_file_path() {
-        Ok(path) => {
-            // TODO: `language_id` should be a property of the `Document` stored in `did_open()`
-            let language_id = String::from("r");
-            let settings = workspace_settings.settings();
-
-            if is_document_excluded_from_formatting(&path, &settings.format, language_id) {
-                return Ok(None);
-            }
-        }
-        Err(_) => {
-            // `untitled:Untitled-1` with an 'r' `language_id` comes through here, as an example
-            tracing::trace!("Can't convert uri to file path, assuming we can format it: {uri}")
+    if let Some(path) = path.as_deref() {
+        // If it is on-disk, check the `path` against our includes / excludes
+        if is_document_excluded_from_formatting(path, &workspace_settings.settings().format) {
+            return Ok(None);
         }
     }
 
+    let source_language = source_language(
+        path.as_deref(),
+        doc.language_id(),
+        &workspace_settings.settings().format,
+    );
+
+    match source_language {
+        SourceLanguage::R => document_formatting_r(uri, doc, workspace_settings),
+        SourceLanguage::Markdown => document_formatting_markdown(uri, doc, workspace_settings),
+        SourceLanguage::Unknown => {
+            // Can happen if we get a markdown doc when `markdown = false`.
+            // Otherwise should not happen based on our document selector.
+            Ok(None)
+        }
+    }
+}
+
+fn document_formatting_r(
+    uri: &Url,
+    doc: &Document,
+    workspace_settings: WorkspaceSettings,
+) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
     // Parse on demand when we get a format request. It's so fast it doesn't
     // require any kind of incrementality.
     let parse = air_r_parser::parse(&doc.contents, Default::default());
@@ -74,6 +94,48 @@ pub(crate) fn document_formatting(
     )?))
 }
 
+fn document_formatting_markdown(
+    uri: &Url,
+    doc: &Document,
+    workspace_settings: WorkspaceSettings,
+) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
+    // TODO!: A bit of a code smell. I'm not sure we want the editor's markdown
+    // document indent width to ever affect code blocks. Currently it can't
+    // actually happen because `markdown = true` must be turned on in an
+    // `air.toml`, implying one exists, and meaning we never fall back to the
+    // editor settings. But it still seems a bit strange and needs some
+    // thinking!
+    let format_options = workspace_settings.to_format_options(&doc.contents, &doc.settings);
+
+    let formatted = air_markdown::format_source(&doc.contents, format_options);
+
+    let formatted = match formatted {
+        Ok(formatted) => formatted,
+        Err(error) => match error {
+            air_markdown::FormatSourceError::Parse(_) => {
+                // Refuse to format in the face of markdown document parse
+                // errors, but only log a warning rather than returning an LSP
+                // error, as toast notifications here are distracting. These
+                // should be very rare. It is hard to make biome's markdown
+                // parser truly error.
+                tracing::warn!("Failed to format {uri}. Can't format when there are parse errors.");
+                return Ok(None);
+            }
+        },
+    };
+
+    match formatted {
+        air_markdown::FormattedSource::Changed(formatted) => Ok(Some(to_proto::replace_all_edit(
+            &doc.contents,
+            &formatted,
+            &doc.line_index,
+            doc.position_encoding,
+            doc.endings,
+        )?)),
+        air_markdown::FormattedSource::Unchanged => Ok(None),
+    }
+}
+
 #[tracing::instrument(level = "info", skip_all)]
 pub(crate) fn document_range_formatting(
     params: lsp_types::DocumentRangeFormattingParams,
@@ -82,25 +144,44 @@ pub(crate) fn document_range_formatting(
 ) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
     let uri = &params.text_document.uri;
     let doc = state.get_document_or_error(uri)?;
-
     let workspace_settings = lsp_state.workspace_document_settings(uri);
+    let path = uri_file_path(uri);
 
-    match uri.to_file_path() {
-        Ok(path) => {
-            // TODO: `language_id` should be a property of the `Document` stored in `did_open()`
-            let language_id = String::from("r");
-            let settings = workspace_settings.settings();
-
-            if is_document_excluded_from_formatting(&path, &settings.format, language_id) {
-                return Ok(None);
-            }
-        }
-        Err(_) => {
-            // `untitled:Untitled-1` with an 'r' `language_id` comes through here, as an example
-            tracing::trace!("Can't convert uri to file path, assuming we can format it: {uri}")
+    if let Some(path) = path.as_deref() {
+        // If it is on-disk, check the `path` against our includes / excludes
+        if is_document_excluded_from_formatting(path, &workspace_settings.settings().format) {
+            return Ok(None);
         }
     }
 
+    let source_language = source_language(
+        path.as_deref(),
+        doc.language_id(),
+        &workspace_settings.settings().format,
+    );
+
+    match source_language {
+        SourceLanguage::R => {
+            document_range_formatting_r(uri, doc, params.range, workspace_settings)
+        }
+        SourceLanguage::Markdown => {
+            // We don't support range formatting for markdown
+            Ok(None)
+        }
+        SourceLanguage::Unknown => {
+            // Can happen if we get a markdown doc when `markdown = false`.
+            // Otherwise should not happen based on our document selector.
+            Ok(None)
+        }
+    }
+}
+
+fn document_range_formatting_r(
+    uri: &Url,
+    doc: &Document,
+    range: lsp_types::Range,
+    workspace_settings: WorkspaceSettings,
+) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
     // Parse on demand when we get a format request. It's so fast it doesn't
     // require any kind of incrementality.
     let parse = air_r_parser::parse(&doc.contents, Default::default());
@@ -112,7 +193,7 @@ pub(crate) fn document_range_formatting(
         return Ok(None);
     }
 
-    let range = from_proto::text_range(params.range, &doc.line_index, doc.position_encoding)?;
+    let range = from_proto::text_range(range, &doc.line_index, doc.position_encoding)?;
 
     let logical_lines = find_deepest_enclosing_logical_lines(parse.syntax(), range);
     if logical_lines.is_empty() {
@@ -321,6 +402,24 @@ fn find_statement_lists(node: &RSyntaxNode, offset: TextSize, end: bool) -> Vec<
     nodes
 }
 
+/// Extract an on-disk `path` from a `uri` if possible
+///
+/// Not all documents have an on-disk `path`, like 'untitled' and
+/// 'vscode-notebook-cell' schemes
+fn uri_file_path(uri: &Url) -> Option<PathBuf> {
+    if uri.scheme() == "file" {
+        match uri.to_file_path() {
+            Ok(path) => Some(path),
+            Err(error) => {
+                tracing::warn!("Can't convert {uri} to file path: {error:?}");
+                None
+            }
+        }
+    } else {
+        None
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::Path;
@@ -332,6 +431,7 @@ mod tests {
     use url::Url;
 
     use crate::documents::Document;
+    use crate::language::LanguageId;
     use crate::test::FileName;
     use crate::test::TestClientExt;
     use crate::test::new_test_client;
@@ -962,7 +1062,12 @@ b
         let output = "1 + 1\n";
         let url = as_file_url(tempdir.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
 
@@ -993,7 +1098,12 @@ default-exclude = false
         let input = "1+1";
         let url = as_file_url(tempdir.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, input);
 
@@ -1002,7 +1112,12 @@ default-exclude = false
         let output = "1 + 1\n";
         let url = as_file_url(tempdir.join("cpp11.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
     }
@@ -1030,7 +1145,12 @@ igraph::graph_from_literal(Alice + --+Jerry)
         .trim_start();
         let url = as_file_url(tempdir.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
 
@@ -1069,7 +1189,12 @@ igraph::graph_from_literal(Alice +--+ Jerry)
         .trim_start();
         let url = as_file_url(tempdir.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
     }
@@ -1121,7 +1246,12 @@ indent-width = 8
         let output = "list(\n  1\n)\n";
         let url = as_file_url(directory.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
 
@@ -1130,7 +1260,12 @@ indent-width = 8
         let output = "list(\n        1\n)\n";
         let url = as_file_url(workspace.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
     }

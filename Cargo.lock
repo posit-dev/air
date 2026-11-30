@@ -1549,6 +1549,7 @@ name = "lsp"
 version = "0.0.0"
 dependencies = [
  "aether_lsp_utils",
+ "air_markdown",
  "air_r_factory",
  "air_r_formatter",
  "air_r_parser",
