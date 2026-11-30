@@ -218,7 +218,7 @@ pub enum Include {
 ///
 /// NOTE: Make sure that the criteria that guide `path` discovery are also
 /// consistently applied to [discover_settings()].
-pub fn discover_file_paths<P: AsRef<Path>>(
+pub fn discover_files<P: AsRef<Path>>(
     paths: &[P],
     resolver: &PathResolver<Settings>,
     default_settings: &Settings,
@@ -568,7 +568,7 @@ mod test {
     use crate::discovery::Exclude;
     use crate::discovery::Include;
     use crate::discovery::Mode;
-    use crate::discovery::discover_file_paths;
+    use crate::discovery::discover_files;
     use crate::discovery::discover_settings;
     use crate::discovery::discover_user_settings;
     use crate::resolve::PathResolver;
@@ -592,7 +592,7 @@ mod test {
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
 
-        let mut paths = discover_file_paths(
+        let mut paths = discover_files(
             &[tempdir],
             &resolver,
             &default_settings,
@@ -627,7 +627,7 @@ mod test {
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
 
-        let mut paths = discover_file_paths(
+        let mut paths = discover_files(
             &[tempdir],
             &resolver,
             &default_settings,
@@ -663,7 +663,7 @@ mod test {
             let start = &[&test_big_r];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let mut paths = discover_file_paths(
+            let mut paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -681,7 +681,7 @@ mod test {
             let start = &[&test_little_r];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let mut paths = discover_file_paths(
+            let mut paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -702,7 +702,7 @@ mod test {
             let start = &[&test_qmd];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -745,7 +745,7 @@ mod test {
             let start = &[tempdir];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let mut paths = discover_file_paths(
+            let mut paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -764,7 +764,7 @@ mod test {
             let start = &[tempdir.join("R").join("cpp11.R")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -782,7 +782,7 @@ mod test {
             let start = &[tempdir.join("renv")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -800,7 +800,7 @@ mod test {
             let start = &[tempdir.join("renv").join("activate.R")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -818,7 +818,7 @@ mod test {
             let start = &[tempdir.join("renv").join("subdir")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -862,7 +862,7 @@ exclude = ["exclude/"]
             resolver.add(&settings.directory, settings.settings);
             let default_settings = Settings::default();
 
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -886,7 +886,7 @@ exclude = ["exclude/"]
             resolver.add(&settings.directory, settings.settings);
             let default_settings = Settings::default();
 
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -910,7 +910,7 @@ exclude = ["exclude/"]
             resolver.add(&settings.directory, settings.settings);
             let default_settings = Settings::default();
 
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -934,7 +934,7 @@ exclude = ["exclude/"]
             resolver.add(&settings.directory, settings.settings);
             let default_settings = Settings::default();
 
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -962,7 +962,7 @@ exclude = ["exclude/"]
         let start = &[&cpp11_path];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
-        let mut paths = discover_file_paths(
+        let mut paths = discover_files(
             start,
             &resolver,
             &default_settings,
@@ -998,7 +998,7 @@ exclude = ["exclude/"]
         let start = &[tempdir];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
-        let mut paths = discover_file_paths(
+        let mut paths = discover_files(
             start,
             &resolver,
             &default_settings,
@@ -1029,7 +1029,7 @@ exclude = ["exclude/"]
         let start = &[&test_qmd];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
-        let mut paths = discover_file_paths(
+        let mut paths = discover_files(
             start,
             &resolver,
             &default_settings,
@@ -1065,7 +1065,7 @@ exclude = ["exclude/"]
         let start = &[tempdir];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
-        let mut paths = discover_file_paths(
+        let mut paths = discover_files(
             start,
             &resolver,
             &default_settings,
@@ -1110,7 +1110,7 @@ ignore/
             let start = &[tempdir];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,
@@ -1132,7 +1132,7 @@ ignore/
             let start = &[tempdir.join("ignore")];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
-            let paths = discover_file_paths(
+            let paths = discover_files(
                 start,
                 &resolver,
                 &default_settings,

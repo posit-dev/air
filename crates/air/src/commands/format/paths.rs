@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use biome_console::Console;
 use biome_diagnostics::Error;
 use workspace::discovery;
-use workspace::discovery::discover_file_paths;
+use workspace::discovery::discover_files;
 use workspace::resolve::PathResolver;
 use workspace::settings::FormatSettings;
 use workspace::settings::Settings;
@@ -84,7 +84,7 @@ fn format_paths_write<P: AsRef<Path>>(
     exclude: discovery::Exclude,
     include: discovery::Include,
 ) -> Vec<Error> {
-    let paths = discover_file_paths(
+    let paths = discover_files(
         paths,
         resolver,
         default_settings,
@@ -131,7 +131,7 @@ fn format_paths_check<P: AsRef<Path>>(
     exclude: discovery::Exclude,
     include: discovery::Include,
 ) -> (Vec<PathBuf>, Vec<Error>) {
-    let paths = discover_file_paths(
+    let paths = discover_files(
         paths,
         resolver,
         default_settings,

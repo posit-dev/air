@@ -183,7 +183,7 @@ fn read_stdin() -> io::Result<String> {
 
 /// Determine if stdin is formattable
 ///
-/// Should be aligned with the behavior of [workspace::discovery::discover_file_paths()]
+/// Should be aligned with the behavior of [workspace::discovery::discover_files()]
 /// with a directly specified file path. In other words, these should follow the same
 /// rules:
 ///
@@ -204,7 +204,7 @@ fn is_stdin_formattable<P: AsRef<Path>>(
     match exclude {
         discovery::Exclude::Matched => {
             // `exclude` or `default_exclude` may exclude it. Like
-            // `discover_file_paths()`, matches against the path and its parents,
+            // `discover_files()`, matches against the path and its parents,
             // because using stdin to format `renv/activate.R` should refuse to format due
             // to our `default_exclude` of `**/renv/`.
             if let Some(glob) = workspace::discovery::any_exclude_matched_path_or_any_parents(
