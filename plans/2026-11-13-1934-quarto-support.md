@@ -72,8 +72,6 @@ document as R. The next step is to use the extension map in the CLI, then in the
 
 - [ ] Test bulleted list GFM support
 
-- [ ] `discover_r_file_paths` should be renamed
-
 ## Details
 
 ### What the formatter already does
