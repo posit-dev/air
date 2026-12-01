@@ -83,17 +83,17 @@ language is carried all the way to the formatter.
 
 ### 5. Matching `include`
 
-- [ ] Rename `any_include_matched_path()` to `any_include_matched_path_or_any_parents()`
-- [ ] Give it an `include` argument, and check parent folders for `include` only
-- [ ] Pass `include` at all three callers: the walker, stdin, and the LSP
-- [ ] Discovery tests for `include`, folder includes, unknown files, and `--force`
+- [x] Rename `any_include_matched_path()` to `any_include_matched_path_or_any_parents()`
+- [x] Give it an `include` argument, and check parent folders for `include` only
+- [x] Pass `include` at all three callers: the walker, stdin, and the LSP
+- [ ] `discovery.rs` tests for `include`, folder includes, unknown files, and `--force`
 
 ### 6. Hidden files in the walker
 
 - [ ] Stop the walker skipping hidden entries, and skip them ourselves instead
 - [ ] Run the hidden check before the `Exclude` match, so `--force` skips them too
-- [ ] Discovery test: `.Rprofile` is found, and `.quarto/notes.qmd` and `.github/script.R` aren't
-- [ ] Discovery test: `Exclude::Nothing` + `Include::Everything` never enters `.git/`
+- [ ] `discovery.rs` test: `.Rprofile` is found, and `.quarto/notes.qmd` and `.github/script.R` aren't
+- [ ] `discovery.rs` test: `Exclude::Nothing` + `Include::Everything` never enters `.git/`
 
 ### 7. Command line
 
