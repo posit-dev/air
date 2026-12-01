@@ -72,7 +72,7 @@ language is carried all the way to the formatter.
 
 - [x] Remove `TomlOptions::markdown` and every `if markdown` branch
 - [x] Merge the Markdown include list into `DEFAULT_INCLUDE_FILE_PATTERNS`, minus `**/*.md`
-- [ ] Add `**/.Rprofile` and `**/Rprofile.site` to `DEFAULT_INCLUDE_FILE_PATTERNS`
+- [x] Add `**/.Rprofile` and `**/Rprofile.site` to `DEFAULT_INCLUDE_FILE_PATTERNS`
 - [x] Merge `DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS` into `DEFAULT_EXCLUDE_FILE_PATTERNS`
 - [x] Move the rooted/unrooted enum out of `ExcludePatterns` into `ConfigurationFilePatterns`
 - [x] Rebuild `ExcludePatterns` as a wrapper around it
