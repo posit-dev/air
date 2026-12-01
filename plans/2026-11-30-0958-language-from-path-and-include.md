@@ -31,7 +31,8 @@ What users will notice:
 - **Plain `.md` is opt-in** with `include = ["*.md"]`.
 
 - **Formatting only some folders** works with `default-include = false` and
-  `include = ["R/", "tests/"]`.
+  `include = ["R/**/*.[Rr]", "tests/**/*.[Rr]"]`. An `include` only matches files, so a folder
+  pattern like `include = ["R/"]` is an error.
 
 - **Opting out** of something is an exclude, for example `exclude = ["*.qmd"]`.
 
@@ -39,6 +40,9 @@ What users will notice:
 
 - **`testthat/_snaps/` is always excluded,** including `.R` files from
   `expect_snapshot_file()`, which Air formats today.
+
+- **The editor stops formatting `NAMESPACE`,** and any other file VS Code calls R but Air
+  doesn't know by name. `air format NAMESPACE --force` still formats it as R.
 
 ## Checklist
 
@@ -49,7 +53,7 @@ language is carried all the way to the formatter.
 ### 1. Language comes from the path
 
 - [x] Add `SourceLanguage::from_path()` returning `Option`: exact file name first, then suffix
-- [x] Unit test file names, every suffix, case variants, and a file named just `.md`
+- [x] Unit test file names, every suffix, and case variants
 
 ### 2. Carry the language to the formatter
 
@@ -59,8 +63,8 @@ language is carried all the way to the formatter.
 - [x] Pass the discovered language into `format_path()` instead of looking it up
 - [x] Make `is_stdin_formattable()` return `Option<SourceLanguage>`, and pass it on
 - [x] Write the same language step out in `is_stdin_formattable()`'s two `Include` arms
-- [x] Merge the LSP's `source_language()` and `is_document_excluded_from_formatting()`
-- [x] Use the merged function in both format handlers
+- [x] Write the exclude/include check and the language step out in both LSP format handlers
+- [x] Drop the LSP's `language_id == "r"` include fallback
 
 ### 3. Delete the old lookup
 
@@ -76,16 +80,15 @@ language is carried all the way to the formatter.
 - [x] Merge `DEFAULT_EXCLUDE_MARKDOWN_FILE_PATTERNS` into `DEFAULT_EXCLUDE_FILE_PATTERNS`
 - [x] Move the rooted/unrooted enum out of `ExcludePatterns` into `ConfigurationFilePatterns`
 - [x] Rebuild `ExcludePatterns` as a wrapper around it
-- [x] Add `IncludePatterns`
+- [x] Add `IncludePatterns`, which rejects folder patterns (ending in `/`) with an error
 - [x] Add `include` and `default-include` to `TomlOptions` and `FormatSettings`
-- [x] Test that every built-in include pattern only matches known languages
 - [x] Regenerate the schema with `just gen-schema` and accept the snapshot
 
 ### 5. Matching `include`
 
-- [x] Rename `any_include_matched_path()` to `any_include_matched_path_or_any_parents()`
-- [x] Give it an `include` argument, and check parent folders for `include` only
+- [x] Give `any_include_matched_path()` an `include` argument, and keep it file-only
 - [x] Pass `include` at all three callers: the walker, stdin, and the LSP
+- [x] CLI test: `include = ["R/"]` is a hard error, and nothing is formatted
 
 ### 6. Hidden files in the walker
 
@@ -114,18 +117,30 @@ language is carried all the way to the formatter.
 - [ ] Give unsaved tabs and notebook cells a stand-in path, like `untitled.md`
 - [ ] Look up settings and run the include check on that same stand-in path
 - [ ] LSP tests: untitled `markdown` skipped by default, formatted with `include = ["*.md"]`
+- [ ] Drop `onLanguage:markdown` from the VS Code `activationEvents`
+- [ ] Stop View Syntax Tree and View Format Tree parsing Markdown documents as R
 
 #### Core tests
 
-- [ ] `discovery.rs` tests for `include`, folder includes, unknown files, and `--force`
+- [ ] `discovery.rs` tests for `include`, unknown files, and `--force`
 - [ ] `discovery.rs` tests for `default-include: false`
+- [ ] Test that built-in include patterns only match files `from_path()` knows
+- [ ] `source_language.rs` test: a file named just `.md` is unknown
+- [ ] Make `test_doublestar_default_patterns` actually run, in both default pattern files
+- [ ] `test_include_everything_allows_non_r_files`: rename `test_qmd`, assert the language is R
+- [ ] User-level `air.toml` rejects a rooted `include` (and document this?)
+- [ ] Make snapshots show a missing final newline again, then re-accept them
+- [ ] `discovery.rs` test: `.github/` named directly finds `script.R` inside it
 
 #### CLI tests
 
 - [ ] `.Rmd` and `.qmd` are formatted by default, and `.md` is skipped
 - [ ] `include = ["*.md"]` formats `.md`, and `exclude = ["*.qmd"]` skips `.qmd`
-- [ ] `default-include = false` with `include = ["R/"]` formats only `R/`
-- [ ] `air format .` finds `.Rprofile` and `Rprofile.site`, but not files in `.quarto/`
+- [ ] `default-include = false` with `include = ["R/**/*.[Rr]"]` formats only `R/`
+- [ ] `air format .` finds `Rprofile.site`, but not files in `.quarto/`
+- [ ] `--stdin-file-path notes.qmd` uses the Markdown formatter
+- [ ] `--check` lists a changed `.qmd`
+- [ ] `air format .` skips `tests/testthat/_snaps/*.R`
 - [ ] `air format . --force` doesn't touch files in `.git/`
 - [ ] `air format .Rprofile`, named directly, is formatted
 - [ ] `--force notes.md` uses the Markdown formatter, and `--force notes.txt` uses R
@@ -140,9 +155,18 @@ language is carried all the way to the formatter.
 
 - [ ] Add `include` and `default-include` sections to `docs/configuration.qmd`
 - [ ] List the built-in include and exclude patterns in those docs
+- [ ] Add `testthat/_snaps/` to `default-exclude` docs in `toml_options.rs` and configuration.qmd
+- [ ] Fix `include` doc-comment examples: `R/**/*.[Rr]`, `tests/testthat/**/*.R`, `=` not `:`
+- [ ] Regenerate the schema after the doc-comment fixes
 - [ ] CHANGELOG: Quarto/R Markdown on by default, `.md` opt-in, `.Rprofile`, `_snaps/`
+- [ ] CHANGELOG: `include`/`default-include`, setup picks Air for `[quarto]`, Markdown indent
+- [ ] CHANGELOG: editor no longer formats `NAMESPACE`, `.rprofile`, or `files.associations` R
+- [ ] CHANGELOG: `air format NAMESPACE --force` is the way to format `NAMESPACE` now
 - [ ] Rewrite "Settings and the command line" in the Quarto plan, and drop its stale items
 - [ ] `docs/editor-vscode.qmd`: `[quarto]` uses `Posit.air-vscode`, not `quarto.quarto`
+- [ ] `docs/editor-vscode.qmd`: how to set Air as `[markdown]` formatter with `include = ["*.md"]`
+- [ ] Neovim, Helix, Emacs, Zed docs: send Markdown and Quarto file types to Air
+- [ ] Decide whether `plans/` stays on the branch at merge
 
 ## Details
 
@@ -184,8 +208,9 @@ These mirror `exclude` and `default-exclude`:
 
 - **`include`** adds patterns on top of the built-in list. The patterns are rooted at the folder
   holding `air.toml`, and they're unrooted for a user-level `air.toml`. They follow the same
-  `.gitignore`-style rules as `exclude`, including folder patterns: `include = ["R/"]` covers
-  every file under `R/`.
+  `.gitignore`-style rules as `exclude`, except that an `include` only ever matches files.
+  `include = ["R/"]` is an error. Write `include = ["R/**/*.[Rr]"]` instead. This matches
+  ruff, where `exclude` can match folders but `include` only matches files.
 
 - **`default-include = false`** drops the built-in list.
 
@@ -200,24 +225,23 @@ The built-in include list becomes `**/*.[Rr]`, `**/*.[Rr]md`, `**/*.[Qq]md`, `**
 into `file_patterns.rs` as `ConfigurationFilePatterns`, the shared type for patterns that come
 from an `air.toml`. Then make `ExcludePatterns` and `IncludePatterns` small wrappers around it,
 the way `DefaultExcludePatterns` and `DefaultIncludePatterns` already wrap
-`UnrootedFilePatterns`. `IncludePatterns` exposes only `matched_path_or_any_parents()`.
+`UnrootedFilePatterns`. `IncludePatterns::try_from_iter()` rejects any pattern ending in `/`,
+with an error that names the pattern.
 
 ### Matching include patterns
 
-`any_include_matched_path()` in `discovery.rs` becomes
-`any_include_matched_path_or_any_parents()`, and gets an `include` argument next to
+`any_include_matched_path()` in `discovery.rs` gets an `include` argument next to
 `default_include`. It only matches patterns. It doesn't look at languages.
 
-- **User `include` patterns** check the file, then each parent folder, through
-  `matched_path_or_any_parents()`. That's what makes `include = ["R/"]` work. `exclude` already
-  works this way.
+- **Both `include` and `default_include` are file-only,** through `matched()`. Parent folders
+  are never checked.
 
-- **`default_include` stays file-only,** through `matched()`. Every built-in pattern is a file
-  pattern, so checking parent folders would be wasted work.
+- **Why not folders?** If `include = ["R/"]` matched through parent folders, it would pick up
+  every file under `R/`, including files Air can't format, and the language step would quietly
+  throw those out. That's misleading, so folder patterns are an error instead.
 
-The extra matching only happens when a user has written `include`. The `ignore` crate's
-rooted `matched_path_or_any_parents()` panics for paths outside the root. This is safe for the
-same reason it already is for `exclude`: Air always uses the closest `air.toml` above a path.
+- **Spotting a folder pattern is simple:** it ends in `/`. A pattern like `R` (no slash) is
+  allowed, because it could also be a file named `R`. It just won't match anything under `R/`.
 
 ### Working out the language
 
@@ -275,12 +299,22 @@ entries in `visit_format()` ourselves:
 
 ### LSP
 
-Merge `source_language()` (`crates/lsp/src/source_language.rs`) and
-`is_document_excluded_from_formatting()` (`crates/lsp/src/file_patterns.rs`) into one function
-that returns `Option<SourceLanguage>`:
+Each format handler in `handlers_format.rs` writes the steps out itself, the same way the
+walker and stdin do:
 
-- **It takes a path,** and runs the exclude check, then the include check, then
-  `SourceLanguage::from_path()`, each written out with its own `tracing::trace!` line.
+- **For a saved document,** it runs `is_document_excluded_from_formatting()`
+  (`crates/lsp/src/file_patterns.rs`), which does the exclude check and then the include check.
+  Then it gets the language from `SourceLanguage::from_path()`.
+
+- **For a document with no path,** it gets the language from the editor's language name
+  (`LanguageId::source_language()` in `crates/lsp/src/language.rs`).
+
+- **`None` means `Ok(None)`.** That covers `include = ["*.txt"]` and unknown language names.
+
+- **The `language_id == "r"` fallback is gone.** A saved file is formatted only if its path
+  passes the include check and `from_path()` knows it.
+
+The stand-in path work below changes the path-less case:
 
 - **Every document has a path.** A saved document uses its real path. An unsaved tab or a
   notebook cell gets a stand-in path, picked from the editor's language name: `r` gives
@@ -299,8 +333,8 @@ that returns `Option<SourceLanguage>`:
 - **That's what keeps `.md` opt-in in the editor.** An unsaved Markdown tab is formatted only
   when `include` would also pick up a saved `.md` file at the workspace root.
 
-Both format handlers in `handlers_format.rs` call it once, and return `Ok(None)` on `None`. That
-replaces their separate exclusion check and their `Unknown` arms.
+- **Both handlers keep writing the steps out themselves.** The stand-in path just means they
+  always go down the saved-document branch.
 
 ### Markdown indentation in the editor
 
@@ -350,15 +384,25 @@ or removed.
   `.github/`. Air already behaves this way today.
 
 - **The language step is written out at each entry point, not shared.** "Skip unknown files"
-  appears in the walker, stdin, and the LSP, and "forced unknown files become R" in the walker
-  and stdin. Davis prefers seeing the decision where it happens. The tests cover each copy.
+  appears in the walker, stdin, and both LSP format handlers, and "forced unknown files become
+  R" in the walker and stdin. Davis prefers seeing the decision where it happens. The tests
+  cover each copy.
 
-- **Like `.gitignore`, a file pattern can match a folder.** `include = ["*.md"]` would also pull
-  in known files inside a folder named `notes.md/`. `exclude` already behaves the same way.
+- **`include` can't name a folder.** `include = ["R/"]` is an error, and `include = ["R"]`
+  only matches a file named `R`. Users write `R/**/*.[Rr]` instead.
+
+- **The editor doesn't format `NAMESPACE`.** It isn't a known file name, so it's never sent
+  to Air. `air format NAMESPACE --force` formats it as R. VS Code still labels it as R for
+  syntax highlighting, through `filenames` in `package.json`.
+
+- **VS Code lists Air as a formatter for every `.md` file,** even though `.md` is only
+  formatted when `include` picks it up. The `documentSelector` is fixed when the extension
+  starts, and VS Code globs can't express `air.toml` include rules. Users with another Markdown
+  formatter may need to set `[markdown]`'s default formatter once.
 
 - **Unsaved tabs act like a file at the workspace root.** With `default-include = false` and
-  `include = ["R/"]`, an unsaved R tab isn't formatted, because `{workspace}/untitled.R` isn't
-  inside `R/`. Patterns tied to a folder, like `include = ["/docs/*.md"]`, don't cover unsaved
+  `include = ["R/**/*.[Rr]"]`, an unsaved R tab isn't formatted, because
+  `{workspace}/untitled.R` isn't inside `R/`. Patterns tied to a folder, like `include = ["/docs/*.md"]`, don't cover unsaved
   tabs either. Notebook cells aren't affected, since they use default settings.
 
 ---
