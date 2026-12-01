@@ -12,6 +12,7 @@ info: r/directives/skip-file-trailing-comment-no-trailing-newline.R
 
 # trailing comment
 ```
+\ No newline at end of file
 
 
 =============================
@@ -37,3 +38,4 @@ Table: fcase, rowwiseDT, tribble
 
 # trailing comment
 ```
+\ No newline at end of file

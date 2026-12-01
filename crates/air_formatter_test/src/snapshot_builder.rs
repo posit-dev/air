@@ -184,10 +184,17 @@ impl SnapshotBuilder<'_> {
         let extension = self.input_file.extension().unwrap().to_str().unwrap();
         writeln!(self.snapshot, "{fence}{extension}").unwrap();
         self.snapshot.push_str(content);
-        if !content.is_empty() && !content.ends_with('\n') {
+        let missing_final_newline = !content.is_empty() && !content.ends_with('\n');
+        if missing_final_newline {
+            // Insert a newline for clarity's sake, we'll append the "No newline
+            // at end of file" note at the end to make it clear that this input
+            // was missing a final newline.
             writeln!(self.snapshot).unwrap();
         }
         writeln!(self.snapshot, "{fence}").unwrap();
+        if missing_final_newline {
+            writeln!(self.snapshot, "\\ No newline at end of file").unwrap();
+        }
     }
 
     fn write_output_header(&mut self, output: &SnapshotOutput) {
@@ -216,7 +223,29 @@ mod test {
             .with_output_and_options(SnapshotOutput::new(output), "options");
         assert_eq!(
             snapshot.snapshot,
-            "\n# Input\n\n`````md\n````markdown\n```r\nx=1\n```\n````\n`````\n\n\n# Output\n\n````md\n```r\nx = 1\n```\n````\n\n# Output\n\n-----\noptions-----\n\n````md\n```r\nx = 1\n```\n````\n\n"
+            "\n# Input\n\n`````md\n````markdown\n```r\nx=1\n```\n````\n`````\n\\ No newline at end of file\n\n\n# Output\n\n````md\n```r\nx = 1\n```\n````\n\\ No newline at end of file\n\n# Output\n\n-----\noptions-----\n\n````md\n```r\nx = 1\n```\n````\n\\ No newline at end of file\n\n"
+        );
+    }
+
+    #[test]
+    fn ordinary_r_missing_final_newline() {
+        let snapshot = SnapshotBuilder::new(Path::new("example.R"))
+            .with_input("x=1")
+            .with_output(SnapshotOutput::new("x = 1"));
+        assert_eq!(
+            snapshot.snapshot,
+            "\n# Input\n\n```R\nx=1\n```\n\\ No newline at end of file\n\n\n# Output\n\n```R\nx = 1\n```\n\\ No newline at end of file\n\n"
+        );
+    }
+
+    #[test]
+    fn empty_code_has_no_final_newline_note() {
+        let snapshot = SnapshotBuilder::new(Path::new("example.R"))
+            .with_input("")
+            .with_output(SnapshotOutput::new(""));
+        assert_eq!(
+            snapshot.snapshot,
+            "\n# Input\n\n```R\n```\n\n\n# Output\n\n```R\n```\n\n"
         );
     }
 

@@ -144,8 +144,8 @@ CRLF and mixed endings, so Git cannot change those test inputs.
 Settings fixtures run through the same snapshot runner. A small helper reads their leading
 `options` comment as TOML and resolves settings exactly as the R formatter tests do.
 The complete file, including that comment, is formatted without changing the input first.
-Line-ending tests keep direct assertions because snapshot code fences can
-hide final newline differences. No generated input variations or random-input tests remain.
+Line-ending tests keep direct assertions, since they compare exact `\r\n` and `\n` output.
+No generated input variations or random-input tests remain.
 
 ## Original investigation
 

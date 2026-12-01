@@ -10,6 +10,7 @@ info: r/directives/skip-file-no-trailing-newline.R
 
 1+1
 ```
+\ No newline at end of file
 
 
 =============================
@@ -33,3 +34,4 @@ Table: fcase, rowwiseDT, tribble
 
 1+1
 ```
+\ No newline at end of file

@@ -10,6 +10,7 @@ info: fences/closer_at_eof.md
 x<-1
 ```
 ````
+\ No newline at end of file
 
 
 # Output
@@ -19,3 +20,4 @@ x<-1
 x <- 1
 ```
 ````
+\ No newline at end of file
