@@ -225,6 +225,76 @@ fn test_rmd_and_qmd_are_discovered_by_default_but_md_is_not() -> anyhow::Result<
 }
 
 #[test]
+fn test_md_is_discovered_when_included() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let contents = "# Title\n\n```{r}\n1+1\n```\n";
+
+    let md_path = "test.md";
+    std::fs::write(directory.join(md_path), contents)?;
+
+    let air_path = "air.toml";
+    let air_contents = r#"
+[format]
+include = ["*.md"]
+"#;
+    std::fs::write(directory.join(air_path), air_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .run();
+
+    assert!(output.status.success());
+
+    let formatted = "# Title\n\n```{r}\n1 + 1\n```\n";
+
+    assert_eq!(formatted, std::fs::read_to_string(directory.join(md_path))?);
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_is_not_discovered_when_excluded() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let contents = "# Title\n\n```{r}\n1+1\n```\n";
+
+    let rmd_path = "test.Rmd";
+    let qmd_path = "test.qmd";
+    std::fs::write(directory.join(rmd_path), contents)?;
+    std::fs::write(directory.join(qmd_path), contents)?;
+
+    let air_path = "air.toml";
+    let air_contents = r#"
+[format]
+exclude = ["*.qmd"]
+"#;
+    std::fs::write(directory.join(air_path), air_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .run();
+
+    assert!(output.status.success());
+
+    let formatted = "# Title\n\n```{r}\n1 + 1\n```\n";
+
+    assert_eq!(
+        formatted,
+        std::fs::read_to_string(directory.join(rmd_path))?
+    );
+    assert_eq!(contents, std::fs::read_to_string(directory.join(qmd_path))?);
+
+    Ok(())
+}
+
+#[test]
 fn test_skipped_multiline_node_with_crlf_line_endings_isnt_corrupted() -> anyhow::Result<()> {
     // The `1\r\n+1` is treated as a single token, but is normalized to `1\n+1` before the
     // printer sees it, which the printer then rewrites back to `1\r\n+1` (#498).
