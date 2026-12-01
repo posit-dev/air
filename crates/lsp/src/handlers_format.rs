@@ -1172,6 +1172,115 @@ default-exclude = false
     }
 
     #[tokio::test]
+    async fn test_format_md_is_skipped_by_default() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        // Not part of the `default_include` set
+        let url = Url::from_file_path(tempdir.join("notes.md")).unwrap();
+
+        let input = "```{r}\n1+1\n```\n";
+        let doc = Document::doodle_with_language(input, LanguageId::Markdown);
+
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(output, input);
+    }
+
+    #[tokio::test]
+    async fn test_format_md_is_formatted_when_included() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        // Manually included via `include`
+        std::fs::write(tempdir.join("air.toml"), "[format]\ninclude = [\"*.md\"]\n").unwrap();
+
+        client
+            .did_change_workspace_folders(DidChangeWorkspaceFoldersParams {
+                event: WorkspaceFoldersChangeEvent {
+                    added: vec![WorkspaceFolder {
+                        uri: Url::from_file_path(tempdir).unwrap(),
+                        name: "workspace".to_string(),
+                    }],
+                    removed: vec![],
+                },
+            })
+            .await;
+
+        let url = Url::from_file_path(tempdir.join("notes.md")).unwrap();
+
+        let doc = Document::doodle_with_language("```{r}\n1+1\n```\n", LanguageId::Markdown);
+
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(output, "```{r}\n1 + 1\n```\n");
+    }
+
+    #[tokio::test]
+    async fn test_format_rprofile() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        // Part of `default_include` and set as one of the `documentSelectors` in `lsp.ts`
+        let url = Url::from_file_path(tempdir.join(".Rprofile")).unwrap();
+
+        let doc = Document::doodle("1+1");
+
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(output, "1 + 1\n");
+    }
+
+    #[tokio::test]
+    async fn test_format_unknown_file_extension_is_skipped_even_when_included() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ninclude = [\"*.txt\"]\n",
+        )
+        .unwrap();
+
+        client
+            .did_change_workspace_folders(DidChangeWorkspaceFoldersParams {
+                event: WorkspaceFoldersChangeEvent {
+                    added: vec![WorkspaceFolder {
+                        uri: Url::from_file_path(tempdir).unwrap(),
+                        name: "workspace".to_string(),
+                    }],
+                    removed: vec![],
+                },
+            })
+            .await;
+
+        let url = Url::from_file_path(tempdir.join("notes.txt")).unwrap();
+
+        let input = "1+1";
+        let doc = Document::doodle(input);
+
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(output, input);
+    }
+
+    #[tokio::test]
     async fn test_format_skip_functions() {
         let as_file_url = |path: &Path| format!("file:///{path}", path = path.display());
 

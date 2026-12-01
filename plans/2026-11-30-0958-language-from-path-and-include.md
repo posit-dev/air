@@ -139,7 +139,7 @@ language is carried all the way to the formatter.
 
 #### LSP tests
 
-- [ ] LSP tests: excluded `.md`, included `.md`, `.Rprofile`, and an included unknown file
+- [x] LSP tests: excluded `.md`, included `.md`, `.Rprofile`, and an included unknown file
 
 #### Docs
 
