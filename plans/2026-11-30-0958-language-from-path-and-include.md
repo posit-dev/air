@@ -86,8 +86,6 @@ language is carried all the way to the formatter.
 - [x] Rename `any_include_matched_path()` to `any_include_matched_path_or_any_parents()`
 - [x] Give it an `include` argument, and check parent folders for `include` only
 - [x] Pass `include` at all three callers: the walker, stdin, and the LSP
-- [ ] `discovery.rs` tests for `include`, folder includes, unknown files, and `--force`
-- [ ] `discovery.rs` tests for `default-include: false`
 
 ### 6. Hidden files in the walker
 
@@ -96,7 +94,33 @@ language is carried all the way to the formatter.
 - [x] `discovery.rs` test: `.Rprofile` is found, and `.quarto/notes.qmd` and `.github/script.R` aren't
 - [x] `discovery.rs` test: `Exclude::Nothing` + `Include::Everything` never enters `.git/`
 
-### 7. Command line
+### 8. Editor
+
+- [x] Format Markdown documents with Air's settings only, ignoring the editor's indent
+- [x] Remove the indent TODO in `document_formatting_markdown()`
+- [x] LSP test: `.qmd`, no `air.toml`, editor tab size 4, R chunk indented with 2
+- [x] Make the VS Code `documentSelector` list every known kind, and drop the `.Rprofile` TODO
+- [x] Confirm the project setup command needs no change now that Quarto is on by default
+
+### 9. Remaining
+
+#### Features
+
+- [ ] Support `fmt: skip` or `fmt: off/on` html comments
+- [ ] Investigate what needs to change for the Zed extension if anything
+
+#### Editor
+
+- [ ] Give unsaved tabs and notebook cells a stand-in path, like `untitled.md`
+- [ ] Look up settings and run the include check on that same stand-in path
+- [ ] LSP tests: untitled `markdown` skipped by default, formatted with `include = ["*.md"]`
+
+#### Core tests
+
+- [ ] `discovery.rs` tests for `include`, folder includes, unknown files, and `--force`
+- [ ] `discovery.rs` tests for `default-include: false`
+
+#### CLI tests
 
 - [ ] `.Rmd` and `.qmd` are formatted by default, and `.md` is skipped
 - [ ] `include = ["*.md"]` formats `.md`, and `exclude = ["*.qmd"]` skips `.qmd`
@@ -108,19 +132,11 @@ language is carried all the way to the formatter.
 - [ ] `include = ["*.txt"]` skips `notes.txt` quietly
 - [ ] `--no-configuration` formats `.Rmd` and skips `.md`
 
-### 8. Editor
+#### LSP tests
 
-- [x] Format Markdown documents with Air's settings only, ignoring the editor's indent
-- [x] Remove the indent TODO in `document_formatting_markdown()`
-- [x] LSP test: `.qmd`, no `air.toml`, editor tab size 4, R chunk indented with 2
-- [x] Make the VS Code `documentSelector` list every known kind, and drop the `.Rprofile` TODO
-- [x] Confirm the project setup command needs no change now that Quarto is on by default
 - [ ] LSP tests: excluded `.md`, included `.md`, `.Rprofile`, and an included unknown file
-- [ ] Give unsaved tabs and notebook cells a stand-in path, like `untitled.md`
-- [ ] Look up settings and run the include check on that same stand-in path
-- [ ] LSP tests: untitled `markdown` skipped by default, formatted with `include = ["*.md"]`
 
-### 9. Docs
+#### Docs
 
 - [ ] Add `include` and `default-include` sections to `docs/configuration.qmd`
 - [ ] List the built-in include and exclude patterns in those docs

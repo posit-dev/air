@@ -34,8 +34,6 @@ document as R. The next step is to use the extension map in the CLI, then in the
 
 - [x] Use `SourceLanguage` in the existing CLI formatter for paths and named stdin
 
-- [ ] Test discovery, opt-in and force behavior, write and check, and parse errors
-
 ### 2. Finish the language server
 
 - [x] Store the editor language ID
@@ -46,27 +44,13 @@ document as R. The next step is to use the extension map in the CLI, then in the
 
 - [x] Preserve Markdown line endings through document changes and formatting edits
 
-- [ ] Test saved and unsaved tabs, settings reloads, Unicode positions, and R notebooks
-
 ### 3. Connect editors and verify the release
 
 - [x] Update editor activation and selectors and keep Markdown indentation independent
 
 - [x] Make project setup choose Air for Quarto on save when the folder opts in
 
-- [ ] Investigate what needs to change for the Zed extension if anything
-
-- [ ] Document setup, command-line behavior, and known limits
-
-- [ ] Run workspace and editor checks and compare CLI and editor output
-
-- [ ] Check release builds, binary size, and formatting speed, then run the simplify check
-
 ### 4. Questions Davis came up with ad-hoc
-
-- [ ] Test `--force` with `markdown = false` behavior with `foo.qmd`
-
-- [ ] Support `fmt: skip` or `fmt: off/on` html comments
 
 - [x] Test bulleted list GFM support
 
