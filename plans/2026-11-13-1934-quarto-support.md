@@ -66,8 +66,6 @@ document as R. The next step is to use the extension map in the CLI, then in the
 
 - [ ] Test `--force` with `markdown = false` behavior with `foo.qmd`
 
-- [ ] If we format `.md` by default, `README.md` needs to be special cased if it looks generated
-
 - [ ] Support `fmt: skip` or `fmt: off/on` html comments
 
 - [ ] Test bulleted list GFM support
