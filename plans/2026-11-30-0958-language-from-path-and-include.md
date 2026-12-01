@@ -132,8 +132,6 @@ language is carried all the way to the formatter.
 
 - [x] `.Rmd` and `.qmd` are formatted by default, and `.md` is skipped
 - [x] `include = ["*.md"]` formats `.md`, and `exclude = ["*.qmd"]` skips `.qmd`
-- [ ] `default-include = false` with `include = ["R/**/*.[Rr]"]` formats only `R/`
-- [ ] `air format .` finds `Rprofile.site`, but not files in `.quarto/`
 - [ ] `--stdin-file-path notes.qmd` uses the Markdown formatter
 - [ ] `--check` lists a changed `.qmd`
 - [ ] `air format .` skips `tests/testthat/_snaps/*.R`
