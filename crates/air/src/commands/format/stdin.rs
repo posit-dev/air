@@ -296,6 +296,7 @@ mod test {
         let test_big_r = tempdir.join("test1.R");
         let test_little_r = tempdir.join("test2.r");
         let test_qmd = tempdir.join("test3.qmd");
+        let test_txt = tempdir.join("test4.txt");
 
         let settings = Settings::default();
         let exclude = discovery::Exclude::Matched;
@@ -320,12 +321,19 @@ mod test {
         }
 
         {
-            // TODO!: This test needs to be updated
-            //
             // `{tempdir}/test3.qmd`
+            // Part of default includes, so accepted
+            assert_eq!(
+                discover_stdin(test_qmd, &settings, exclude, include),
+                Some(SourceLanguage::Markdown)
+            );
+        }
+
+        {
+            // `{tempdir}/test4.txt`
             // Not part of default includes, so rejected even though the user supplied it
             // directly.
-            assert_eq!(discover_stdin(test_qmd, &settings, exclude, include), None);
+            assert_eq!(discover_stdin(test_txt, &settings, exclude, include), None);
         }
 
         Ok(())
@@ -404,21 +412,21 @@ mod test {
         Ok(())
     }
 
-    // TODO!: This test needs to be updated
     #[test]
     fn test_include_everything_allows_non_r_files() -> anyhow::Result<()> {
         let tempdir = TempDir::new()?;
         let tempdir = tempdir.path();
 
-        let test_qmd = tempdir.join("test.qmd");
+        let test_txt = tempdir.join("test.txt");
 
         let settings = Settings::default();
         let exclude = discovery::Exclude::Matched;
         let include = discovery::Include::Everything;
 
-        // `.qmd` is not part of default includes, but `Include::Everything` bypasses that
+        // `.txt` is not part of default includes, but `Include::Everything` bypasses that.
+        // Since it is an unrecognized extension it is treated as R.
         assert_eq!(
-            discover_stdin(test_qmd, &settings, exclude, include),
+            discover_stdin(test_txt, &settings, exclude, include),
             Some(SourceLanguage::R)
         );
 

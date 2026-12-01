@@ -747,10 +747,12 @@ mod test {
         let test_big_r = tempdir.join("test1.R");
         let test_little_r = tempdir.join("test2.r");
         let test_qmd = tempdir.join("test3.qmd");
+        let test_txt = tempdir.join("test4.txt");
 
         std::fs::write(&test_big_r, b"")?;
         std::fs::write(&test_little_r, b"")?;
         std::fs::write(&test_qmd, b"")?;
+        std::fs::write(&test_txt, b"")?;
 
         {
             // `{tempdir}/test1.R`
@@ -790,11 +792,27 @@ mod test {
 
         {
             // `{tempdir}/test3.qmd`
-            // Not part of default includes, so rejected even though the user supplied it
-            // directly. Historically this has proven to be important, because people will
-            // do `air format my.qmd` and be surprised if by chance it parses then happens
-            // to bork their qmd.
+            // Part of default includes, so accepted
             let start = &[&test_qmd];
+            let resolver = PathResolver::new();
+            let default_settings = Settings::default();
+            let mut files = discover_files(
+                start,
+                &resolver,
+                &default_settings,
+                Mode::Format,
+                Exclude::Matched,
+                Include::Matched,
+            );
+            assert_eq!(files.len(), 1);
+            assert_eq!(files.pop().unwrap().unwrap().path(), test_qmd);
+        }
+
+        {
+            // `{tempdir}/test4.txt`
+            // Not part of default includes, so rejected even though the user supplied it
+            // directly.
+            let start = &[&test_txt];
             let resolver = PathResolver::new();
             let default_settings = Settings::default();
             let files = discover_files(
@@ -1085,11 +1103,14 @@ exclude = ["exclude/"]
         let cpp11_path = tempdir.join("R").join("cpp11.R");
         std::fs::write(&cpp11_path, b"")?;
 
+        let test_txt = tempdir.join("vignettes").join("test.txt");
+        std::fs::write(&test_txt, b"")?;
+
         let test_qmd = tempdir.join("vignettes").join("test.qmd");
         std::fs::write(&test_qmd, b"")?;
 
-        // Recursing into `tempdir` with `Exclude::Nothing` discovers `test.R` and
-        // `cpp11.R`, but not `test.qmd`
+        // Recursing into `tempdir` with `Exclude::Nothing` discovers `test.R`,
+        // `cpp11.R`, and `test.qmd`, but not `test.txt`
         let start = &[tempdir];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
@@ -1102,9 +1123,13 @@ exclude = ["exclude/"]
             Include::Matched,
         );
 
-        assert_eq!(files.len(), 2);
+        assert_eq!(files.len(), 3);
 
-        let mut files = [files.pop().unwrap().unwrap(), files.pop().unwrap().unwrap()];
+        let mut files = [
+            files.pop().unwrap().unwrap(),
+            files.pop().unwrap().unwrap(),
+            files.pop().unwrap().unwrap(),
+        ];
         files.sort_by(|file1, file2| file1.path().cmp(file2.path()));
 
         let mut expect = [
@@ -1116,6 +1141,10 @@ exclude = ["exclude/"]
                 path: cpp11_path,
                 source_language: SourceLanguage::R,
             },
+            DiscoveredFile {
+                path: test_qmd,
+                source_language: SourceLanguage::Markdown,
+            },
         ];
         expect.sort_by(|file1, file2| file1.path().cmp(file2.path()));
 
@@ -1125,19 +1154,21 @@ exclude = ["exclude/"]
         assert_eq!(files[1].path(), expect[1].path());
         assert_eq!(files[1].source_language(), expect[1].source_language());
 
+        assert_eq!(files[2].path(), expect[2].path());
+        assert_eq!(files[2].source_language(), expect[2].source_language());
+
         Ok(())
     }
 
-    // TODO!: This test is wrong now
     #[test]
     fn test_include_everything_allows_non_r_files() -> anyhow::Result<()> {
         let tempdir = TempDir::new()?;
         let tempdir = tempdir.path();
 
-        let test_qmd = tempdir.join("test.qmd");
+        let test_qmd = tempdir.join("test.txt");
         std::fs::write(&test_qmd, b"")?;
 
-        // `.qmd` is not part of default includes, but `Include::Everything` bypasses that
+        // `.txt` is not part of default includes, but `Include::Everything` bypasses that
         let start = &[&test_qmd];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
@@ -1155,7 +1186,6 @@ exclude = ["exclude/"]
         Ok(())
     }
 
-    // TODO!: This test is wrong now
     #[test]
     fn test_include_everything_recursive_case() -> anyhow::Result<()> {
         let tempdir = TempDir::new()?;
@@ -1170,11 +1200,14 @@ exclude = ["exclude/"]
         let cpp11_path = tempdir.join("R").join("cpp11.R");
         std::fs::write(&cpp11_path, b"")?;
 
+        let test_txt = tempdir.join("vignettes").join("test.txt");
+        std::fs::write(&test_txt, b"")?;
+
         let test_qmd = tempdir.join("vignettes").join("test.qmd");
         std::fs::write(&test_qmd, b"")?;
 
         // Recursing into `tempdir` with `Include::Everything` discovers `test.R` and
-        // `test.qmd`, but not `cpp11.R`
+        // `test.qmd`, and `test.txt`, but not `cpp11.R`
         let start = &[tempdir];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
@@ -1187,9 +1220,13 @@ exclude = ["exclude/"]
             Include::Everything,
         );
 
-        assert_eq!(files.len(), 2);
+        assert_eq!(files.len(), 3);
 
-        let mut files = [files.pop().unwrap().unwrap(), files.pop().unwrap().unwrap()];
+        let mut files = [
+            files.pop().unwrap().unwrap(),
+            files.pop().unwrap().unwrap(),
+            files.pop().unwrap().unwrap(),
+        ];
         files.sort_by(|file1, file2| file1.path().cmp(file2.path()));
 
         let mut expect = [
@@ -1199,6 +1236,10 @@ exclude = ["exclude/"]
             },
             DiscoveredFile {
                 path: test_qmd,
+                source_language: SourceLanguage::Markdown,
+            },
+            DiscoveredFile {
+                path: test_txt,
                 source_language: SourceLanguage::R,
             },
         ];
@@ -1209,6 +1250,9 @@ exclude = ["exclude/"]
 
         assert_eq!(files[1].path(), expect[1].path());
         assert_eq!(files[1].source_language(), expect[1].source_language());
+
+        assert_eq!(files[2].path(), expect[2].path());
+        assert_eq!(files[2].source_language(), expect[2].source_language());
 
         Ok(())
     }
