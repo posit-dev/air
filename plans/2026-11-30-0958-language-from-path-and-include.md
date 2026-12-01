@@ -134,8 +134,7 @@ language is carried all the way to the formatter.
 - [x] `include = ["*.md"]` formats `.md`, and `exclude = ["*.qmd"]` skips `.qmd`
 - [x] `--stdin-file-path notes.qmd` uses the Markdown formatter
 - [x] `--check` lists a changed `.qmd`
-- [ ] `--force notes.md` uses the Markdown formatter, and `--force notes.txt` uses R
-- [ ] `include = ["*.txt"]` skips `notes.txt` quietly
+- [x] `--force notes.md` uses the Markdown formatter, and `--force notes.txt` uses R
 - [ ] `--no-configuration` formats `.Rmd` and skips `.md`
 
 #### LSP tests

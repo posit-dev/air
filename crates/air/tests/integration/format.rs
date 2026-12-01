@@ -1365,3 +1365,59 @@ fn test_force_overrides_default_excludes_with_stdin_check() -> anyhow::Result<()
 
     Ok(())
 }
+
+#[test]
+fn test_force_formats_md_with_markdown_formatter() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    // Not in `default_include` by default, but with `--force` it is still
+    // recognized as markdown due to `SourceLanguage`'s fixed set of known
+    // languages
+    let md_path = "notes.md";
+    let md_contents = "# Title\n\n```{r}\n1+1\n```\n";
+    std::fs::write(directory.join(md_path), md_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(md_path)
+        .arg("--force")
+        .run();
+
+    assert!(output.status.success());
+
+    assert_eq!(
+        "# Title\n\n```{r}\n1 + 1\n```\n",
+        std::fs::read_to_string(directory.join(md_path))?
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_force_formats_unknown_file_as_r() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    // Because what else could we do??
+    let txt_path = "notes.txt";
+    let txt_contents = "1+1";
+    std::fs::write(directory.join(txt_path), txt_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(txt_path)
+        .arg("--force")
+        .run();
+
+    assert!(output.status.success());
+
+    assert_eq!(
+        "1 + 1\n",
+        std::fs::read_to_string(directory.join(txt_path))?
+    );
+
+    Ok(())
+}
