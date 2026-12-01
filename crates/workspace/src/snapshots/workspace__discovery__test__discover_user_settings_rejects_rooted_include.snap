@@ -1,0 +1,8 @@
+---
+source: crates/workspace/src/discovery.rs
+expression: error
+---
+Failed to parse [AIR_TOML]:
+Pattern `R/**/*.[Rr]` must be unrooted. It is currently a rooted pattern implying `{root}/R/**/*.[Rr]`.
+- Unrooted patterns start with `**/` and match at any depth. For convenience, simple patterns like `foo.R` and `folder/` are also considered to be unrooted.
+- Rooted patterns contain a leading or interior `/`, like `/foo.R` or `R/foo.R`, and imply `{root}/foo.R` or `{root}/R/foo.R`, which can't be resolved by a user level `air.toml`.

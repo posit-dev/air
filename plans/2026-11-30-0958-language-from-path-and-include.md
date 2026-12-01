@@ -126,7 +126,7 @@ language is carried all the way to the formatter.
 - [ ] Test that built-in include patterns only match files `from_path()` knows
 - [x] Make `test_doublestar_default_patterns` actually run, in both default pattern files
 - [ ] `test_include_everything_allows_non_r_files`: rename `test_qmd`, assert the language is R
-- [ ] User-level `air.toml` rejects a rooted `include` (and document this?)
+- [x] User-level `air.toml` rejects a rooted `include` (and document this?)
 - [ ] `discovery.rs` test: `.github/` named directly finds `script.R` inside it
 
 #### CLI tests

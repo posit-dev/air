@@ -90,7 +90,7 @@ A user level `air.toml` takes precedence over IDE settings when [IDE settings sy
 
 #### Unrooted patterns {#configuration-unrooted-patterns}
 
-Because user level `air.toml`s exist in a directory outside of your project's tree, any `exclude` patterns you provide must be *unrooted*:
+Because user level `air.toml`s exist in a directory outside of your project's tree, any `exclude` or `include` patterns you provide must be *unrooted*:
 
 -   An *unrooted* pattern is one that begins with `**/`, which matches the pattern at any depth.
     Additionally, for convenience, simple patterns such as `file.R` and `folder/` are internally treated as their explicitly unrooted equivalents of `**/file.R` and `**/folder/`.

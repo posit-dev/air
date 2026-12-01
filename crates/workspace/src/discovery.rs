@@ -135,8 +135,8 @@ pub fn discover_settings<P: AsRef<Path>>(
 /// failure, like [discover_settings()].
 ///
 /// The user level config has no project directory to root against, so its `exclude`
-/// patterns are parsed as unrooted (a `root` of `None`), and a rooted pattern is a
-/// propagated error.
+/// and `include` patterns are parsed as unrooted (a `root` of `None`), and a rooted
+/// pattern is a propagated error.
 pub fn discover_user_settings() -> Result<Option<Settings>, DiscoverSettingsError> {
     let Some(directory) = user_config_directory() else {
         return Ok(None);
@@ -2040,6 +2040,26 @@ ignore/
         unsafe { set_user_config_directory_env_var(tempdir) };
 
         // Scrub the tempdir path so the snapshot is stable across machines
+        let error = discover_user_settings().unwrap_err().to_string();
+        let error = error.replace(air_toml.to_str().unwrap(), "[AIR_TOML]");
+        insta::assert_snapshot!(error);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_discover_user_settings_rejects_rooted_include() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        let directory = tempdir.join("air");
+        std::fs::create_dir(&directory)?;
+
+        let air_toml = directory.join("air.toml");
+        std::fs::write(&air_toml, "[format]\ninclude = [\"R/**/*.[Rr]\"]\n")?;
+
+        unsafe { set_user_config_directory_env_var(tempdir) };
+
         let error = discover_user_settings().unwrap_err().to_string();
         let error = error.replace(air_toml.to_str().unwrap(), "[AIR_TOML]");
         insta::assert_snapshot!(error);
