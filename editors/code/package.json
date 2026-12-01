@@ -48,15 +48,15 @@
 				"extensions": [
 					".R",
 					".r",
-					".Rprofile",
-					".rprofile"
+					".Rprofile"
 				],
 				"aliases": [
 					"R",
 					"r"
 				],
 				"filenames": [
-					"NAMESPACE"
+					"NAMESPACE",
+					"Rprofile.site"
 				]
 			}
 		],
