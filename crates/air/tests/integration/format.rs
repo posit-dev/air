@@ -1200,6 +1200,30 @@ exclude = ["test.R"]
 }
 
 #[test]
+fn test_stdin_qmd_uses_markdown_formatter() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let qmd_path = "notes.qmd";
+    let qmd_contents = "# Title\n\n```{r}\n1+1\n```\n";
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .arg("format")
+            .arg("--stdin-file-path")
+            .arg(qmd_path)
+            .run_with_stdin(qmd_contents.to_string())
+            .remove_arguments()
+    );
+
+    Ok(())
+}
+
+#[test]
 fn test_force_overrides_default_excludes_with_paths_write() -> anyhow::Result<()> {
     let directory = TempDir::new()?;
     let directory = directory.path();

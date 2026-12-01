@@ -132,7 +132,7 @@ language is carried all the way to the formatter.
 
 - [x] `.Rmd` and `.qmd` are formatted by default, and `.md` is skipped
 - [x] `include = ["*.md"]` formats `.md`, and `exclude = ["*.qmd"]` skips `.qmd`
-- [ ] `--stdin-file-path notes.qmd` uses the Markdown formatter
+- [x] `--stdin-file-path notes.qmd` uses the Markdown formatter
 - [ ] `--check` lists a changed `.qmd`
 - [ ] `air format .` skips `tests/testthat/_snaps/*.R`
 - [ ] `air format . --force` doesn't touch files in `.git/`
