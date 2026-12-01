@@ -130,7 +130,7 @@ language is carried all the way to the formatter.
 
 #### CLI tests
 
-- [ ] `.Rmd` and `.qmd` are formatted by default, and `.md` is skipped
+- [x] `.Rmd` and `.qmd` are formatted by default, and `.md` is skipped
 - [ ] `include = ["*.md"]` formats `.md`, and `exclude = ["*.qmd"]` skips `.qmd`
 - [ ] `default-include = false` with `include = ["R/**/*.[Rr]"]` formats only `R/`
 - [ ] `air format .` finds `Rprofile.site`, but not files in `.quarto/`
