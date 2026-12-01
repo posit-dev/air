@@ -1902,6 +1902,39 @@ exclude = ["exclude/"]
     }
 
     #[test]
+    fn test_directly_supplied_hidden_directory_is_discovered() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        // `builder.hidden(true)` allows directly supplied hidden directories to
+        // be walked. We now use `builder.hidden(false)`, but we purposefully
+        // retain this behavior.
+        let github = tempdir.join(".github");
+        std::fs::create_dir(&github)?;
+
+        let script = github.join("script.R");
+        std::fs::write(&script, b"")?;
+
+        let resolver = PathResolver::new();
+        let default_settings = Settings::default();
+        let mut files = discover_files(
+            &[&github],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), script);
+        assert_eq!(file.source_language(), SourceLanguage::R);
+
+        Ok(())
+    }
+
+    #[test]
     fn test_gitignore() -> anyhow::Result<()> {
         let tempdir = TempDir::new()?;
         let tempdir = tempdir.path();
