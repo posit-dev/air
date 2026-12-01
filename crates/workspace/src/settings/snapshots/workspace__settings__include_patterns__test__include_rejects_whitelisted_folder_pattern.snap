@@ -1,0 +1,5 @@
+---
+source: crates/workspace/src/settings/include_patterns.rs
+expression: error
+---
+Pattern `!R/` must target files to `include`. It is currently a pattern targeting a folder.

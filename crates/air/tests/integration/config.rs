@@ -301,6 +301,31 @@ fn test_project_air_toml_type_error() -> anyhow::Result<()> {
 }
 
 #[test]
+fn test_project_air_toml_directory_include_is_a_hard_error() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+    std::fs::write(directory.join("air.toml"), "[format]\ninclude = [\"R/\"]\n")?;
+    std::fs::create_dir(directory.join("R"))?;
+    std::fs::write(directory.join("R").join("test.R"), "1+1")?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(".")
+            .arg("--no-color")
+            .run()
+    );
+
+    assert_eq!(
+        std::fs::read_to_string(directory.join("R").join("test.R"))?,
+        "1+1"
+    );
+
+    Ok(())
+}
+
+#[test]
 fn test_project_air_toml_error_spanning_line_ending() -> anyhow::Result<()> {
     let directory = TempDir::new()?;
     let directory = directory.path();

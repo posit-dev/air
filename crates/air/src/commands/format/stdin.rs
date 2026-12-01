@@ -227,12 +227,11 @@ fn discover_stdin<P: AsRef<Path>>(
 
     match include {
         discovery::Include::Matched => {
-            // `default_include` must include it.
+            // `include` or `default_include` must include it.
             // No need for `IS_DIRECTORY` since includes are only applicable for files.
-            //
-            // TODO!: Tweak for `include` as well
             let Some(glob) = workspace::discovery::any_include_matched_path(
                 path,
+                settings.format.include.as_ref(),
                 settings.format.default_include.as_ref(),
             ) else {
                 tracing::trace!(
@@ -242,11 +241,10 @@ fn discover_stdin<P: AsRef<Path>>(
                 return None;
             };
 
-            // Files that pass the `default_include` check must also map to
-            // a recognizable language (R or Markdown) within our hardcoded
-            // list. For example, this rejects `include = ["*.txt"]`.
-            //
-            // TODO!: Return `source_language` directly
+            // Files that pass the `include` and `default_include` check
+            // must also map to a recognizable language (R or Markdown)
+            // within our hardcoded list. For example, this check rejects
+            // `include = ["*.txt"]`.
             let Some(source_language) = SourceLanguage::from_path(path) else {
                 tracing::trace!(
                     "Excluded due to unknown language despite '{glob}': {path}",

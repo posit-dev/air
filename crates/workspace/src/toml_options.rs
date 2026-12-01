@@ -198,16 +198,8 @@ pub struct FormatTomlOptions {
     /// `default-include`. Use this option to supply an additional list of
     /// include patterns.
     ///
-    /// This option is rarely needed, but can be useful in a few cases:
-    ///
-    /// - If you set `default-include: false`, then `include` can be used to
-    ///   fully customize the set of files and folders that Air formats. Note
-    ///   that if you just want to avoid a file or two, `exclude` is a better
-    ///   option to use.
-    ///
-    /// - If you'd like to format R code chunks within `.md` files in addition
-    ///   to the default of `.Rmd` and `.qmd`, then you can use `include = [
-    ///   "*.md" ]`.
+    /// Importantly, an `include` is only allowed to match files, never folders.
+    /// For example, use `R/*.R` or `testthat/**/*.R`, not `R/` or `testthat/`.
     ///
     /// Note that files matched by an `include` must still match a fixed set of
     /// file names and file extensions that Air knows how to handle, otherwise
@@ -224,6 +216,16 @@ pub struct FormatTomlOptions {
     ///   - `*.[qQ]md`
     ///
     /// See `exclude` for the format of the patterns you can provide.
+    ///
+    /// This option is rarely needed, but can be useful in a few cases:
+    ///
+    /// - If you set `default-include: false`, then `include` can be used to
+    ///   fully customize the set of files that Air formats. Note that if you
+    ///   just want to avoid a file or two, `exclude` is a better option to use.
+    ///
+    /// - If you'd like to format R code chunks within `.md` files in addition
+    ///   to the default of `.Rmd` and `.qmd`, then you can use `include = [
+    ///   "*.md" ]`.
     pub include: Option<Vec<String>>,
 
     /// # Whether or not to use default include patterns
@@ -234,6 +236,8 @@ pub struct FormatTomlOptions {
     ///
     /// The default set of include patterns are:
     /// - `*.[Rr]`
+    /// - `.Rprofile`
+    /// - `Rprofile.site`
     /// - `*.[Rr]md`
     /// - `*.[Qq]md`
     ///

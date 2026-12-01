@@ -20,6 +20,7 @@ use crate::resolve::PathResolver;
 use crate::settings::DefaultExcludePatterns;
 use crate::settings::DefaultIncludePatterns;
 use crate::settings::ExcludePatterns;
+use crate::settings::IncludePatterns;
 use crate::settings::Settings;
 use crate::source_language::SourceLanguage;
 use crate::toml::ParseTomlError;
@@ -460,13 +461,14 @@ impl FilesVisitor<'_> {
         // Now handle files
         match self.state.include {
             Include::Matched => {
-                // Files that haven't been excluded are only included if they match a
-                // `default_include` pattern, even if they are directly supplied by the user!
-                //
-                // TODO!: Tweak for `include` as well
-                let Some(glob) =
-                    any_include_matched_path(path, settings.format.default_include.as_ref())
-                else {
+                // Files that haven't been excluded are only included if they
+                // match an `include` or `default_include` pattern, even if they
+                // are directly supplied by the user!
+                let Some(glob) = any_include_matched_path(
+                    path,
+                    settings.format.include.as_ref(),
+                    settings.format.default_include.as_ref(),
+                ) else {
                     tracing::trace!(
                         "Excluded due to not matching an include: {path}",
                         path = path.display()
@@ -474,9 +476,10 @@ impl FilesVisitor<'_> {
                     return ignore::WalkState::Continue;
                 };
 
-                // Files that pass the `default_include` check must also map to
-                // a recognizable language (R or Markdown) within our hardcoded
-                // list. For example, this rejects `include = ["*.txt"]`.
+                // Files that pass the `include` and `default_include` check
+                // must also map to a recognizable language (R or Markdown)
+                // within our hardcoded list. For example, this check rejects
+                // `include = ["*.txt"]`.
                 let Some(source_language) = SourceLanguage::from_path(path) else {
                     tracing::trace!(
                         "Excluded due to unknown language despite '{glob}': {path}",
@@ -589,17 +592,37 @@ pub fn any_exclude_matched_path_or_any_parents<'patterns, P: AsRef<Path>>(
 
 /// Returns the glob that matches this `path`, or `None` if no glob matches
 ///
-/// Includes are only about files, so this is only ever called on a file and never a
+/// Includes are ONLY about files, so this is only ever called on a file and never a
 /// directory
-pub fn any_include_matched_path<P: AsRef<Path>>(
+///
+/// Importantly, an `include` is only allowed to be a pattern that matches a
+/// file, such as `R/*.R`, not `R/`. If it was `R/` and we used
+/// `matched_path_or_any_parents()`, it would match everything under `R/`,
+/// including files that Air can't format, and we'd have to rely on the
+/// `SourceLanguage` check to throw those out. But this is pretty gross and
+/// misleading and can result in some surprises! This behavior matches ruff,
+/// where `exclude` can match folders but `include` only matches files. For this
+/// reason, we can also use the cheaper `matched()`.
+pub fn any_include_matched_path<'patterns, P: AsRef<Path>>(
     path: P,
-    default_include: Option<&DefaultIncludePatterns>,
-) -> Option<&Glob> {
+    include: Option<&'patterns IncludePatterns>,
+    default_include: Option<&'patterns DefaultIncludePatterns>,
+) -> Option<&'patterns Glob> {
     const IS_DIRECTORY: bool = false;
 
     let path = path.as_ref();
 
-    default_include.and_then(|default_include| default_include.matched(path, IS_DIRECTORY))
+    if let Some(glob) = include.and_then(|include| include.matched(path, IS_DIRECTORY)) {
+        return Some(glob);
+    }
+
+    if let Some(glob) =
+        default_include.and_then(|default_include| default_include.matched(path, IS_DIRECTORY))
+    {
+        return Some(glob);
+    }
+
+    None
 }
 
 #[cfg(test)]

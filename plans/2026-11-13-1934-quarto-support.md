@@ -72,6 +72,8 @@ document as R. The next step is to use the extension map in the CLI, then in the
 
 - [ ] Test bulleted list GFM support
 
+- [x] Test `include` matching folder with air integration test
+
 ## Details
 
 ### What the formatter already does
