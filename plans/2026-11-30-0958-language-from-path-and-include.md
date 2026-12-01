@@ -112,7 +112,7 @@ language is carried all the way to the formatter.
 - [x] Format Markdown documents with Air's settings only, ignoring the editor's indent
 - [x] Remove the indent TODO in `document_formatting_markdown()`
 - [x] LSP test: `.qmd`, no `air.toml`, editor tab size 4, R chunk indented with 2
-- [ ] Make the VS Code `documentSelector` list every known kind, and drop the `.Rprofile` TODO
+- [x] Make the VS Code `documentSelector` list every known kind, and drop the `.Rprofile` TODO
 - [ ] Confirm the project setup command needs no change now that Quarto is on by default
 - [ ] LSP tests: excluded `.md`, included `.md`, `.Rprofile`, and an included unknown file
 - [ ] Give unsaved tabs and notebook cells a stand-in path, like `untitled.md`

@@ -199,6 +199,10 @@ export class Lsp {
 		let clientOptions: lc.LanguageClientOptions = {
 			// Each `language` here maps to a `LanguageId` in
 			// `crates/lsp/src/language.rs`
+			//
+			// Each `pattern` here maps to a fixed file name or file extension
+			// accepted by `SourceLanguage` in
+			// `crates/workspace/src/source_language.rs`.
 			documentSelector: [
 				// Untitled documents. These have no path, so the language name
 				// is all we can use to route to the correct formatter.
@@ -215,9 +219,8 @@ export class Lsp {
 
 				// R files on disk
 				{ scheme: "file", pattern: "**/*.[Rr]" },
-				// TODO!: Fix this more completely (needs CLI support too, and
-				// `ExtensionMapping` doesn't detect it)
 				{ scheme: "file", pattern: "**/.Rprofile" },
+				{ scheme: "file", pattern: "**/Rprofile.site" },
 
 				// Markdown files on disk
 				{ scheme: "file", pattern: "**/*.md" },
