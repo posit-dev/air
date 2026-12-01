@@ -118,7 +118,6 @@ language is carried all the way to the formatter.
 - [ ] Look up settings and run the include check on that same stand-in path
 - [ ] LSP tests: untitled `markdown` skipped by default, formatted with `include = ["*.md"]`
 - [ ] Drop `onLanguage:markdown` from the VS Code `activationEvents`
-- [ ] Stop View Syntax Tree and View Format Tree parsing Markdown documents as R
 
 #### Core tests
 
@@ -126,7 +125,7 @@ language is carried all the way to the formatter.
 - [ ] `discovery.rs` tests for `default-include: false`
 - [ ] Test that built-in include patterns only match files `from_path()` knows
 - [ ] `source_language.rs` test: a file named just `.md` is unknown
-- [ ] Make `test_doublestar_default_patterns` actually run, in both default pattern files
+- [x] Make `test_doublestar_default_patterns` actually run, in both default pattern files
 - [ ] `test_include_everything_allows_non_r_files`: rename `test_qmd`, assert the language is R
 - [ ] User-level `air.toml` rejects a rooted `include` (and document this?)
 - [ ] Make snapshots show a missing final newline again, then re-accept them

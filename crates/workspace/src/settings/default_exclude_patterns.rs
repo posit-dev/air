@@ -71,9 +71,12 @@ mod test {
 
     #[test]
     fn test_doublestar_default_patterns() {
-        let _ = DEFAULT_EXCLUDE_PATTERN_NAMES
-            .iter()
-            .map(|pattern| assert!(pattern.starts_with("**/")));
+        for pattern in DEFAULT_EXCLUDE_PATTERN_NAMES {
+            assert!(
+                pattern.starts_with("**/"),
+                "Default exclude pattern `{pattern}` must start with `**/`"
+            );
+        }
     }
 
     #[test]
