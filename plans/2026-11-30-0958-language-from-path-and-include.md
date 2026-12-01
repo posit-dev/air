@@ -110,7 +110,7 @@ language is carried all the way to the formatter.
 #### Features
 
 - [ ] Support `fmt: skip` or `fmt: off/on` html comments
-- [ ] Investigate what needs to change for the Zed extension if anything
+- [x] Investigate what needs to change for the Zed extension if anything
 
 #### Editor
 
@@ -152,7 +152,7 @@ language is carried all the way to the formatter.
 - [ ] Rewrite "Settings and the command line" in the Quarto plan, and drop its stale items
 - [ ] `docs/editor-vscode.qmd`: `[quarto]` uses `Posit.air-vscode`, not `quarto.quarto`
 - [ ] `docs/editor-vscode.qmd`: how to set Air as `[markdown]` formatter with `include = ["*.md"]`
-- [ ] Neovim, Helix, Emacs, Zed docs: send Markdown and Quarto file types to Air
+- [ ] Neovim, Helix, Emacs docs: send Markdown and Quarto file types to Air
 - [ ] Decide whether `plans/` stays on the branch at merge
 
 ## Details
