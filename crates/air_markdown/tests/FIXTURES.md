@@ -58,6 +58,26 @@ pinned Biome revision with initial frontmatter enabled and GFM and MDX disabled.
 | Initial YAML containing Quarto settings and an embedded fence example | `frontmatter.md` |
 | Line blocks, example lists, task lists | `line_blocks_and_lists.md` |
 
+## Task lists
+
+GFM is disabled, so Biome reads `- [ ]` and `- [x]` as ordinary list items whose text starts
+with `[ ]`. The checkbox never changes the body prefix, which still comes from the list marker
+alone. The 11 `specs/containers/task_list_*.md` inputs put an R chunk inside a task item.
+
+| Task list case | Active input under `specs/containers/` |
+| --- | --- |
+| Unchecked item with a continuation chunk | `task_list_continuation.md` |
+| Checked item | `task_list_checked.md` |
+| Chunk directly under the item text, without a blank line | `task_list_no_blank_line.md` |
+| `*` marker | `task_list_star_marker.md` |
+| `+` marker | `task_list_plus_marker.md` |
+| Ordered marker with a three-space prefix | `task_list_ordered.md` |
+| Nested task list with a four-space prefix | `task_list_nested.md` |
+| Quoted task list with a shortened blank prefix | `task_list_quoted.md` |
+| Two task items, each with a chunk | `task_list_between_items.md` |
+| Leading `#\|` cell options | `task_list_options.md` |
+| Fence after the checkbox on the marker line is prose, so it is preserved | `task_list_fence_on_marker_line.md` |
+
 Three additional inputs under `failing/quarto/` preserve wanted output rather than accepting
 the missed chunks in a passing snapshot:
 

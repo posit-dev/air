@@ -1,0 +1,30 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+assertion_line: 171
+info: containers/task_list_fence_on_marker_line.md
+---
+
+# Input
+
+````md
+<!--
+Not seen as a code block, so stays as is
+-->
+
+- [ ] ```{r}
+  x<-read.csv("data.csv")
+  ```
+````
+
+
+# Output
+
+````md
+<!--
+Not seen as a code block, so stays as is
+-->
+
+- [ ] ```{r}
+  x<-read.csv("data.csv")
+  ```
+````

@@ -1,0 +1,38 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+assertion_line: 171
+info: containers/task_list_between_items.md
+---
+
+# Input
+
+````md
+- [x] Load the data
+
+  ```{r}
+  x<-read.csv("data.csv")
+  ```
+
+- [ ] Fit the model
+
+  ```{r}
+  fit<-lm(y~x,data=x)
+  ```
+````
+
+
+# Output
+
+````md
+- [x] Load the data
+
+  ```{r}
+  x <- read.csv("data.csv")
+  ```
+
+- [ ] Fit the model
+
+  ```{r}
+  fit <- lm(y ~ x, data = x)
+  ```
+````

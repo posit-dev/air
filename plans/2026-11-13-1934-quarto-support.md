@@ -68,7 +68,7 @@ document as R. The next step is to use the extension map in the CLI, then in the
 
 - [ ] Support `fmt: skip` or `fmt: off/on` html comments
 
-- [ ] Test bulleted list GFM support
+- [x] Test bulleted list GFM support
 
 - [x] Test `include` matching folder with air integration test
 

@@ -97,7 +97,7 @@ unsupported cases remain under `tests/failing/` until support is reviewed and ve
 
 Each input under `tests/specs/` has a neighboring `.md.snap` showing the full input and output.
 The [fixture map](tests/FIXTURES.md) accounts for the original and conversion investigations.
-There are 163 active inputs under `tests/specs/` and 26 inactive inputs under `tests/failing/`.
+There are 174 active inputs under `tests/specs/` and 26 inactive inputs under `tests/failing/`.
 The [Quarto feature checks](tests/FIXTURES.md#quarto-feature-checks) cover 23 working documents
 and three additional examples where HTML or a referenced footnote hides an R chunk.
 The runner formats each file exactly as read, then checks that formatting the result again

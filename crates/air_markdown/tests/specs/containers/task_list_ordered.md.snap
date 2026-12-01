@@ -1,0 +1,26 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+assertion_line: 171
+info: containers/task_list_ordered.md
+---
+
+# Input
+
+````md
+1. [ ] Load the data
+
+   ```{r}
+   x<-read.csv("data.csv")
+   ```
+````
+
+
+# Output
+
+````md
+1. [ ] Load the data
+
+   ```{r}
+   x <- read.csv("data.csv")
+   ```
+````
