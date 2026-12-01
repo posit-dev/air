@@ -1,0 +1,20 @@
+---
+source: crates/air/tests/integration/format.rs
+expression: "Command::new(binary_path()).current_dir(directory).arg(\"format\").arg(\".\").arg(\"--check\").arg(\"--no-color\").run()"
+---
+
+success: false
+exit_code: 1
+----- stdout -----
+
+----- stderr -----
+format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × 1 file would be reformatted.
+  
+  - notes.qmd
+  
+
+
+----- args -----
+format . --check --no-color

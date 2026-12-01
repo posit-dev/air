@@ -133,7 +133,7 @@ language is carried all the way to the formatter.
 - [x] `.Rmd` and `.qmd` are formatted by default, and `.md` is skipped
 - [x] `include = ["*.md"]` formats `.md`, and `exclude = ["*.qmd"]` skips `.qmd`
 - [x] `--stdin-file-path notes.qmd` uses the Markdown formatter
-- [ ] `--check` lists a changed `.qmd`
+- [x] `--check` lists a changed `.qmd`
 - [ ] `--force notes.md` uses the Markdown formatter, and `--force notes.txt` uses R
 - [ ] `include = ["*.txt"]` skips `notes.txt` quietly
 - [ ] `--no-configuration` formats `.Rmd` and skips `.md`

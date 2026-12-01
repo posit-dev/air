@@ -504,6 +504,26 @@ fn test_check_reformatted_files_are_sorted_by_path() -> anyhow::Result<()> {
 }
 
 #[test]
+fn test_check_lists_reformatted_qmd() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    std::fs::write(directory.join("notes.qmd"), "# Title\n\n```{r}\n1+1\n```\n")?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(".")
+            .arg("--check")
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
 fn test_no_color_when_stderr_is_not_a_terminal() -> anyhow::Result<()> {
     let directory = TempDir::new()?;
     let directory = directory.path();
