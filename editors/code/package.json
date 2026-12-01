@@ -27,7 +27,6 @@
 	"icon": "air.png",
 	"activationEvents": [
 		"onLanguage:r",
-		"onLanguage:markdown",
 		"onLanguage:quarto",
 		"workspaceContains:*.r",
 		"workspaceContains:*.R",
