@@ -1165,11 +1165,11 @@ exclude = ["exclude/"]
         let tempdir = TempDir::new()?;
         let tempdir = tempdir.path();
 
-        let test_qmd = tempdir.join("test.txt");
-        std::fs::write(&test_qmd, b"")?;
+        let test_txt = tempdir.join("test.txt");
+        std::fs::write(&test_txt, b"")?;
 
         // `.txt` is not part of default includes, but `Include::Everything` bypasses that
-        let start = &[&test_qmd];
+        let start = &[&test_txt];
         let resolver = PathResolver::new();
         let default_settings = Settings::default();
         let mut files = discover_files(
@@ -1180,8 +1180,11 @@ exclude = ["exclude/"]
             Exclude::Matched,
             Include::Everything,
         );
+
         assert_eq!(files.len(), 1);
-        assert_eq!(files.pop().unwrap().unwrap().path(), test_qmd);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), test_txt);
+        assert_eq!(file.source_language(), SourceLanguage::R);
 
         Ok(())
     }
