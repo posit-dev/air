@@ -113,7 +113,7 @@ language is carried all the way to the formatter.
 - [x] Remove the indent TODO in `document_formatting_markdown()`
 - [x] LSP test: `.qmd`, no `air.toml`, editor tab size 4, R chunk indented with 2
 - [x] Make the VS Code `documentSelector` list every known kind, and drop the `.Rprofile` TODO
-- [ ] Confirm the project setup command needs no change now that Quarto is on by default
+- [x] Confirm the project setup command needs no change now that Quarto is on by default
 - [ ] LSP tests: excluded `.md`, included `.md`, `.Rprofile`, and an included unknown file
 - [ ] Give unsaved tabs and notebook cells a stand-in path, like `untitled.md`
 - [ ] Look up settings and run the include check on that same stand-in path
@@ -125,6 +125,7 @@ language is carried all the way to the formatter.
 - [ ] List the built-in include and exclude patterns in those docs
 - [ ] CHANGELOG: Quarto/R Markdown on by default, `.md` opt-in, `.Rprofile`, `_snaps/`
 - [ ] Rewrite "Settings and the command line" in the Quarto plan, and drop its stale items
+- [ ] `docs/editor-vscode.qmd`: `[quarto]` uses `Posit.air-vscode`, not `quarto.quarto`
 
 ## Details
 
