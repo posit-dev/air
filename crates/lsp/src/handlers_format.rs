@@ -102,13 +102,13 @@ fn document_formatting_markdown(
     doc: &Document,
     workspace_settings: WorkspaceSettings,
 ) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
-    // TODO!: A bit of a code smell. I'm not sure we want the editor's markdown
-    // document indent width to ever affect code blocks. Currently it can't
-    // actually happen because `markdown = true` must be turned on in an
-    // `air.toml`, implying one exists, and meaning we never fall back to the
-    // editor settings. But it still seems a bit strange and needs some
-    // thinking!
-    let format_options = workspace_settings.to_format_options(&doc.contents, &doc.settings);
+    // Note that we do not merge in document settings for markdown blocks. The
+    // document settings are for the markdown file itself, and don't really
+    // apply to the R code within the code blocks.
+    let format_options = workspace_settings
+        .settings()
+        .format
+        .to_format_options(&doc.contents);
 
     let formatted = air_markdown::format_source(&doc.contents, format_options);
 
@@ -945,6 +945,48 @@ b
         doc.settings.indent_style = Some(settings::IndentStyle::Tab);
         let output_tab = client.format_document(&doc, FileName::Random).await;
         insta::assert_snapshot!(output_tab);
+    }
+
+    #[tokio::test]
+    async fn test_format_markdown_ignores_indent_options() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        let url = Url::from_file_path(tempdir.join("analysis.qmd")).unwrap();
+
+        let mut doc = Document::doodle_with_language(
+            "```{r}
+if (x) {
+y
+}
+```
+",
+            LanguageId::Quarto,
+        );
+
+        let expect = "```{r}
+if (x) {
+  y
+}
+```
+";
+
+        // Ignores document settings even when there isn't an `air.toml`. These
+        // settings are really only for the markdown document itself, not
+        // embedded code blocks.
+        doc.settings.indent_width = Some(settings::IndentWidth::try_from(4_u8).unwrap());
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+        assert_eq!(output, expect);
+
+        doc.settings.indent_style = Some(settings::IndentStyle::Tab);
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+        assert_eq!(output, expect);
     }
 
     #[tokio::test]

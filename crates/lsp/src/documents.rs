@@ -78,9 +78,14 @@ impl Document {
         self.language_id
     }
 
-    /// For unit tests
+    #[cfg(test)]
     pub fn doodle(contents: &str) -> Self {
-        Self::new(contents.into(), None, LanguageId::R, PositionEncoding::Utf8)
+        Self::doodle_with_language(contents, LanguageId::R)
+    }
+
+    #[cfg(test)]
+    pub fn doodle_with_language(contents: &str, language_id: LanguageId) -> Self {
+        Self::new(contents.into(), None, language_id, PositionEncoding::Utf8)
     }
 
     #[cfg(test)]
