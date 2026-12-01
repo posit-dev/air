@@ -135,7 +135,7 @@ language is carried all the way to the formatter.
 - [x] `--stdin-file-path notes.qmd` uses the Markdown formatter
 - [x] `--check` lists a changed `.qmd`
 - [x] `--force notes.md` uses the Markdown formatter, and `--force notes.txt` uses R
-- [ ] `--no-configuration` formats `.Rmd` and skips `.md`
+- [x] `--no-configuration` formats `.Rmd` and skips `.md`
 
 #### LSP tests
 

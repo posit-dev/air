@@ -443,3 +443,41 @@ fn test_no_configuration_applies_to_stdin() -> anyhow::Result<()> {
 
     Ok(())
 }
+
+#[test]
+fn test_no_configuration_formats_rmd_and_skips_md() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    // This gets bypassed
+    std::fs::write(
+        directory.join("air.toml"),
+        "[format]\ninclude = [\"*.md\"]\nexclude = [\"*.Rmd\"]\n",
+    )?;
+
+    let contents = "# Title\n\n```{r}\n1+1\n```\n";
+
+    let rmd_path = "test.Rmd";
+    let md_path = "test.md";
+    std::fs::write(directory.join(rmd_path), contents)?;
+    std::fs::write(directory.join(md_path), contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .arg("--no-configuration")
+        .run();
+
+    assert!(output.status.success());
+
+    // Rmd is formatted
+    assert_eq!(
+        std::fs::read_to_string(directory.join(rmd_path))?,
+        "# Title\n\n```{r}\n1 + 1\n```\n"
+    );
+    // Md is not
+    assert_eq!(std::fs::read_to_string(directory.join(md_path))?, contents);
+
+    Ok(())
+}
