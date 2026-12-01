@@ -41,6 +41,43 @@ suite("Format Test Suite", () => {
 		});
 	});
 
+	test("Format `.Rprofile` as an R document", async () => {
+		await withFileEditor(snapshotPath(".Rprofile"), async (editor, doc) => {
+			assert.strictEqual(doc.languageId, "r");
+
+			const old = doc.getText();
+
+			await stripWhitespace(editor, doc);
+
+			await vscode.commands.executeCommand(
+				"editor.action.formatDocument",
+			);
+			await doc.save();
+
+			assert.strictEqual(doc.getText(), old);
+		});
+	});
+
+	test("Format `Rprofile.site` as an R document", async () => {
+		await withFileEditor(
+			snapshotPath("Rprofile.site"),
+			async (editor, doc) => {
+				assert.strictEqual(doc.languageId, "r");
+
+				const old = doc.getText();
+
+				await stripWhitespace(editor, doc);
+
+				await vscode.commands.executeCommand(
+					"editor.action.formatDocument",
+				);
+				await doc.save();
+
+				assert.strictEqual(doc.getText(), old);
+			},
+		);
+	});
+
 	test("Format document with backward propagation of settings", async () => {
 		const toml = `
 [format]
