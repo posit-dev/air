@@ -5,11 +5,15 @@ use crate::file_patterns::UnrootedFilePatterns;
 
 /// The set of default include patterns
 ///
-/// R, RMarkdown, and Quarto files with any filename at any depth
-///
 /// See `DEFAULT_EXCLUDE_PATTERN_NAMES` for details on the exact structure of what can
 /// be supplied here.
-static DEFAULT_INCLUDE_PATTERN_NAMES: &[&str] = &["**/*.[Rr]", "**/*.[Rr]md", "**/*.[Qq]md"];
+static DEFAULT_INCLUDE_PATTERN_NAMES: &[&str] = &[
+    "**/*.[Rr]",
+    "**/.Rprofile",
+    "**/Rprofile.site",
+    "**/*.[Rr]md",
+    "**/*.[Qq]md",
+];
 
 static DEFAULT_INCLUDE_PATTERNS: LazyLock<UnrootedFilePatterns> = LazyLock::new(|| {
     UnrootedFilePatterns::try_from_iter(DEFAULT_INCLUDE_PATTERN_NAMES.iter().copied())
@@ -63,6 +67,18 @@ mod test {
 
         assert!(default_patterns.matched("cpp11.r", false).is_some());
         assert!(default_patterns.matched("foo/cpp11.r", false).is_some());
+
+        // .Rprofile
+        assert!(default_patterns.matched(".Rprofile", false).is_some());
+        assert!(default_patterns.matched("foo/.Rprofile", false).is_some());
+
+        // Rprofile.site
+        assert!(default_patterns.matched("Rprofile.site", false).is_some());
+        assert!(
+            default_patterns
+                .matched("foo/Rprofile.site", false)
+                .is_some()
+        );
 
         // Rmd
         assert!(default_patterns.matched("README.rmd", false).is_some());

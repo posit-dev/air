@@ -90,10 +90,10 @@ language is carried all the way to the formatter.
 
 ### 6. Hidden files in the walker
 
-- [ ] Stop the walker skipping hidden entries, and skip them ourselves instead
-- [ ] Run the hidden check before the `Exclude` match, so `--force` skips them too
-- [ ] `discovery.rs` test: `.Rprofile` is found, and `.quarto/notes.qmd` and `.github/script.R` aren't
-- [ ] `discovery.rs` test: `Exclude::Nothing` + `Include::Everything` never enters `.git/`
+- [x] Stop the walker skipping hidden entries, and skip them ourselves instead
+- [x] Run the hidden check before the `Exclude` match, so `--force` skips them too
+- [x] `discovery.rs` test: `.Rprofile` is found, and `.quarto/notes.qmd` and `.github/script.R` aren't
+- [x] `discovery.rs` test: `Exclude::Nothing` + `Include::Everything` never enters `.git/`
 
 ### 7. Command line
 
@@ -237,7 +237,8 @@ entries in `visit_format()` ourselves:
 - **Hidden folders** (any name starting with `.`) are skipped. That keeps `.git/`,
   `.Rproj.user/`, `.quarto/`, and similar folders out.
 
-- **Hidden files** are skipped unless `from_path()` recognizes them.
+- **Hidden files** are skipped, except `.Rprofile`. A hidden file with a known suffix, like
+  `.scratch.R`, is still skipped.
 
 - **Only entries found while walking** (depth greater than 0) get this check. A path named
   directly on the command line is never skipped for being hidden, so `air format .Rprofile` and

@@ -163,6 +163,31 @@ default-exclude = false
 }
 
 #[test]
+fn test_rprofile_is_discovered() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let rprofile_path = ".Rprofile";
+    let rprofile_contents = "1+1";
+    std::fs::write(directory.join(rprofile_path), rprofile_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .run();
+
+    assert!(output.status.success());
+
+    assert_eq!(
+        "1 + 1\n",
+        std::fs::read_to_string(directory.join(rprofile_path))?
+    );
+
+    Ok(())
+}
+
+#[test]
 fn test_skipped_multiline_node_with_crlf_line_endings_isnt_corrupted() -> anyhow::Result<()> {
     // The `1\r\n+1` is treated as a single token, but is normalized to `1\n+1` before the
     // printer sees it, which the printer then rewrites back to `1\r\n+1` (#498).

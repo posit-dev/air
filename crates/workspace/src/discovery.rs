@@ -256,13 +256,9 @@ pub fn discover_files<P: AsRef<Path>>(
         builder.add(path);
     }
 
-    // TODO: Make these configurable options (possibly just one?)
-    // Right now we explicitly call them even though they are `true` by default
-    // to remind us to expose them.
-    //
-    // "This toggles, as a group, all the filters that are enabled by default"
-    // builder.standard_filters(true)
-    builder.hidden(true);
+    // Roughly `builder.standard_filters(true)`, but we set
+    // `builder.hidden(false)` because we want to discover `.Rprofile`s.
+    builder.hidden(false);
     builder.parents(true);
     builder.ignore(false);
     builder.git_ignore(true);
@@ -398,6 +394,24 @@ impl FilesVisitor<'_> {
         let is_directly_supplied = entry.depth() == 0;
 
         let is_directory = entry.file_type().is_none_or(|ft| ft.is_dir());
+
+        // Mock `builder.hidden(true)`, but specially allow `.Rprofile` through.
+        // The `SourceLanguage::from_path()` check later on knows to treat it as
+        // R. `builder.hidden(true)` does allow directly supplied dotted folders
+        // and files, so we only perform this check on discovered children.
+        if !is_directly_supplied && entry.file_name().as_encoded_bytes().starts_with(b".") {
+            if is_directory {
+                tracing::trace!(
+                    "Excluded due to hidden directory: {path}",
+                    path = path.display()
+                );
+                return ignore::WalkState::Skip;
+            }
+            if entry.file_name() != ".Rprofile" {
+                tracing::trace!("Excluded due to hidden file: {path}", path = path.display());
+                return ignore::WalkState::Continue;
+            }
+        }
 
         // Retrieve the settings for this `path`
         let settings = self
@@ -1195,6 +1209,95 @@ exclude = ["exclude/"]
 
         assert_eq!(files[1].path(), expect[1].path());
         assert_eq!(files[1].source_language(), expect[1].source_language());
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_hidden_rprofile_is_discovered() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        let rprofile = tempdir.join(".Rprofile");
+        std::fs::write(&rprofile, b"")?;
+
+        let resolver = PathResolver::new();
+        let default_settings = Settings::default();
+        let mut files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), rprofile.as_path());
+        assert_eq!(file.source_language(), SourceLanguage::R);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_hidden_entries_skipped_during_recursive_discovery() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(tempdir.join(".scratch.R"), b"")?;
+
+        std::fs::create_dir(tempdir.join(".quarto"))?;
+        std::fs::write(tempdir.join(".quarto").join("notes.qmd"), b"")?;
+
+        std::fs::create_dir(tempdir.join(".github"))?;
+        std::fs::write(tempdir.join(".github").join("script.R"), b"")?;
+
+        let resolver = PathResolver::new();
+        let default_settings = Settings::default();
+        let files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 0);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_hidden_entries_skipped_with_exclude_nothing_and_include_everything()
+    -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(tempdir.join(".scratch.R"), b"")?;
+
+        std::fs::create_dir(tempdir.join(".quarto"))?;
+        std::fs::write(tempdir.join(".quarto").join("notes.qmd"), b"")?;
+
+        std::fs::create_dir(tempdir.join(".github"))?;
+        std::fs::write(tempdir.join(".github").join("script.R"), b"")?;
+
+        std::fs::create_dir(tempdir.join(".git"))?;
+        std::fs::write(tempdir.join(".git").join("config"), b"")?;
+
+        let resolver = PathResolver::new();
+        let default_settings = Settings::default();
+        let files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Nothing,
+            Include::Everything,
+        );
+
+        assert_eq!(files.len(), 0);
 
         Ok(())
     }
