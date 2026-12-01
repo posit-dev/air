@@ -87,6 +87,7 @@ language is carried all the way to the formatter.
 - [x] Give it an `include` argument, and check parent folders for `include` only
 - [x] Pass `include` at all three callers: the walker, stdin, and the LSP
 - [ ] `discovery.rs` tests for `include`, folder includes, unknown files, and `--force`
+- [ ] `discovery.rs` tests for `default-include: false`
 
 ### 6. Hidden files in the walker
 
