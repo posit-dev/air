@@ -114,9 +114,6 @@ language is carried all the way to the formatter.
 
 #### Editor
 
-- [ ] Give unsaved tabs and notebook cells a stand-in path, like `untitled.md`
-- [ ] Look up settings and run the include check on that same stand-in path
-- [ ] LSP tests: untitled `markdown` skipped by default, formatted with `include = ["*.md"]`
 - [x] Drop `onLanguage:markdown` from the VS Code `activationEvents`
 
 #### Core tests
