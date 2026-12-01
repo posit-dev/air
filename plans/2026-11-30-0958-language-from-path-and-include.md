@@ -121,8 +121,8 @@ language is carried all the way to the formatter.
 
 #### Core tests
 
-- [ ] `discovery.rs` tests for `include`, unknown files, and `--force`
-- [ ] `discovery.rs` tests for `default-include: false`
+- [x] `discovery.rs` tests for `include`, unknown files, and `--force`
+- [x] `discovery.rs` tests for `default-include: false`
 - [ ] Test that built-in include patterns only match files `from_path()` knows
 - [ ] `source_language.rs` test: a file named just `.md` is unknown
 - [x] Make `test_doublestar_default_patterns` actually run, in both default pattern files

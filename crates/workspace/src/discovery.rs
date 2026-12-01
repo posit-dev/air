@@ -1258,6 +1258,558 @@ exclude = ["exclude/"]
     }
 
     #[test]
+    fn test_md_not_included_by_default_during_recursive_discovery() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(tempdir.join("README.md"), b"")?;
+
+        let resolver = PathResolver::new();
+        let default_settings = Settings::default();
+        let files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 0);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_md_not_included_by_default_when_directly_supplied() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        let readme = tempdir.join("README.md");
+        std::fs::write(&readme, b"")?;
+
+        // Must match an `include` or `default_include`, and `.md` isn't in our
+        // default set!
+        let resolver = PathResolver::new();
+        let default_settings = Settings::default();
+        let files = discover_files(
+            &[&readme],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 0);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_include_respected_during_recursive_discovery() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(tempdir.join("air.toml"), "[format]\ninclude = [\"*.md\"]\n")?;
+
+        let readme = tempdir.join("README.md");
+        std::fs::write(&readme, b"")?;
+
+        std::fs::create_dir(tempdir.join("R"))?;
+        let test_r = tempdir.join("R").join("test.R");
+        std::fs::write(&test_r, b"")?;
+
+        std::fs::create_dir(tempdir.join("docs"))?;
+        let notes = tempdir.join("docs").join("notes.md");
+        std::fs::write(&notes, b"")?;
+
+        let mut settings = discover_settings(&[tempdir])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        let mut files = files.into_iter().collect::<Result<Vec<_>, _>>()?;
+        files.sort_by(|file1, file2| file1.path().cmp(file2.path()));
+
+        assert_eq!(files.len(), 3);
+
+        assert_eq!(files[0].path(), test_r);
+        assert_eq!(files[0].source_language(), SourceLanguage::R);
+
+        assert_eq!(files[1].path(), readme);
+        assert_eq!(files[1].source_language(), SourceLanguage::Markdown);
+
+        assert_eq!(files[2].path(), notes);
+        assert_eq!(files[2].source_language(), SourceLanguage::Markdown);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_include_respected_for_directly_supplied_paths() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(tempdir.join("air.toml"), "[format]\ninclude = [\"*.md\"]\n")?;
+
+        let readme = tempdir.join("README.md");
+        std::fs::write(&readme, b"")?;
+
+        let mut settings = discover_settings(&[&readme])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let mut files = discover_files(
+            &[&readme],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), readme);
+        assert_eq!(file.source_language(), SourceLanguage::Markdown);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_include_is_rooted_at_air_toml_directory() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ninclude = [\"docs/*.md\"]\n",
+        )?;
+
+        std::fs::create_dir(tempdir.join("docs"))?;
+        let notes = tempdir.join("docs").join("notes.md");
+        std::fs::write(&notes, b"")?;
+
+        std::fs::create_dir(tempdir.join("other"))?;
+        std::fs::create_dir(tempdir.join("other").join("docs"))?;
+        std::fs::write(tempdir.join("other").join("docs").join("notes.md"), b"")?;
+
+        let mut settings = discover_settings(&[tempdir])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let mut files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), notes);
+        assert_eq!(file.source_language(), SourceLanguage::Markdown);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_exclude_wins_over_include() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ninclude = [\"*.md\"]\nexclude = [\"README.md\"]\n",
+        )?;
+
+        std::fs::write(tempdir.join("README.md"), b"")?;
+
+        let notes = tempdir.join("notes.md");
+        std::fs::write(&notes, b"")?;
+
+        let mut settings = discover_settings(&[tempdir])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let mut files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), notes);
+        assert_eq!(file.source_language(), SourceLanguage::Markdown);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_include_of_unknown_file_skipped_during_recursive_discovery() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        // Yes the user requests `*.txt`, but `SourceLanguage` doesn't recognize this,
+        // so we reject `notes.txt`
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ninclude = [\"*.txt\"]\n",
+        )?;
+
+        std::fs::write(tempdir.join("notes.txt"), b"")?;
+
+        let mut settings = discover_settings(&[tempdir])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 0);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_include_of_unknown_file_skipped_when_directly_supplied() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        // Yes the user requests `*.txt`, but `SourceLanguage` doesn't recognize
+        // this, so we reject `notes.txt` (would need to be `--force`d, causing
+        // `Include::Everything`)
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ninclude = [\"*.txt\"]\n",
+        )?;
+
+        let notes = tempdir.join("notes.txt");
+        std::fs::write(&notes, b"")?;
+
+        let mut settings = discover_settings(&[&notes])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let files = discover_files(
+            &[&notes],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 0);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_force_treats_directly_supplied_unknown_file_as_r() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        let notes = tempdir.join("notes.txt");
+        std::fs::write(&notes, b"")?;
+
+        let resolver = PathResolver::new();
+        let default_settings = Settings::default();
+        let mut files = discover_files(
+            &[&notes],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Nothing,
+            Include::Everything,
+        );
+
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), notes);
+        assert_eq!(file.source_language(), SourceLanguage::R);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_force_treats_directly_supplied_md_as_markdown() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        // `SourceLanguage` knows about `*.md` as part of its fixed set, so when
+        // `--force` is active it recognizes it as the right language, rather
+        // than falling through to R even though the user hasn't set an `*.md`
+        // include.
+        let readme = tempdir.join("README.md");
+        std::fs::write(&readme, b"")?;
+
+        let resolver = PathResolver::new();
+        let default_settings = Settings::default();
+        let mut files = discover_files(
+            &[&readme],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Nothing,
+            Include::Everything,
+        );
+
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), readme);
+        assert_eq!(file.source_language(), SourceLanguage::Markdown);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_no_default_include_and_no_include_finds_nothing() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ndefault-include = false\n",
+        )?;
+
+        std::fs::write(tempdir.join("test.R"), b"")?;
+        std::fs::write(tempdir.join("test.qmd"), b"")?;
+        std::fs::write(tempdir.join(".Rprofile"), b"")?;
+
+        let mut settings = discover_settings(&[tempdir])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 0);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_no_default_include_and_no_include_rejects_directly_supplied_r_file()
+    -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ndefault-include = false\n",
+        )?;
+
+        let test_r = tempdir.join("test.R");
+        std::fs::write(&test_r, b"")?;
+
+        let mut settings = discover_settings(&[&test_r])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let files = discover_files(
+            &[&test_r],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 0);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_no_default_include_with_include_finds_only_include() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ndefault-include = false\ninclude = [\"R/**/*.[Rr]\"]\n",
+        )?;
+
+        std::fs::create_dir(tempdir.join("R"))?;
+        std::fs::create_dir(tempdir.join("R").join("subdir"))?;
+        std::fs::create_dir(tempdir.join("tests"))?;
+        std::fs::create_dir(tempdir.join("tests").join("testthat"))?;
+        std::fs::create_dir(tempdir.join("vignettes"))?;
+
+        let test_r = tempdir.join("R").join("test.R");
+        std::fs::write(&test_r, b"")?;
+
+        let subdir_r = tempdir.join("R").join("subdir").join("test.r");
+        std::fs::write(&subdir_r, b"")?;
+
+        std::fs::write(tempdir.join("R").join("notes.md"), b"")?;
+        std::fs::write(tempdir.join("tests").join("testthat").join("test-a.R"), b"")?;
+        std::fs::write(tempdir.join("vignettes").join("intro.qmd"), b"")?;
+        std::fs::write(tempdir.join(".Rprofile"), b"")?;
+        std::fs::write(tempdir.join("top.R"), b"")?;
+
+        let mut settings = discover_settings(&[tempdir])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        let mut files = files.into_iter().collect::<Result<Vec<_>, _>>()?;
+        files.sort_by(|file1, file2| file1.path().cmp(file2.path()));
+
+        assert_eq!(files.len(), 2);
+
+        assert_eq!(files[0].path(), subdir_r);
+        assert_eq!(files[0].source_language(), SourceLanguage::R);
+
+        assert_eq!(files[1].path(), test_r);
+        assert_eq!(files[1].source_language(), SourceLanguage::R);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_no_default_include_still_applies_default_exclude() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ndefault-include = false\ninclude = [\"R/**/*.[Rr]\"]\n",
+        )?;
+
+        std::fs::create_dir(tempdir.join("R"))?;
+
+        let test_r = tempdir.join("R").join("test.R");
+        std::fs::write(&test_r, b"")?;
+
+        // Should not find `cpp11.R`! It's a default exclude!
+        std::fs::write(tempdir.join("R").join("cpp11.R"), b"")?;
+
+        let mut settings = discover_settings(&[tempdir])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let mut files = discover_files(
+            &[tempdir],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Matched,
+            Include::Matched,
+        );
+
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), test_r);
+        assert_eq!(file.source_language(), SourceLanguage::R);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_no_default_include_ignored_with_force() -> anyhow::Result<()> {
+        let tempdir = TempDir::new()?;
+        let tempdir = tempdir.path();
+
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ndefault-include = false\n",
+        )?;
+
+        let test_r = tempdir.join("test.R");
+        std::fs::write(&test_r, b"")?;
+
+        let mut settings = discover_settings(&[&test_r])?;
+        let settings = settings.pop().context("Should find air.toml")?;
+
+        let mut resolver = PathResolver::new();
+        resolver.add(&settings.directory, settings.settings);
+        let default_settings = Settings::default();
+
+        let mut files = discover_files(
+            &[&test_r],
+            &resolver,
+            &default_settings,
+            Mode::Format,
+            Exclude::Nothing,
+            Include::Everything,
+        );
+
+        assert_eq!(files.len(), 1);
+        let file = files.pop().unwrap()?;
+        assert_eq!(file.path(), test_r);
+        assert_eq!(file.source_language(), SourceLanguage::R);
+
+        Ok(())
+    }
+
+    #[test]
     fn test_hidden_rprofile_is_discovered() -> anyhow::Result<()> {
         let tempdir = TempDir::new()?;
         let tempdir = tempdir.path();
