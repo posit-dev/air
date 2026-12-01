@@ -19,6 +19,7 @@ use crate::settings::DefaultExcludePatterns;
 use crate::settings::DefaultIncludePatterns;
 use crate::settings::ExcludePatterns;
 use crate::settings::FormatSettings;
+use crate::settings::IncludePatterns;
 use crate::settings::LineEnding;
 use crate::settings::Settings;
 use settings::AssignmentStyle;
@@ -181,7 +182,7 @@ pub struct FormatTomlOptions {
     /// Air automatically excludes a default set of folders and files. If this option is
     /// set to `false`, these files will be formatted as well.
     ///
-    /// The default set of excluded patterns are:
+    /// The default set of exclude patterns are:
     /// - `.git/`
     /// - `renv/`
     /// - `revdep/`
@@ -190,6 +191,54 @@ pub struct FormatTomlOptions {
     /// - `extendr-wrappers.R`
     /// - `import-standalone-*.R`
     pub default_exclude: Option<bool>,
+
+    /// # Patterns to include for formatting
+    ///
+    /// By default, Air will format files matched by patterns listed in
+    /// `default-include`. Use this option to supply an additional list of
+    /// include patterns.
+    ///
+    /// This option is rarely needed, but can be useful in a few cases:
+    ///
+    /// - If you set `default-include: false`, then `include` can be used to
+    ///   fully customize the set of files and folders that Air formats. Note
+    ///   that if you just want to avoid a file or two, `exclude` is a better
+    ///   option to use.
+    ///
+    /// - If you'd like to format R code chunks within `.md` files in addition
+    ///   to the default of `.Rmd` and `.qmd`, then you can use `include = [
+    ///   "*.md" ]`.
+    ///
+    /// Note that files matched by an `include` must still match a fixed set of
+    /// file names and file extensions that Air knows how to handle, otherwise
+    /// they will still be ignored. This list is:
+    ///
+    /// - Treated like R:
+    ///   - `*.[rR]`
+    ///   - `.Rprofile`
+    ///   - `Rprofile.site`
+    ///
+    /// - Treated like Markdown:
+    ///   - `*.md`
+    ///   - `*.[rR]md`
+    ///   - `*.[qQ]md`
+    ///
+    /// See `exclude` for the format of the patterns you can provide.
+    pub include: Option<Vec<String>>,
+
+    /// # Whether or not to use default include patterns
+    ///
+    /// Air automatically includes a default set of folders and files. If this
+    /// option is set to `false`, these files will not be formatted, and only
+    /// `include` will determine what is formatted.
+    ///
+    /// The default set of include patterns are:
+    /// - `*.[Rr]`
+    /// - `*.[Rr]md`
+    /// - `*.[Qq]md`
+    ///
+    /// For `.Rmd` and `.qmd`, only R code chunks are formatted.
+    pub default_include: Option<bool>,
 
     /// # Function calls to skip formatting for
     ///
@@ -275,10 +324,17 @@ impl TomlOptions {
                 true => Some(DefaultExcludePatterns::default()),
                 false => None,
             },
-            // `include` and `default_include` are not currently exposed as toml options.
-            // Theoretically could be for consistency, but there aren't any motivating use
-            // cases right now.
-            default_include: Some(DefaultIncludePatterns::default()),
+            include: match format.include {
+                Some(include) => {
+                    let include = include.iter().map(String::as_str);
+                    Some(IncludePatterns::try_from_iter(root, include)?)
+                }
+                None => None,
+            },
+            default_include: match format.default_include.unwrap_or(true) {
+                true => Some(DefaultIncludePatterns::default()),
+                false => None,
+            },
             skip: format.skip,
             table,
         };
