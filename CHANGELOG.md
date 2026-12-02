@@ -2,6 +2,24 @@
 
 # Development version
 
+- Air now natively formats R code cells within Quarto, R Markdown, and
+  (optionally) Markdown documents. Read all about this feature and how to
+  enable it in your editor in our new
+  [markdown guide](https://posit-dev.github.io/air/markdown.html) (#455).
+
+- New `include` and `default-include` options, similar in spirit to the existing
+  `exclude` and `default-exclude` options. These options should rarely be
+  needed, but there are at least two use cases for them:
+
+  - Air doesn't format Markdown documents by default, but you can opt-in to
+    formatting of them with `include = [ "*.md" ]`.
+
+  - If you'd like to completely control which files Air formats when you run
+    `air format .`, then set `default-include = false` and supply a list of
+    `include`s instead.
+
+- `testthat/_snaps/` has been added to `default-exclude`s.
+
 # 0.13.0
 
 - Air no longer utilizes [tree-sitter-r](https://github.com/r-lib/tree-sitter-r)
