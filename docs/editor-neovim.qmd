@@ -84,10 +84,11 @@ With the `BufWritePre` hook recommended in the configuration step, Air will form
 
 <!--# Come back and add video -->
 
-## Quarto
+## Quarto and R Markdown
 
-As an LSP, Air itself does not provide direct support for Quarto or RMarkdown documents.
-However, Air can additionally be configured as a formatter plugin for [conform.nvim](https://github.com/stevearc/conform.nvim), which supports ["injected language formatting"](https://github.com/stevearc/conform.nvim/blob/master/doc/advanced_topics.md#injected-language-formatting-code-blocks) for code blocks in Markdown, Quarto, and RMarkdown.
+Air's LSP provides native support for formatting R code cells within Quarto and R Markdown documents, but as far as we can tell, Air won't be called on them because [nvm-lspconfig only hands R files to Air](https://github.com/neovim/nvim-lspconfig/blob/master/lsp/air.lua).
+
+Instead, Air can be configured as a formatter plugin for [conform.nvim](https://github.com/stevearc/conform.nvim), which supports ["injected language formatting"](https://github.com/stevearc/conform.nvim/blob/master/doc/advanced_topics.md#injected-language-formatting-code-blocks) for code blocks in Markdown, Quarto, and R Markdown.
 Conform can be configured by adding the following to your `nvim/lua/plugins/conform.lua`:
 
 ``` lua

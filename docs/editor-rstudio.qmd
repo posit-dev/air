@@ -52,6 +52,6 @@ To format individual documents on save, open the file specific settings and chec
 
 <!--# Come back and add video of formatting in action -->
 
-## Quarto
+## Quarto and R Markdown
 
-There is currently no way to use Air in RStudio with Quarto documents.
+There is currently no way to use Air in RStudio with Quarto or R Markdown documents.

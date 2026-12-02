@@ -1,0 +1,7 @@
+---
+title: "Markdown"
+editor:
+  markdown:
+    wrap: sentence
+    canonical: true
+---
