@@ -27,6 +27,16 @@ air format ~/packages/dplyr/vignettes/dplyr.Rmd
 
 In VS Code and Positron, as long as you have [configured your editor](editor-vscode.qmd#editor-vscode-quarto-and-rmarkdown), then any Quarto or R Markdown documents will use Air to format R code cells on save.
 
+To opt-out of Quarto and R Markdown formatting, `exclude` them in `air.toml` with:
+
+``` toml
+[format]
+exclude = [
+  "*.[rR]md",
+  "*.[qQ]md"
+]
+```
+
 ## Markdown
 
 Air does *not* format R code cells within Markdown documents by default.
@@ -127,3 +137,18 @@ Similarly, at the command line `air format test.qmd` will format all valid R cod
 Unlike in the editor, if there are any syntax errors then these will be loudly reported as errors and will cause Air to exit with code `1`.
 
 If you purposefully have code cells with syntax errors marked with `eval: false`, then you'll also need to add a `<!-- fmt: skip -->` comment above them to force Air to skip them.
+
+## Full Markdown formatter
+
+Air is tightly scoped to only formatting the R code cells within your Quarto, R Markdown, and Markdown documents.
+If you're looking for a Quarto or Markdown formatter that also formats prose, consider using [panache](https://panache.bz/) or [rumdl](https://github.com/rvben/rumdl), both of which can be configured to call Air on embedded R code cells.
+
+If you use one of these, you'll want to turn off Air's native formatting with:
+
+``` toml
+[format]
+exclude = [
+  "*.[rR]md",
+  "*.[qQ]md"
+]
+```
