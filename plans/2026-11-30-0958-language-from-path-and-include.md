@@ -144,8 +144,8 @@ language is carried all the way to the formatter.
 - [ ] List the built-in include and exclude patterns in those docs
 - [ ] `docs/formatter.qmd`: add `<!-- fmt: skip -->` for Markdown chunks under "Skip comments"
 - [ ] Add `testthat/_snaps/` to `default-exclude` docs in `toml_options.rs` and configuration.qmd
-- [ ] Fix `include` doc-comment examples: `R/**/*.[Rr]`, `tests/testthat/**/*.R`, `=` not `:`
-- [ ] Regenerate the schema after the doc-comment fixes
+- [x] Fix `include` doc-comment examples: `tests/testthat/*.R`, `=` not `:`
+- [x] Regenerate the schema after the doc-comment fixes
 - [ ] CHANGELOG: Quarto/R Markdown on by default, `.md` opt-in, `.Rprofile`, `_snaps/`
 - [ ] CHANGELOG: `include`/`default-include`, setup picks Air for `[quarto]`, Markdown indent
 - [ ] CHANGELOG: editor no longer formats `NAMESPACE`, `.rprofile`, or `files.associations` R

@@ -199,7 +199,8 @@ pub struct FormatTomlOptions {
     /// include patterns.
     ///
     /// Importantly, an `include` is only allowed to match files, never folders.
-    /// For example, use `R/*.R` or `testthat/**/*.R`, not `R/` or `testthat/`.
+    /// For example, use `R/*.R` or `tests/testthat/*.R`, not `R/` or
+    /// `tests/testthat/`.
     ///
     /// Note that files matched by an `include` must still match a fixed set of
     /// file names and file extensions that Air knows how to handle, otherwise
@@ -219,7 +220,7 @@ pub struct FormatTomlOptions {
     ///
     /// This option is rarely needed, but can be useful in a few cases:
     ///
-    /// - If you set `default-include: false`, then `include` can be used to
+    /// - If you set `default-include = false`, then `include` can be used to
     ///   fully customize the set of files that Air formats. Note that if you
     ///   just want to avoid a file or two, `exclude` is a better option to use.
     ///
