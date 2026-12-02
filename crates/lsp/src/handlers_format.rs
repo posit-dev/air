@@ -990,6 +990,48 @@ if (x) {
     }
 
     #[tokio::test]
+    async fn test_format_qmd_skip_comment_leaves_chunk_unchanged() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        let url = Url::from_file_path(tempdir.join("analysis.qmd")).unwrap();
+
+        let input = r#"
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+1+1
+```
+"#
+        .trim_start();
+
+        let output = r#"
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+1 + 1
+```
+"#
+        .trim_start();
+
+        let doc = Document::doodle_with_language(input, LanguageId::Quarto);
+
+        let result = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(result, output);
+    }
+
+    #[tokio::test]
     async fn test_format_range_indent_options() {
         let mut client = new_test_client().await;
 

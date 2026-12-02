@@ -1,0 +1,46 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: skip/spacing.md
+---
+# Input
+
+````md
+<!--fmt:skip-->
+```{r}
+tight<-1
+```
+
+<!--   fmt:   skip   -->
+```{r}
+spaces<-1
+```
+
+<!--
+fmt: skip
+-->
+```{r}
+multiline<-1
+```
+````
+
+
+# Output
+
+````md
+<!--fmt:skip-->
+```{r}
+tight<-1
+```
+
+<!--   fmt:   skip   -->
+```{r}
+spaces<-1
+```
+
+<!--
+fmt: skip
+-->
+```{r}
+multiline<-1
+```
+````

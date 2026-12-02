@@ -295,6 +295,50 @@ exclude = ["*.qmd"]
 }
 
 #[test]
+fn test_qmd_skip_comment_leaves_chunk_unchanged() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+1+1
+```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .run();
+
+    assert!(output.status.success());
+
+    let formatted = r#"
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+1 + 1
+```
+"#
+    .trim_start();
+
+    assert_eq!(formatted, std::fs::read_to_string(directory.join(path))?);
+
+    Ok(())
+}
+
+#[test]
 fn test_skipped_multiline_node_with_crlf_line_endings_isnt_corrupted() -> anyhow::Result<()> {
     // The `1\r\n+1` is treated as a single token, but is normalized to `1\n+1` before the
     // printer sees it, which the printer then rewrites back to `1\r\n+1` (#498).
@@ -509,6 +553,36 @@ fn test_check_lists_reformatted_qmd() -> anyhow::Result<()> {
     let directory = directory.path();
 
     std::fs::write(directory.join("notes.qmd"), "# Title\n\n```{r}\n1+1\n```\n")?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(".")
+            .arg("--check")
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_check_passes_when_qmd_chunk_is_skipped() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "notes.qmd";
+    let contents = r#"
+# Title
+
+<!-- fmt: skip -->
+```{r}
+1+1
+```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
 
     insta::assert_snapshot!(
         Command::new(binary_path())

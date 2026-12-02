@@ -1,0 +1,12 @@
+---
+source: crates/air/tests/integration/format.rs
+expression: "Command::new(binary_path()).current_dir(directory).arg(\"format\").arg(\".\").arg(\"--check\").arg(\"--no-color\").run()"
+---
+success: true
+exit_code: 0
+----- stdout -----
+
+----- stderr -----
+
+----- args -----
+format . --check --no-color

@@ -104,6 +104,29 @@ Syntax references: [Quarto Markdown basics](https://quarto.org/docs/authoring/ma
 [dashboard layout](https://quarto.org/docs/dashboards/layout.html), and
 [Pandoc Markdown inside HTML](https://pandoc.org/MANUAL.html#extension-markdown_in_html_blocks).
 
+## HTML skip comments
+
+The 15 inputs under `specs/skip/` check which R chunks a `<!-- fmt: skip -->` comment reaches.
+A skipped chunk keeps its exact source text, and later chunks still format.
+
+| Skip comment case | Active input under `specs/skip/` |
+| --- | --- |
+| `{r}` and `r` chunks are skipped, and the chunk after each one formats | `basic.md` |
+| Blank lines between the comment and the chunk | `blank_lines.md` |
+| No spaces, extra spaces, and a comment split over three lines | `spacing.md` |
+| Comments that are not a skip directive, including `fmt: skip file`, format the chunk | `not_directives.md` |
+| Another HTML comment above or below the skip comment, or on the same line | `other_comment_between.md` |
+| Prose between the comment and the chunk formats the chunk | `prose_between.md` |
+| A Python chunk next means the later R chunk formats | `non_r_next.md` |
+| A comment below a chunk, at the end of the file, does nothing | `after_chunk.md` |
+| Options, extra blank lines, and messy code are all left as written | `untouched.md` |
+| Inside a list item, and on the list marker line | `list.md` |
+| A comment above a list doesn't reach the chunk inside it | `outside_list.md` |
+| Inside a quote, on one line and split over three lines | `quote.md` |
+| Inside a nested quote, and a comment one quote level above the chunk doesn't reach it | `nested_quote.md` |
+| Inside a `:::` div skips, above the `:::` line doesn't | `callout.md` |
+| A top-level comment indented four spaces is a code example | `four_space_indent.md` |
+
 ## Unit test migration
 
 The former `src/test.rs` tests were reviewed in their original order below. Formatting

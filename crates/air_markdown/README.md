@@ -52,6 +52,11 @@ Invalid R, missing closing fences, and unsupported containers leave that block u
 Skip-file directives preserve the extracted R code while document prefixes and the blank line
 after cell options still normalize. Safe neighboring blocks can still format when Biome
 recognizes their boundaries.
+An HTML `<!-- fmt: skip -->` comment leaves the next block exactly as written when that block
+is an R chunk, including its options and document prefixes. Only blank lines and other HTML
+comments may sit between them, and the comment must be in the same list item or quote as the
+chunk. The comment follows the same `fmt: skip` rules as R comments. Examples live under
+`tests/specs/skip/`.
 Markdown parse errors reject the whole document, including otherwise valid R chunks.
 Syntax that Biome accepts can still have different boundaries in Quarto. Block skips do not
 produce user-facing warnings. Statement suppression and resolved R settings work as in plain R.
@@ -97,7 +102,7 @@ unsupported cases remain under `tests/failing/` until support is reviewed and ve
 
 Each input under `tests/specs/` has a neighboring `.md.snap` showing the full input and output.
 The [fixture map](tests/FIXTURES.md) accounts for the original and conversion investigations.
-There are 174 active inputs under `tests/specs/` and 26 inactive inputs under `tests/failing/`.
+There are 189 active inputs under `tests/specs/` and 26 inactive inputs under `tests/failing/`.
 The [Quarto feature checks](tests/FIXTURES.md#quarto-feature-checks) cover 23 working documents
 and three additional examples where HTML or a referenced footnote hides an R chunk.
 The runner formats each file exactly as read, then checks that formatting the result again

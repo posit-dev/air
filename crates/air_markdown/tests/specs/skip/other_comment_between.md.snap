@@ -1,0 +1,46 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: skip/other_comment_between.md
+---
+# Input
+
+````md
+<!-- fmt: skip -->
+<!-- A note for students -->
+```{r}
+note_below_skip<-1
+```
+
+<!-- A note for students -->
+<!-- fmt: skip -->
+```{r}
+note_above_skip<-1
+```
+
+<!-- A note --> <!-- fmt: skip -->
+```{r}
+same_line<-1
+```
+````
+
+
+# Output
+
+````md
+<!-- fmt: skip -->
+<!-- A note for students -->
+```{r}
+note_below_skip<-1
+```
+
+<!-- A note for students -->
+<!-- fmt: skip -->
+```{r}
+note_above_skip<-1
+```
+
+<!-- A note --> <!-- fmt: skip -->
+```{r}
+same_line<-1
+```
+````

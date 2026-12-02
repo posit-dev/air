@@ -90,6 +90,7 @@ dependencies = [
  "biome_markdown_syntax",
  "biome_parser",
  "biome_rowan",
+ "comments",
  "settings",
  "tests_macros",
  "tracing",

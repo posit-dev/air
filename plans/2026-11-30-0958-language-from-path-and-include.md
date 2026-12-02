@@ -109,7 +109,7 @@ language is carried all the way to the formatter.
 
 #### Features
 
-- [ ] Support `fmt: skip` or `fmt: off/on` html comments
+- [x] Support `<!-- fmt: skip -->`
 - [x] Investigate what needs to change for the Zed extension if anything
 
 #### Editor
@@ -142,6 +142,7 @@ language is carried all the way to the formatter.
 
 - [ ] Add `include` and `default-include` sections to `docs/configuration.qmd`
 - [ ] List the built-in include and exclude patterns in those docs
+- [ ] `docs/formatter.qmd`: add `<!-- fmt: skip -->` for Markdown chunks under "Skip comments"
 - [ ] Add `testthat/_snaps/` to `default-exclude` docs in `toml_options.rs` and configuration.qmd
 - [ ] Fix `include` doc-comment examples: `R/**/*.[Rr]`, `tests/testthat/**/*.R`, `=` not `:`
 - [ ] Regenerate the schema after the doc-comment fixes

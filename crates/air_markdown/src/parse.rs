@@ -1,6 +1,9 @@
 use std::ops::Range;
 
 use biome_rowan::AstNode;
+use biome_rowan::Direction;
+use comments::Directive;
+use comments::FormatDirective;
 
 use crate::FormatSourceError;
 
@@ -89,6 +92,11 @@ pub(crate) fn block_bodies(source: &str) -> Result<Vec<BlockBody<'_>>, FormatSou
 
         if !is_r(&fenced_code_block.info_string()) {
             // Skip when the code block isn't R
+            continue;
+        }
+
+        if is_skipped_by_html_comment(&fenced_code_block) {
+            // Skip if we see `<!--- fmt: skip --->` right before this block
             continue;
         }
 
@@ -253,6 +261,142 @@ fn is_r(info_string: &str) -> bool {
     }
 
     false
+}
+
+/// Determine if `block` is preceded by an HTML skip comment of the form:
+///
+/// ````md
+/// <!-- fmt: skip -->
+///
+/// ```{r}
+/// 1+1
+/// ```
+/// ````
+///
+/// Note that any meaningful content between the skip comment and the code block
+/// renders the skip comment ineffective, i.e. this one doesn't apply:
+///
+/// ````md
+/// <!-- fmt: skip -->
+///
+/// Some prose in between!
+///
+/// ```{r}
+/// 1+1
+/// ```
+/// ````
+///
+/// Extra comments between are allowed:
+///
+/// ````md
+/// <!-- fmt: skip -->
+/// <!-- NOTE: Something important in between! -->
+///
+/// ```{r}
+/// 1+1
+/// ```
+/// ````
+///
+/// This correctly skips continuation indent and quote prefix nodes, so these
+/// work as you'd expect:
+///
+/// ````md
+/// - A list
+///
+///   <!-- fmt: skip -->
+///
+///   ```{r}
+///   1+1
+///   ```
+///
+/// > A quote
+/// >
+/// > <!-- fmt: skip -->
+/// >
+/// > ```{r}
+/// > 1+1
+/// > ```
+/// ````
+fn is_skipped_by_html_comment(block: &biome_markdown_syntax::MdFencedCodeBlock) -> bool {
+    // Reverse iterator of siblings of the code `block`, skipping self
+    let siblings = block.syntax().siblings(Direction::Prev).skip(1);
+
+    for sibling in siblings {
+        let Some(sibling) = biome_markdown_syntax::AnyMdBlock::cast(sibling) else {
+            break;
+        };
+
+        if sibling.is_newline() {
+            // Newlines between are allowed
+            continue;
+        }
+        if sibling.is_continuation_indent() {
+            // Continuation indents between are allowed (for list items)
+            continue;
+        }
+        if sibling.as_md_quote_prefix().is_some() {
+            // Quote prefixes between are allowed (for quote blocks)
+            continue;
+        }
+
+        if sibling.is_html_comment() {
+            if has_html_skip_directive(&sibling) {
+                // Ah! We've found a skip comment!
+                return true;
+            }
+
+            // Comments between are allowed
+            continue;
+        }
+
+        // Otherwise we've found a meaningful `sibling` node
+        // that stands between our `block` and any skip comment
+        // that might be before it. Immediately bail!
+        break;
+    }
+
+    false
+}
+
+/// Determine if our HTML comment has a skip directive within it
+///
+/// This function seems a little convoluted, but matches biome's internal
+/// patterns for counting `>` depth and calling these specialized helpers, so we
+/// are at least doing the "standard" thing.
+fn has_html_skip_directive(block: &biome_markdown_syntax::AnyMdBlock) -> bool {
+    // Count the number of `>` that prefix our comment
+    let quote_depth = block
+        .syntax()
+        .ancestors()
+        .filter(|node| biome_markdown_syntax::MdQuote::can_cast(node.kind()))
+        .count();
+
+    // `into_text()` tries to avoid a string allocation if possible
+    let text = block.syntax().text_with_trivia().into_text();
+
+    // Specialized biome helper to replace `>` with ` ` so that `html_comment_ranges()`
+    // can return contiguous ranges
+    let text =
+        biome_markdown_syntax::html_comment_ext::normalize_quote_prefixes(&text, quote_depth);
+
+    // Ok narrow in on the exact comment content, dropping all leading or
+    // trailing whitespace. Would only return >1 range with 2 comments on the
+    // same line like `<!--- a --> <!-- fmt: skip -->`, which is technically
+    // allowed.
+    let Some(ranges) = biome_markdown_syntax::html_comment_ext::html_comment_ranges(&text) else {
+        return false;
+    };
+
+    ranges.into_iter().any(|range| {
+        let Some(directive) = comments::parse_html_comment_directive(&text[range]) else {
+            return false;
+        };
+        match directive {
+            Directive::Format(FormatDirective::Skip) => true,
+            Directive::Format(FormatDirective::SkipFile) => false,
+            Directive::Format(FormatDirective::Table) => false,
+        }
+    })
 }
 
 fn line_start(source: &str, offset: usize) -> usize {
