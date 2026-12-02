@@ -197,7 +197,8 @@ pub struct FormatTomlOptions {
     ///
     /// By default, Air will format files matched by patterns listed in
     /// `default-include`. Use this option to supply an additional list of
-    /// include patterns.
+    /// include patterns. See `exclude` for the format of the patterns you can
+    /// provide.
     ///
     /// Importantly, an `include` is only allowed to match files, never folders.
     /// For example, use `R/*.R` or `tests/testthat/*.R`, not `R/` or
@@ -217,8 +218,6 @@ pub struct FormatTomlOptions {
     ///   - `*.[rR]md`
     ///   - `*.[qQ]md`
     ///
-    /// See `exclude` for the format of the patterns you can provide.
-    ///
     /// This option is rarely needed, but can be useful in a few cases:
     ///
     /// - If you set `default-include = false`, then `include` can be used to
@@ -232,16 +231,16 @@ pub struct FormatTomlOptions {
 
     /// # Whether or not to use default include patterns
     ///
-    /// Air automatically includes a default set of folders and files. If this
-    /// option is set to `false`, these files will not be formatted, and only
-    /// `include` will determine what is formatted.
+    /// Air automatically includes a default set of files. If this option is set
+    /// to `false`, these files will not be formatted, and only `include` will
+    /// determine what is formatted.
     ///
     /// The default set of include patterns are:
-    /// - `*.[Rr]`
+    /// - `*.[rR]`
     /// - `.Rprofile`
     /// - `Rprofile.site`
-    /// - `*.[Rr]md`
-    /// - `*.[Qq]md`
+    /// - `*.[rR]md`
+    /// - `*.[qQ]md`
     ///
     /// For `.Rmd` and `.qmd`, only R code chunks are formatted.
     pub default_include: Option<bool>,

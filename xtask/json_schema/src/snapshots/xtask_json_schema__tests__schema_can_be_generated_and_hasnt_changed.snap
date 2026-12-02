@@ -67,7 +67,7 @@ expression: schema
         },
         "default-include": {
           "title": "Whether or not to use default include patterns",
-          "description": "Air automatically includes a default set of folders and files. If this\noption is set to `false`, these files will not be formatted, and only\n`include` will determine what is formatted.\n\nThe default set of include patterns are:\n- `*.[Rr]`\n- `.Rprofile`\n- `Rprofile.site`\n- `*.[Rr]md`\n- `*.[Qq]md`\n\nFor `.Rmd` and `.qmd`, only R code chunks are formatted.",
+          "description": "Air automatically includes a default set of files. If this option is set\nto `false`, these files will not be formatted, and only `include` will\ndetermine what is formatted.\n\nThe default set of include patterns are:\n- `*.[rR]`\n- `.Rprofile`\n- `Rprofile.site`\n- `*.[rR]md`\n- `*.[qQ]md`\n\nFor `.Rmd` and `.qmd`, only R code chunks are formatted.",
           "type": [
             "boolean",
             "null"
@@ -94,7 +94,7 @@ expression: schema
         },
         "include": {
           "title": "Patterns to include for formatting",
-          "description": "By default, Air will format files matched by patterns listed in\n`default-include`. Use this option to supply an additional list of\ninclude patterns.\n\nImportantly, an `include` is only allowed to match files, never folders.\nFor example, use `R/*.R` or `tests/testthat/*.R`, not `R/` or\n`tests/testthat/`.\n\nNote that files matched by an `include` must still match a fixed set of\nfile names and file extensions that Air knows how to handle, otherwise\nthey will still be ignored. This list is:\n\n- Treated like R:\n  - `*.[rR]`\n  - `.Rprofile`\n  - `Rprofile.site`\n\n- Treated like Markdown:\n  - `*.md`\n  - `*.[rR]md`\n  - `*.[qQ]md`\n\nSee `exclude` for the format of the patterns you can provide.\n\nThis option is rarely needed, but can be useful in a few cases:\n\n- If you set `default-include = false`, then `include` can be used to\n  fully customize the set of files that Air formats. Note that if you\n  just want to avoid a file or two, `exclude` is a better option to use.\n\n- If you'd like to format R code chunks within `.md` files in addition\n  to the default of `.Rmd` and `.qmd`, then you can use `include = [\n  \"*.md\" ]`.",
+          "description": "By default, Air will format files matched by patterns listed in\n`default-include`. Use this option to supply an additional list of\ninclude patterns. See `exclude` for the format of the patterns you can\nprovide.\n\nImportantly, an `include` is only allowed to match files, never folders.\nFor example, use `R/*.R` or `tests/testthat/*.R`, not `R/` or\n`tests/testthat/`.\n\nNote that files matched by an `include` must still match a fixed set of\nfile names and file extensions that Air knows how to handle, otherwise\nthey will still be ignored. This list is:\n\n- Treated like R:\n  - `*.[rR]`\n  - `.Rprofile`\n  - `Rprofile.site`\n\n- Treated like Markdown:\n  - `*.md`\n  - `*.[rR]md`\n  - `*.[qQ]md`\n\nThis option is rarely needed, but can be useful in a few cases:\n\n- If you set `default-include = false`, then `include` can be used to\n  fully customize the set of files that Air formats. Note that if you\n  just want to avoid a file or two, `exclude` is a better option to use.\n\n- If you'd like to format R code chunks within `.md` files in addition\n  to the default of `.Rmd` and `.qmd`, then you can use `include = [\n  \"*.md\" ]`.",
           "type": [
             "array",
             "null"

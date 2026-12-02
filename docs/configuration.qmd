@@ -23,6 +23,8 @@ persistent-line-breaks = true
 assignment-style = "arrow"
 exclude = []
 default-exclude = true
+include = []
+default-include = true
 skip = []
 table = []
 default-table = true
@@ -300,6 +302,55 @@ The complete list of default exclude patterns is:
 -   `RcppExports.R`
 -   `extendr-wrappers.R`
 -   `import-standalone-*.R`
+
+### include
+
+The set of additional files to include.
+
+By default, Air will format files matched by patterns listed in `default-include`.
+Use this option to supply an additional list of include patterns.
+See `exclude` for the format of the patterns you can provide.
+
+Importantly, an `include` is only allowed to match *files*, never *folders*.
+For example, use `R/*.R` or `tests/testthat/*.R`, not `R/` or `tests/testthat/`.
+
+Note that files matched by an `include` must still match a fixed set of file names and file extensions that Air knows how to handle, otherwise they will still be ignored.
+This list is:
+
+-   Treated like R:
+    -   `*.[rR]`
+    -   `.Rprofile`
+    -   `Rprofile.site`
+-   Treated like Markdown:
+    -   `*.md`
+    -   `*.[rR]md`
+    -   `*.[qQ]md`
+
+This option is rarely needed, but can be useful in a few cases:
+
+-   If you set `default-include = false`, then `include` can be used to fully customize the set of files that Air formats.
+    Note that if you just want to avoid a file or two, `exclude` is a better option to use.
+
+-   If you'd like to format R code chunks within `.md` files in addition to the default of `.Rmd` and `.qmd`, then you can use `include = [ "*.md" ]`.
+
+### default-include
+
+Whether or not the default file include patterns are used.
+
+Either `true` to use the default include patterns, or `false` to not use them, with a default of `true`.
+
+Air automatically includes a default set of files.
+If this option is set to `false`, these files will not be formatted, and only `include` will determine what is formatted.
+
+The default set of include patterns are:
+
+-   `*.[rR]`
+-   `.Rprofile`
+-   `Rprofile.site`
+-   `*.[rR]md`
+-   `*.[qQ]md`
+
+For `.Rmd` and `.qmd`, only R code chunks are formatted.
 
 ### skip {#configuration-skip}
 
