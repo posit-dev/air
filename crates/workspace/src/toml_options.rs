@@ -186,6 +186,7 @@ pub struct FormatTomlOptions {
     /// - `.git/`
     /// - `renv/`
     /// - `revdep/`
+    /// - `testthat/_snaps/`
     /// - `cpp11.R`
     /// - `RcppExports.R`
     /// - `extendr-wrappers.R`

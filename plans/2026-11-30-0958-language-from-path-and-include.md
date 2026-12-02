@@ -143,18 +143,16 @@ language is carried all the way to the formatter.
 - [ ] Add `include` and `default-include` sections to `docs/configuration.qmd`
 - [ ] List the built-in include and exclude patterns in those docs
 - [ ] `docs/formatter.qmd`: add `<!-- fmt: skip -->` for Markdown chunks under "Skip comments"
-- [ ] Add `testthat/_snaps/` to `default-exclude` docs in `toml_options.rs` and configuration.qmd
+- [x] Add `testthat/_snaps/` to `default-exclude` docs in `toml_options.rs` and configuration.qmd
 - [x] Fix `include` doc-comment examples: `tests/testthat/*.R`, `=` not `:`
 - [x] Regenerate the schema after the doc-comment fixes
 - [ ] CHANGELOG: Quarto/R Markdown on by default, `.md` opt-in, `.Rprofile`, `_snaps/`
 - [ ] CHANGELOG: `include`/`default-include`, setup picks Air for `[quarto]`, Markdown indent
 - [ ] CHANGELOG: editor no longer formats `NAMESPACE`, `.rprofile`, or `files.associations` R
 - [ ] CHANGELOG: `air format NAMESPACE --force` is the way to format `NAMESPACE` now
-- [ ] Rewrite "Settings and the command line" in the Quarto plan, and drop its stale items
 - [ ] `docs/editor-vscode.qmd`: `[quarto]` uses `Posit.air-vscode`, not `quarto.quarto`
 - [ ] `docs/editor-vscode.qmd`: how to set Air as `[markdown]` formatter with `include = ["*.md"]`
 - [ ] Neovim, Helix, Emacs docs: send Markdown and Quarto file types to Air
-- [ ] Decide whether `plans/` stays on the branch at merge
 
 ## Details
 

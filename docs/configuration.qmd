@@ -295,6 +295,7 @@ The complete list of default exclude patterns is:
 -   `.git/`
 -   `renv/`
 -   `revdep/`
+-   `testthat/_snaps/`
 -   `cpp11.R`
 -   `RcppExports.R`
 -   `extendr-wrappers.R`

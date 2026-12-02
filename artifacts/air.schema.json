@@ -55,7 +55,7 @@
         },
         "default-exclude": {
           "title": "Whether or not to use default exclude patterns",
-          "description": "Air automatically excludes a default set of folders and files. If this option is\nset to `false`, these files will be formatted as well.\n\nThe default set of exclude patterns are:\n- `.git/`\n- `renv/`\n- `revdep/`\n- `cpp11.R`\n- `RcppExports.R`\n- `extendr-wrappers.R`\n- `import-standalone-*.R`",
+          "description": "Air automatically excludes a default set of folders and files. If this option is\nset to `false`, these files will be formatted as well.\n\nThe default set of exclude patterns are:\n- `.git/`\n- `renv/`\n- `revdep/`\n- `testthat/_snaps/`\n- `cpp11.R`\n- `RcppExports.R`\n- `extendr-wrappers.R`\n- `import-standalone-*.R`",
           "type": [
             "boolean",
             "null"
