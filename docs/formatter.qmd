@@ -782,7 +782,8 @@ fn <- function(this,
 }
 ```
 
-Notice how there are 15 whitespace characters before `that,`, which doesn't divide evenly into any standard indent width, such as 2 or 4. For most programming languages, this is quite odd!
+Notice how there are 15 whitespace characters before `that,`, which doesn't divide evenly into any standard indent width, such as 2 or 4.
+For most programming languages, this is quite odd!
 And from a tooling perspective, many editors and plugins tend to have trouble with this.
 For example:
 
@@ -802,7 +803,7 @@ With hanging indent, that's not possible to achieve.
 
 # Disabling formatting
 
-## Skip comments
+## Skip comments {#formatter-skip-comments}
 
 Air supports two special comments to disable formatting, `# fmt: skip` and `# fmt: skip file`.
 

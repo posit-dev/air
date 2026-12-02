@@ -53,5 +53,3 @@ format:
       - cosmo
       - custom.scss
     toc: true
-
-editor: visual

@@ -333,7 +333,7 @@ This option is rarely needed, but can be useful in a few cases:
 
 -   If you'd like to format R code chunks within `.md` files in addition to the default of `.Rmd` and `.qmd`, then you can use `include = [ "*.md" ]`.
 
-### default-include
+### default-include {#configuration-default-include}
 
 Whether or not the default file include patterns are used.
 

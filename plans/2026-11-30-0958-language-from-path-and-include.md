@@ -142,8 +142,8 @@ language is carried all the way to the formatter.
 
 - [x] Add `include` and `default-include` sections to `docs/configuration.qmd`
 - [x] List the built-in include and exclude patterns in those docs
-- [ ] `docs/formatter.qmd`: add `<!-- fmt: skip -->` for Markdown chunks under "Skip comments"
-- [ ] `docs/markdown.qmd` guide
+- [x] `docs/formatter.qmd`: add `<!-- fmt: skip -->` for Markdown chunks under "Skip comments"
+- [x] `docs/markdown.qmd` guide
 - [x] Add `testthat/_snaps/` to `default-exclude` docs in `toml_options.rs` and configuration.qmd
 - [x] Fix `include` doc-comment examples: `tests/testthat/*.R`, `=` not `:`
 - [x] Regenerate the schema after the doc-comment fixes

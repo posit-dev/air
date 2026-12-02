@@ -75,7 +75,7 @@ This is particularly useful when transitioning an existing project over to Air, 
 Note that if you don't have an `air.toml` in your project, then this command will use Air's default settings rather than the IDE [settings synchronization mechanism](configuration.qmd#configuration-settings-synchronization).
 We recommend using the command `Air: Initialize Workspace Folder` to set up an `air.toml` (among other things) before running this command.
 
-## Quarto and R Markdown
+## Quarto and R Markdown {#editor-vscode-quarto-and-rmarkdown}
 
 Air has native support for formatting R code cells within Quarto, R Markdown, and (if you opt-in) Markdown documents.
 See our [markdown guide](markdown.qmd) for full details.
