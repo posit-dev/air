@@ -147,10 +147,8 @@ language is carried all the way to the formatter.
 - [x] Add `testthat/_snaps/` to `default-exclude` docs in `toml_options.rs` and configuration.qmd
 - [x] Fix `include` doc-comment examples: `tests/testthat/*.R`, `=` not `:`
 - [x] Regenerate the schema after the doc-comment fixes
-- [ ] CHANGELOG: Quarto/R Markdown on by default, `.md` opt-in, `.Rprofile`, `_snaps/`
-- [ ] CHANGELOG: `include`/`default-include`, setup picks Air for `[quarto]`, Markdown indent
-- [ ] CHANGELOG: editor no longer formats `NAMESPACE`, `.rprofile`, or `files.associations` R
-- [ ] CHANGELOG: `air format NAMESPACE --force` is the way to format `NAMESPACE` now
+- [x] CHANGELOG: Quarto/R Markdown on by default, `.md` opt-in, `.Rprofile`, `_snaps/`
+- [x] CHANGELOG: `include`/`default-include`, setup picks Air for `[quarto]`, Markdown indent
 - [x] `docs/editor-vscode.qmd`: `[quarto]` uses `Posit.air-vscode`, not `quarto.quarto`
 - [x] `docs/editor-vscode.qmd`: how to set Air as `[markdown]` formatter with `include = ["*.md"]`
 - [x] Neovim, Helix, Emacs docs: send Markdown and Quarto file types to Air
