@@ -177,9 +177,6 @@ fn format_source_block(
 /// For parse errors, reparse with a block body that retains block indentation
 /// and replaces `>` with ` `, so parse errors can map into the original source
 /// document
-///
-/// We expect that if the original block body had a parse error, then this one
-/// will as well, otherwise something is very wrong with our formatter!
 fn reparse_block_body(source: &str, block_body: &BlockBody) -> Vec<ParseDiagnostic> {
     let range = block_body.range();
     let quote_depth = block_body.prefix().matches('>').count();
@@ -191,6 +188,12 @@ fn reparse_block_body(source: &str, block_body: &BlockBody) -> Vec<ParseDiagnost
 
     let parse = air_r_parser::parse(&code, RParserOptions::default());
 
+    let mut diagnostics = parse.into_diagnostics();
+
+    // We expect that if the original block body had a parse error, then this one
+    // will as well, otherwise something is very wrong with our formatter!
+    debug_assert!(!diagnostics.is_empty());
+
     // Offset that shifts all errors (the main error and any hints / details) to
     // point into the source document, rather than into the smaller block body.
     // This only works because we've kept the original indentation this second
@@ -198,14 +201,11 @@ fn reparse_block_body(source: &str, block_body: &BlockBody) -> Vec<ParseDiagnost
     let offset = TextSize::try_from(range.start)
         .expect("Markdown documents are guaranteed to fit within a `TextSize`");
 
-    parse
-        .into_diagnostics()
-        .into_iter()
-        .map(|mut diagnostic| {
-            diagnostic.set_location_offset(offset);
-            diagnostic
-        })
-        .collect()
+    for diagnostic in &mut diagnostics {
+        diagnostic.set_location_offset(offset);
+    }
+
+    diagnostics
 }
 
 fn assemble(source: &str, replacements: Vec<Replacement>, line_ending: LineEnding) -> String {
