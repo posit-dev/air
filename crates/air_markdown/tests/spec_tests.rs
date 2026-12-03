@@ -3,20 +3,36 @@ use std::path::Path;
 
 use air_formatter_test::snapshot_builder::SnapshotBuilder;
 use air_formatter_test::snapshot_builder::SnapshotOutput;
+use air_markdown::FormatSourceBlockError;
 use air_markdown::FormattedSource;
 use air_markdown::format_source;
 use air_r_formatter::context::RFormatOptions;
+use biome_parser::diagnostic::ParseDiagnostic;
 
-fn format(source: &str, options: RFormatOptions) -> String {
-    let output = match format_source(source, options.clone()).unwrap() {
+fn format(source: &str, options: RFormatOptions) -> (String, Vec<ParseDiagnostic>) {
+    let (formatted, errors) = format_source(source, options.clone()).unwrap();
+
+    let output = match formatted {
         FormattedSource::Changed(output) => output,
         FormattedSource::Unchanged => source.to_string(),
     };
-    assert_eq!(
-        format_source(&output, options).unwrap(),
-        FormattedSource::Unchanged
-    );
-    output
+
+    let diagnostics = errors
+        .into_iter()
+        .flat_map(|error| match error {
+            FormatSourceBlockError::Parse(diagnostics) => diagnostics,
+            FormatSourceBlockError::Format(error) => {
+                panic!("Failed to format a code cell: {error}")
+            }
+            FormatSourceBlockError::Print(error) => panic!("Failed to print a code cell: {error}"),
+        })
+        .collect();
+
+    if let (FormattedSource::Changed(output), _) = format_source(&output, options).unwrap() {
+        panic!("Formatting is not idempotent. Second pass produced:\n{output}");
+    }
+
+    (output, diagnostics)
 }
 
 fn run(input_file: &str, _expected_file: &str, _directory: &str, _file_type: &str) {
@@ -30,10 +46,11 @@ fn run(input_file: &str, _expected_file: &str, _directory: &str, _file_type: &st
         .replace('\\', "/");
     let source = fs::read_to_string(input_file).unwrap();
     let options = format_options_for_test(&source);
-    let output = format(&source, options);
+    let (output, diagnostics) = format(&source, options);
     SnapshotBuilder::new(input_file)
         .with_input(&source)
         .with_output(SnapshotOutput::new(&output))
+        .with_errors(&diagnostics)
         .finish(&relative);
 }
 

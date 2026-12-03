@@ -4,6 +4,7 @@ use air_r_formatter::context::RFormatOptions;
 use air_r_parser::RParserOptions;
 use biome_formatter::FormatOptions;
 use biome_parser::diagnostic::ParseDiagnostic;
+use biome_rowan::TextSize;
 use settings::LineEnding;
 use settings::LineWidth;
 
@@ -13,7 +14,7 @@ mod parse;
 #[cfg(test)]
 mod test;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug)]
 pub enum FormattedSource {
     Changed(String),
     Unchanged,
@@ -21,7 +22,20 @@ pub enum FormattedSource {
 
 #[derive(Debug)]
 pub enum FormatSourceError {
+    /// Failed to parse the Markdown document as a whole
     Parse(Vec<ParseDiagnostic>),
+}
+
+#[derive(Debug)]
+pub enum FormatSourceBlockError {
+    /// Failed to parse the block body
+    Parse(Vec<ParseDiagnostic>),
+
+    /// Failed to format the syntactically valid block body
+    Format(biome_formatter::FormatError),
+
+    /// Failed to print the block body's formatted result into code
+    Print(biome_formatter::PrintError),
 }
 
 struct Replacement {
@@ -32,33 +46,44 @@ struct Replacement {
 pub fn format_source(
     source: &str,
     options: RFormatOptions,
-) -> Result<FormattedSource, FormatSourceError> {
+) -> Result<(FormattedSource, Vec<FormatSourceBlockError>), FormatSourceError> {
     let block_bodies = parse::block_bodies(source)?;
 
     let mut replacements = Vec::with_capacity(block_bodies.len());
+    let mut errors = Vec::new();
 
     for block_body in block_bodies {
-        if let Some(text) = format_block_body(&block_body, &options)? {
-            replacements.push(Replacement {
+        match format_source_block(&block_body, &options) {
+            Ok(text) => replacements.push(Replacement {
                 range: block_body.range().clone(),
                 text,
-            });
+            }),
+            Err(FormatSourceBlockError::Parse(_)) => {
+                errors.push(FormatSourceBlockError::Parse(reparse_block_body(
+                    source,
+                    &block_body,
+                )));
+            }
+            Err(error @ FormatSourceBlockError::Format(_)) => errors.push(error),
+            Err(error @ FormatSourceBlockError::Print(_)) => errors.push(error),
         }
     }
 
     let output = assemble(source, replacements, options.line_ending().into());
 
-    if output == source {
-        Ok(FormattedSource::Unchanged)
+    let content = if output == source {
+        FormattedSource::Unchanged
     } else {
-        Ok(FormattedSource::Changed(output))
-    }
+        FormattedSource::Changed(output)
+    };
+
+    Ok((content, errors))
 }
 
-fn format_block_body(
+fn format_source_block(
     block_body: &BlockBody,
     options: &RFormatOptions,
-) -> Result<Option<String>, FormatSourceError> {
+) -> Result<String, FormatSourceBlockError> {
     let lines = block_body.lines();
 
     let n_code_option_lines = lines
@@ -79,14 +104,10 @@ fn format_block_body(
 
     let code = lines[code_start_line..].concat();
 
-    let parsed = air_r_parser::parse(&code, RParserOptions::default());
+    let parse = air_r_parser::parse(&code, RParserOptions::default());
 
-    if parsed.has_errors() {
-        // Silently skip block level parse errors. Could be actionable by the
-        // user, but we don't have a good way to map them to actual line numbers
-        // right now (could perhaps add the opening token offset to each range
-        // with `ParseDiagnostic::set_location_offset()`).
-        return Ok(None);
+    if parse.has_errors() {
+        return Err(FormatSourceBlockError::Parse(parse.into_diagnostics()));
     }
 
     // Most lines get prepended with `prefix`. Empty lines get `prefix` without
@@ -113,14 +134,9 @@ fn format_block_body(
 
     // Format! Note that the code chunk comes out with the correct line ending
     // from here.
-    let Ok(formatted) = air_r_formatter::format_node(block_options, &parsed.syntax()) else {
-        // Silently skip block level format errors, typically unactionable internal issues
-        return Ok(None);
-    };
-    let Ok(formatted) = formatted.print() else {
-        // Silently skip block level print errors, typically unactionable internal issues
-        return Ok(None);
-    };
+    let formatted = air_r_formatter::format_node(block_options, &parse.syntax())
+        .map_err(FormatSourceBlockError::Format)?;
+    let formatted = formatted.print().map_err(FormatSourceBlockError::Print)?;
     let formatted = formatted.into_code();
 
     // In the most common case of:
@@ -129,7 +145,7 @@ fn format_block_body(
     // then we can just return the formatted result immediately without an extra
     // string allocation
     if n_code_option_lines == 0 && prefix.is_empty() {
-        return Ok(Some(formatted));
+        return Ok(formatted);
     }
 
     let line_ending = options.line_ending();
@@ -155,7 +171,41 @@ fn format_block_body(
         out.push_str(line);
     }
 
-    Ok(Some(out))
+    Ok(out)
+}
+
+/// For parse errors, reparse with a block body that retains block indentation
+/// and replaces `>` with ` `, so parse errors can map into the original source
+/// document
+///
+/// We expect that if the original block body had a parse error, then this one
+/// will as well, otherwise something is very wrong with our formatter!
+fn reparse_block_body(source: &str, block_body: &BlockBody) -> Vec<ParseDiagnostic> {
+    let range = block_body.range();
+    let quote_depth = block_body.prefix().matches('>').count();
+
+    let code = biome_markdown_syntax::html_comment_ext::normalize_quote_prefixes(
+        &source[range.clone()],
+        quote_depth,
+    );
+
+    let parse = air_r_parser::parse(&code, RParserOptions::default());
+
+    // Offset that shifts all errors (the main error and any hints / details) to
+    // point into the source document, rather than into the smaller block body.
+    // This only works because we've kept the original indentation this second
+    // time around.
+    let offset = TextSize::try_from(range.start)
+        .expect("Markdown documents are guaranteed to fit within a `TextSize`");
+
+    parse
+        .into_diagnostics()
+        .into_iter()
+        .map(|mut diagnostic| {
+            diagnostic.set_location_offset(offset);
+            diagnostic
+        })
+        .collect()
 }
 
 fn assemble(source: &str, replacements: Vec<Replacement>, line_ending: LineEnding) -> String {

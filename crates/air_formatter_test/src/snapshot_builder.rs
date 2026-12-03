@@ -4,7 +4,7 @@ use std::fmt::Write;
 use std::path::Path;
 
 use biome_formatter::rowan::Printed;
-use biome_parser::AnyParse;
+use biome_parser::diagnostic::ParseDiagnostic;
 
 #[derive(serde::Serialize)]
 struct TestInfo {
@@ -114,13 +114,13 @@ impl<'a> SnapshotBuilder<'a> {
         self
     }
 
-    pub fn with_errors(mut self, parsed: &AnyParse) -> Self {
-        if !parsed.has_errors() {
+    pub fn with_errors(mut self, diagnostics: &[ParseDiagnostic]) -> Self {
+        if diagnostics.is_empty() {
             return self;
         }
         writeln!(self.snapshot, "# Errors").unwrap();
         writeln!(self.snapshot, "```").unwrap();
-        for diagnostic in parsed.diagnostics() {
+        for diagnostic in diagnostics {
             writeln!(self.snapshot, "{message}", message = diagnostic.message).unwrap();
         }
         writeln!(self.snapshot, "```").unwrap();

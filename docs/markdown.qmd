@@ -134,7 +134,7 @@ See the [VS Code and Positron editor guide](editor-vscode.qmd#editor-vscode-quar
 In VS Code or Positron, Air will silently skip any R code cells with syntax errors, formatting all other valid R code cells.
 
 Similarly, at the command line `air format test.qmd` will format all valid R code cells even if some of them have syntax errors.
-Unlike in the editor, if there are any syntax errors then these will be loudly reported as errors and will cause Air to exit with code `1`.
+Unlike in the editor, if there are any syntax errors then these will be loudly reported as errors and will cause Air to exit with a non-zero exit code.
 
 If you purposefully have code cells with syntax errors marked with `eval: false`, then you'll also need to add a `<!-- fmt: skip -->` comment above them to force Air to skip them.
 

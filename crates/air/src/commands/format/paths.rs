@@ -112,12 +112,24 @@ fn format_paths_write<P: AsRef<Path>>(
             .resolve(path)
             .map_or(default_settings, |item| item.value());
 
-        let formatted = match format_path(path, source_language, &settings.format) {
-            Ok(formatted) => formatted,
-            Err(errors) => {
-                diagnostics.extend(errors);
-                continue;
-            }
+        let formatted = match source_language {
+            SourceLanguage::R => match format_r_path(path, &settings.format) {
+                Ok(formatted) => formatted,
+                Err(errors) => {
+                    diagnostics.extend(errors);
+                    continue;
+                }
+            },
+            SourceLanguage::Markdown => match format_markdown_path(path, &settings.format) {
+                Ok((formatted, errors)) => {
+                    diagnostics.extend(errors);
+                    formatted
+                }
+                Err(errors) => {
+                    diagnostics.extend(errors);
+                    continue;
+                }
+            },
         };
 
         if let Err(error) = write_path(path, formatted) {
@@ -163,12 +175,24 @@ fn format_paths_check<P: AsRef<Path>>(
             .resolve(path)
             .map_or(default_settings, |item| item.value());
 
-        let formatted = match format_path(path, source_language, &settings.format) {
-            Ok(formatted) => formatted,
-            Err(errors) => {
-                diagnostics.extend(errors);
-                continue;
-            }
+        let formatted = match source_language {
+            SourceLanguage::R => match format_r_path(path, &settings.format) {
+                Ok(formatted) => formatted,
+                Err(errors) => {
+                    diagnostics.extend(errors);
+                    continue;
+                }
+            },
+            SourceLanguage::Markdown => match format_markdown_path(path, &settings.format) {
+                Ok((formatted, errors)) => {
+                    diagnostics.extend(errors);
+                    formatted
+                }
+                Err(errors) => {
+                    diagnostics.extend(errors);
+                    continue;
+                }
+            },
         };
 
         if let Some(path) = check_path(path, formatted) {
@@ -179,9 +203,8 @@ fn format_paths_check<P: AsRef<Path>>(
     (changed, diagnostics)
 }
 
-fn format_path<P: AsRef<Path>>(
+fn format_r_path<P: AsRef<Path>>(
     path: P,
-    source_language: SourceLanguage,
     settings: &FormatSettings,
 ) -> std::result::Result<FormattedSource, Vec<Error>> {
     let path = path.as_ref();
@@ -192,7 +215,7 @@ fn format_path<P: AsRef<Path>>(
 
     let options = settings.to_format_options(&source);
 
-    match source::format_source(&source, source_language, options) {
+    match source::format_r_source(&source, options) {
         Ok(formatted) => Ok(formatted),
         Err(FormatSourceError::Parse(diagnostics)) => {
             Err(from_parse_diagnostics(path, &source, diagnostics))
@@ -202,6 +225,44 @@ fn format_path<P: AsRef<Path>>(
         }
         Err(FormatSourceError::Print(error)) => {
             Err(vec![FormatDiagnostic::new(path, error).into()])
+        }
+    }
+}
+
+fn format_markdown_path<P: AsRef<Path>>(
+    path: P,
+    settings: &FormatSettings,
+) -> std::result::Result<(FormattedSource, Vec<Error>), Vec<Error>> {
+    let path = path.as_ref();
+    tracing::trace!("Formatting {path}", path = path.display());
+
+    let source = std::fs::read_to_string(path)
+        .map_err(|error| vec![ReadDiagnostic::new(path, error).into()])?;
+
+    let options = settings.to_format_options(&source);
+
+    match source::format_markdown_source(&source, options) {
+        Ok((formatted, errors)) => {
+            // If any individual blocks failed, convert their errors
+            let errors = errors
+                .into_iter()
+                .flat_map(|error| match error {
+                    air_markdown::FormatSourceBlockError::Parse(diagnostics) => {
+                        from_parse_diagnostics(path, &source, diagnostics)
+                    }
+                    air_markdown::FormatSourceBlockError::Format(error) => {
+                        vec![FormatDiagnostic::new(path, error).into()]
+                    }
+                    air_markdown::FormatSourceBlockError::Print(error) => {
+                        vec![FormatDiagnostic::new(path, error).into()]
+                    }
+                })
+                .collect::<Vec<Error>>();
+            Ok((formatted, errors))
+        }
+        Err(air_markdown::FormatSourceError::Parse(diagnostics)) => {
+            // The whole markdown document failed to parse
+            Err(from_parse_diagnostics(path, &source, diagnostics))
         }
     }
 }

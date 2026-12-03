@@ -33,3 +33,9 @@ x=(
 y <- 2
 ```
 ````
+
+# Errors
+```
+Expected an expression but instead found the end of the file.
+This `(` is missing a closing `)`.
+```

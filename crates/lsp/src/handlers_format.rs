@@ -113,15 +113,25 @@ fn document_formatting_markdown(
     let formatted = air_markdown::format_source(&doc.contents, format_options);
 
     let formatted = match formatted {
-        Ok(formatted) => formatted,
+        Ok((formatted, errors)) => {
+            // The markdown formatter returns per-cell errors, but still formats
+            // any valid R code cells. We skip any cells that have errors, but
+            // we at least log them for debugability.
+            for error in errors {
+                tracing::trace!("Skipped a code cell in {uri}: {error:?}");
+            }
+            formatted
+        }
         Err(error) => match error {
-            air_markdown::FormatSourceError::Parse(_) => {
+            air_markdown::FormatSourceError::Parse(errors) => {
                 // Refuse to format in the face of markdown document parse
-                // errors, but only log a warning rather than returning an LSP
-                // error, as toast notifications here are distracting. These
-                // should be very rare. It is hard to make biome's markdown
-                // parser truly error.
-                tracing::warn!("Failed to format {uri}. Can't format when there are parse errors.");
+                // errors, but only log rather than returning an LSP error, as
+                // toast notifications here are distracting. These should be
+                // very rare. It is hard to make biome's markdown parser truly
+                // error.
+                tracing::trace!(
+                    "Failed to format {uri}. Can't format when there are parse errors: {errors:?}"
+                );
                 return Ok(None);
             }
         },

@@ -1,0 +1,38 @@
+---
+source: crates/air/tests/integration/format.rs
+expression: output
+---
+success: false
+exit_code: 255
+----- stdout -----
+
+----- stderr -----
+test.qmd:5:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a newline or a `;` between two expressions.
+  
+    3 │ ```{r}
+    4 │ f(x)
+  > 5 │ 1 2
+      │   ^
+    6 │ z
+    7 │ ```
+  
+  i The first expression ends here.
+  
+    3 │ ```{r}
+    4 │ f(x)
+  > 5 │ 1 2
+      │ ^
+    6 │ z
+    7 │ ```
+  
+
+format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Found 1 error.
+  
+
+
+----- args -----
+format test.qmd --no-color

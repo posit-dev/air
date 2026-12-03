@@ -1,0 +1,36 @@
+---
+source: crates/air/tests/integration/format.rs
+expression: "Command::new(binary_path()).current_dir(directory).arg(\"format\").arg(path).arg(\"--check\").arg(\"--no-color\").run()"
+---
+success: false
+exit_code: 255
+----- stdout -----
+
+----- stderr -----
+test.qmd:4:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unterminated string.
+  
+    3 │ ```{r}
+  > 4 │ x <- "abc
+      │      ^
+    5 │ 1 + 1
+    6 │ ```
+  
+  i Reached the end of the file looking for a closing delimiter.
+  
+    4 │ x <- "abc
+    5 │ 1 + 1
+  > 6 │ ```
+      │ 
+    7 │ 
+  
+
+format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Found 1 error.
+  
+
+
+----- args -----
+format test.qmd --check --no-color

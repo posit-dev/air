@@ -94,21 +94,30 @@ fn format_stdin_write<P: AsRef<Path>>(
         .resolve(&path)
         .map_or(default_settings, |item| item.value());
 
-    let formatted = match discover_stdin(&path, settings, exclude, include) {
-        Some(source_language) => format_stdin(&path, source_language, &settings.format)?,
-        None => asis_stdin()?,
+    let Some(source_language) = discover_stdin(&path, settings, exclude, include) else {
+        return write_stdout(asis_stdin()?);
     };
 
-    let buffer = match formatted {
-        FormattedStdin::Changed(changed) => changed,
-        FormattedStdin::Unchanged(unchanged) => unchanged,
-    };
-
-    // Never through the `console`, which would "sanitize" the formatted code
-    std::io::stdout()
-        .lock()
-        .write_all(buffer.as_bytes())
-        .map_err(|error| vec![StdoutWriteDiagnostic::new(error).into()])
+    match source_language {
+        SourceLanguage::R => {
+            // Document level format errors prevent writing anything to stdout.
+            let formatted = format_r_stdin(&path, &settings.format)?;
+            write_stdout(formatted)
+        }
+        SourceLanguage::Markdown => {
+            // Document level format errors prevent writing anything to stdout.
+            // Cell level format errors still result in stdout, which contains
+            // the formatted valid R code cells, and then we emit cell level
+            // errors on stderr. This is consistent with path formatting.
+            let (formatted, errors) = format_markdown_stdin(&path, &settings.format)?;
+            write_stdout(formatted)?;
+            if errors.is_empty() {
+                Ok(())
+            } else {
+                Err(errors)
+            }
+        }
+    }
 }
 
 fn format_stdin_check<P: AsRef<Path>>(
@@ -127,7 +136,21 @@ fn format_stdin_check<P: AsRef<Path>>(
         return Ok(false);
     };
 
-    let formatted = format_stdin(&path, source_language, &settings.format)?;
+    let formatted = match source_language {
+        SourceLanguage::R => {
+            // Document level format errors result in `ExitStatus::Error`.
+            format_r_stdin(&path, &settings.format)?
+        }
+        SourceLanguage::Markdown => {
+            // Document level format errors result in `ExitStatus::Error`.
+            // Cell level format errors result in `ExitStatus::Error`.
+            let (formatted, errors) = format_markdown_stdin(&path, &settings.format)?;
+            if !errors.is_empty() {
+                return Err(errors);
+            }
+            formatted
+        }
+    };
 
     match formatted {
         FormattedStdin::Changed(_) => Ok(true),
@@ -135,9 +158,8 @@ fn format_stdin_check<P: AsRef<Path>>(
     }
 }
 
-fn format_stdin<P: AsRef<Path>>(
+fn format_r_stdin<P: AsRef<Path>>(
     path: P,
-    source_language: SourceLanguage,
     settings: &FormatSettings,
 ) -> Result<FormattedStdin, Vec<Error>> {
     tracing::trace!("Formatting stdin");
@@ -148,7 +170,7 @@ fn format_stdin<P: AsRef<Path>>(
 
     let options = settings.to_format_options(&source);
 
-    match source::format_source(&source, source_language, options) {
+    match source::format_r_source(&source, options) {
         Ok(FormattedSource::Changed(formatted)) => Ok(FormattedStdin::Changed(formatted)),
         Ok(FormattedSource::Unchanged) => Ok(FormattedStdin::Unchanged(source)),
         Err(FormatSourceError::Parse(diagnostics)) => {
@@ -159,6 +181,48 @@ fn format_stdin<P: AsRef<Path>>(
         }
         Err(FormatSourceError::Print(error)) => {
             Err(vec![FormatDiagnostic::new(path, error).into()])
+        }
+    }
+}
+
+fn format_markdown_stdin<P: AsRef<Path>>(
+    path: P,
+    settings: &FormatSettings,
+) -> Result<(FormattedStdin, Vec<Error>), Vec<Error>> {
+    tracing::trace!("Formatting stdin");
+
+    let path = path.as_ref();
+
+    let source = read_stdin().map_err(|error| vec![StdinReadDiagnostic::new(error).into()])?;
+
+    let options = settings.to_format_options(&source);
+
+    match source::format_markdown_source(&source, options) {
+        Ok((formatted, errors)) => {
+            // If any individual blocks failed, convert their errors
+            let errors = errors
+                .into_iter()
+                .flat_map(|error| match error {
+                    air_markdown::FormatSourceBlockError::Parse(diagnostics) => {
+                        from_parse_diagnostics(path, &source, diagnostics)
+                    }
+                    air_markdown::FormatSourceBlockError::Format(error) => {
+                        vec![FormatDiagnostic::new(path, error).into()]
+                    }
+                    air_markdown::FormatSourceBlockError::Print(error) => {
+                        vec![FormatDiagnostic::new(path, error).into()]
+                    }
+                })
+                .collect::<Vec<Error>>();
+            let formatted = match formatted {
+                FormattedSource::Changed(formatted) => FormattedStdin::Changed(formatted),
+                FormattedSource::Unchanged => FormattedStdin::Unchanged(source),
+            };
+            Ok((formatted, errors))
+        }
+        Err(air_markdown::FormatSourceError::Parse(diagnostics)) => {
+            // The whole markdown document failed to parse
+            Err(from_parse_diagnostics(path, &source, diagnostics))
         }
     }
 }
@@ -178,6 +242,19 @@ fn read_stdin() -> io::Result<String> {
     let mut out = String::new();
     io::stdin().lock().read_to_string(&mut out)?;
     Ok(out)
+}
+
+fn write_stdout(formatted: FormattedStdin) -> Result<(), Vec<Error>> {
+    let formatted = match formatted {
+        FormattedStdin::Changed(formatted) => formatted,
+        FormattedStdin::Unchanged(formatted) => formatted,
+    };
+
+    // Never through the `console`, which would "sanitize" the formatted code
+    std::io::stdout()
+        .lock()
+        .write_all(formatted.as_bytes())
+        .map_err(|error| vec![StdoutWriteDiagnostic::new(error).into()])
 }
 
 /// "Discover" the stdin path's source language

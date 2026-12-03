@@ -9,14 +9,14 @@ use crate::format_source;
 
 fn format(source: &str, options: RFormatOptions) -> String {
     match format_source(source, options.clone()).unwrap() {
-        FormattedSource::Changed(output) => {
-            assert_eq!(
-                format_source(&output, options).unwrap(),
-                FormattedSource::Unchanged
-            );
+        (FormattedSource::Changed(output), _) => {
+            if let (FormattedSource::Changed(output), _) = format_source(&output, options).unwrap()
+            {
+                panic!("Formatting is not idempotent. Second pass produced:\n{output}");
+            }
             output
         }
-        FormattedSource::Unchanged => source.to_string(),
+        (FormattedSource::Unchanged, _) => source.to_string(),
     }
 }
 

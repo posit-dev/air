@@ -1,0 +1,40 @@
+---
+source: crates/air/tests/integration/format.rs
+expression: "Command::new(binary_path()).current_dir(directory).arg(\"format\").arg(path).arg(\"--no-color\").run()"
+---
+success: false
+exit_code: 255
+----- stdout -----
+
+----- stderr -----
+test.qmd:6:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a newline or a `;` between two expressions.
+  
+    4 │   f(
+    5 │     x
+  > 6 │   ) 2
+      │     ^
+    7 │   ```
+    8 │ 
+  
+  i The first expression ends here.
+  
+    3 │   ```{r}
+  > 4 │   f(
+      │   ^^
+  > 5 │     x
+  > 6 │   ) 2
+      │   ^
+    7 │   ```
+    8 │ 
+  
+
+format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Found 1 error.
+  
+
+
+----- args -----
+format test.qmd --no-color
