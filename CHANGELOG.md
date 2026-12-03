@@ -18,6 +18,9 @@
     `air format .`, then set `default-include = false` and supply a list of
     `include`s instead.
 
+- `.Rprofile` and `Rprofile.site` have been added to `default-include`s, meaning
+  that `air format .` will now find and format them.
+
 - `testthat/_snaps/` has been added to `default-exclude`s.
 
 # 0.13.0
