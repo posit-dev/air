@@ -23,6 +23,7 @@ use crate::diagnostics::ReadDiagnostic;
 use crate::diagnostics::WalkDiagnostic;
 use crate::diagnostics::WriteDiagnostic;
 use crate::diagnostics::from_discover_settings_error;
+use crate::diagnostics::from_format_source_block_errors;
 use crate::diagnostics::from_parse_diagnostics;
 use crate::diagnostics::print_format_check_diagnostic;
 use crate::diagnostics::print_format_diagnostics;
@@ -244,20 +245,7 @@ fn format_markdown_path<P: AsRef<Path>>(
     match source::format_markdown_source(&source, options) {
         Ok((formatted, errors)) => {
             // If any individual blocks failed, convert their errors
-            let errors = errors
-                .into_iter()
-                .flat_map(|error| match error {
-                    air_markdown::FormatSourceBlockError::Parse(diagnostics) => {
-                        from_parse_diagnostics(path, &source, diagnostics)
-                    }
-                    air_markdown::FormatSourceBlockError::Format(error) => {
-                        vec![FormatDiagnostic::new(path, error).into()]
-                    }
-                    air_markdown::FormatSourceBlockError::Print(error) => {
-                        vec![FormatDiagnostic::new(path, error).into()]
-                    }
-                })
-                .collect::<Vec<Error>>();
+            let errors = from_format_source_block_errors(path, &source, errors);
             Ok((formatted, errors))
         }
         Err(air_markdown::FormatSourceError::Parse(diagnostics)) => {
