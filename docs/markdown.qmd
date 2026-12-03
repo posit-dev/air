@@ -93,7 +93,6 @@ For that, you can use an HTML skip comment instead:
 
 ```` markdown
 <!-- fmt: skip -->
-
 ```r
 library(tidyverse)
 library(palmerpenguins)
@@ -131,12 +130,18 @@ See the [VS Code and Positron editor guide](editor-vscode.qmd#editor-vscode-quar
 
 ## Errors
 
-In VS Code or Positron, Air will silently skip any R code cells with syntax errors, formatting all other valid R code cells.
+### Format on save
 
-Similarly, at the command line `air format test.qmd` will format all valid R code cells even if some of them have syntax errors.
-Unlike in the editor, if there are any syntax errors then these will be loudly reported as errors and will cause Air to exit with a non-zero exit code.
+When using format on save in VS Code or Positron, Air will silently skip any R code cells with syntax errors, formatting all other valid R code cells.
 
-If you purposefully have code cells with syntax errors marked with `eval: false`, then you'll also need to add a `<!-- fmt: skip -->` comment above them to force Air to skip them.
+### CLI
+
+At the command line, `air format test.qmd` will format all valid R code cells even if some other R code cells have syntax errors.
+If there are any R code cells with syntax errors, then these will be loudly reported as errors and will cause Air to exit with a non-zero exit code.
+
+Additionally, `air format test.qmd --check` or `air format . --check` will fail with a non-zero exit code if there are any R code cells with syntax errors.
+
+If you purposefully have code cells with syntax errors (such as ones marked with `eval: false`), then you'll also need to add a `<!-- fmt: skip -->` comment above them to force Air to skip them.
 
 ## Full Markdown formatter
 
