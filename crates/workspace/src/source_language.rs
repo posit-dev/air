@@ -20,6 +20,7 @@ impl SourceLanguage {
     /// it would mean the LSP would also need a dynamic `documentSelector` as
     /// well, and probably isn't worth the trouble.
     pub fn from_path(path: &Path) -> Option<Self> {
+        // Try known file names
         if let Some(language) = path
             .file_name()
             .and_then(|file_name| file_name.to_str())
@@ -28,9 +29,16 @@ impl SourceLanguage {
             return Some(language);
         }
 
-        path.extension()
+        // Try known file extensions
+        if let Some(language) = path
+            .extension()
             .and_then(|extension| extension.to_str())
             .and_then(Self::from_extension)
+        {
+            return Some(language);
+        }
+
+        None
     }
 
     fn from_file_name(file_name: &str) -> Option<Self> {
