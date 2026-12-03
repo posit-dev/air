@@ -212,20 +212,20 @@ export class Lsp {
 				// extension, so would only appear if that is also active
 				{ language: "quarto", scheme: "untitled" },
 
-				// Jupyter notebook cells (including Quarto with "native"
-				// support on). Again, no real path, so we use the language
-				// name.
+				// Jupyter notebook cells (including Quarto cells with
+				// Positron's "native" support on). Again, no real path, so we
+				// use the language name.
 				{ language: "r", scheme: "vscode-notebook-cell" },
 
 				// R files on disk
-				{ scheme: "file", pattern: "**/*.[Rr]" },
+				{ scheme: "file", pattern: "**/*.[rR]" },
 				{ scheme: "file", pattern: "**/.Rprofile" },
 				{ scheme: "file", pattern: "**/Rprofile.site" },
 
 				// Markdown files on disk
 				{ scheme: "file", pattern: "**/*.md" },
-				{ scheme: "file", pattern: "**/*.[Rr]md" },
-				{ scheme: "file", pattern: "**/*.[Qq]md" },
+				{ scheme: "file", pattern: "**/*.[rR]md" },
+				{ scheme: "file", pattern: "**/*.[qQ]md" },
 			],
 			outputChannel: this.channel,
 			initializationOptions: initializationOptions,
