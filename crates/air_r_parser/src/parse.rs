@@ -25,7 +25,8 @@ use biome_rowan::SendNode;
 /// `Document` and `Document` must be [Send], complicating this design.
 ///
 /// TODO: We should probably investigate if we really need this in Ark so we can
-/// be more like Biome
+/// be more like Biome. We used to also do this in Air, but now we just parse on
+/// demand since it is so fast.
 #[derive(Clone, Debug)]
 pub struct RParse {
     root: SendNode,
