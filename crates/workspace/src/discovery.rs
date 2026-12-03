@@ -519,7 +519,8 @@ impl FilesVisitor<'_> {
                     Some(source_language) => source_language,
                     None => {
                         // With `--force`, treat unrecognized `path`s as R, i.e.
-                        // so you can do `air format test.txt --force`.
+                        // so you can do `air format test.txt --force` or
+                        // `air format NAMESPACE --force`.
                         SourceLanguage::R
                     }
                 };
@@ -606,7 +607,7 @@ pub fn any_exclude_matched_path_or_any_parents<'patterns, P: AsRef<Path>>(
 
 /// Returns the glob that matches this `path`, or `None` if no glob matches
 ///
-/// Includes are ONLY about files, so this is only ever called on a file and never a
+/// Includes are only about files, so this is only ever called on a file and never a
 /// directory
 ///
 /// Importantly, an `include` is only allowed to be a pattern that matches a
