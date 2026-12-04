@@ -1,4 +1,3 @@
-use settings::LineEnding;
 use tower_lsp::lsp_types;
 
 use crate::language::LanguageId;
@@ -8,17 +7,13 @@ use aether_lsp_utils::proto::from_proto;
 
 #[derive(Clone)]
 pub struct Document {
-    /// The normalized current contents of the document. UTF-8 Rust string with
-    /// Unix line endings.
+    /// The current contents of the document, with their original line endings
     pub contents: String,
 
     /// Index of new lines and non-UTF-8 characters in `contents`. Used for converting
     /// between line/col [tower_lsp::Position]s with a specified [PositionEncoding] to
     /// [biome_text_size::TextSize] offsets.
     pub line_index: biome_line_index::LineIndex,
-
-    /// Original line endings, before normalization to Unix line endings
-    pub endings: LineEnding,
 
     /// Language id provided by the client
     language_id: LanguageId,
@@ -47,26 +42,12 @@ impl Document {
         language_id: LanguageId,
         position_encoding: PositionEncoding,
     ) -> Self {
-        // Detect existing endings
-        let endings = line_ending::infer(&contents);
-
-        // Normalize to Unix line endings
-        let contents = match endings {
-            LineEnding::Lf => contents,
-            LineEnding::Crlf => line_ending::normalize(contents),
-        };
-
-        // TODO: Handle user requested line ending preference here
-        // by potentially overwriting `endings` if the user didn't
-        // select `LineEndings::Auto`, and then pass that to `LineIndex`.
-
         // Create line index to keep track of newline offsets
         let line_index = biome_line_index::LineIndex::new(&contents);
 
         Self {
             contents,
             line_index,
-            endings,
             language_id,
             position_encoding,
             version,

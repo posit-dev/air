@@ -77,11 +77,6 @@ pub fn text_range(
 /// on, say, line 10, doesn't invalidate the `line_index` if we then need to apply
 /// an additional edit on line 5. That said, we may still have edits that cross
 /// lines, so rebuilding the `line_index` is not always unavoidable.
-///
-/// We also normalize line endings. Changing the line length of inserted or
-/// replaced text can't invalidate the text change events since the location of the
-/// change itself is specified with [line, col] coordinates, separate from the
-/// actual contents of the change.
 pub fn apply_text_changes(
     contents: &mut String,
     mut changes: Vec<lsp_types::TextDocumentContentChangeEvent>,
@@ -99,7 +94,7 @@ pub fn apply_text_changes(
                 let incremental = changes.split_off(idx + 1);
                 // Unwrap: `rposition()` confirmed this index contains a full document change
                 let change = changes.pop().unwrap();
-                *contents = line_ending::normalize(change.text);
+                *contents = change.text;
                 (incremental, 0)
             }
             None => (changes, u32::MAX),
@@ -124,7 +119,7 @@ pub fn apply_text_changes(
             .expect("Can convert `range` from `Position` to `TextRange`.")
             .into();
 
-        contents.replace_range(range, &line_ending::normalize(change.text));
+        contents.replace_range(range, &change.text);
     }
 }
 

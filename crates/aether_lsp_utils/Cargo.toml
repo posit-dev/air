@@ -15,10 +15,6 @@ publish = false
 anyhow.workspace = true
 biome_line_index.workspace = true
 biome_text_size.workspace = true
-dissimilar.workspace = true
-itertools.workspace = true
-line_ending.workspace = true
-settings.workspace = true
 tower-lsp.workspace = true
 
 [lints]

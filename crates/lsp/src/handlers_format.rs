@@ -1,7 +1,9 @@
 use std::path::PathBuf;
 
 use aether_lsp_utils::proto::{from_proto, to_proto};
+use aether_lsp_utils::replacement::Replacement;
 use air_r_syntax::{RStatementList, RSyntaxKind, RSyntaxNode, WalkEvent};
+use biome_line_index::LineIndex;
 use biome_rowan::{AstNode, Language, SyntaxElement};
 use biome_text_size::{TextRange, TextSize};
 use tower_lsp::lsp_types;
@@ -84,17 +86,27 @@ fn document_formatting_r(
     // The formatter always adds a trailing newline for R files (which is correct
     // for standalone files), but notebook cells should not have this trailing newline
     // to avoid an empty line at the end of the chunk.
-    if uri.scheme() == "vscode-notebook-cell" && formatted.ends_with('\n') {
-        formatted.pop();
+    if uri.scheme() == "vscode-notebook-cell" {
+        pop_trailing_newline(&mut formatted);
     }
 
-    Ok(Some(to_proto::replace_all_edit(
+    let replacement = Replacement::between(
         &doc.contents,
+        &doc.line_index.newlines,
         &formatted,
-        &doc.line_index,
-        doc.position_encoding,
-        doc.endings,
-    )?))
+        &LineIndex::new(&formatted).newlines,
+    );
+
+    let text_edit = lsp_types::TextEdit {
+        range: to_proto::range(
+            replacement.source_range(),
+            &doc.line_index,
+            doc.position_encoding,
+        )?,
+        new_text: formatted[replacement.modified_range()].to_owned(),
+    };
+
+    Ok(Some(vec![text_edit]))
 }
 
 fn document_formatting_markdown(
@@ -137,16 +149,31 @@ fn document_formatting_markdown(
         },
     };
 
-    match formatted {
-        air_markdown::FormattedSource::Changed(formatted) => Ok(Some(to_proto::replace_all_edit(
-            &doc.contents,
-            &formatted,
+    let formatted = match formatted {
+        air_markdown::FormattedSource::Changed(formatted) => formatted,
+        air_markdown::FormattedSource::Unchanged => {
+            // Nothing changed!
+            return Ok(None);
+        }
+    };
+
+    let replacement = Replacement::between(
+        &doc.contents,
+        &doc.line_index.newlines,
+        &formatted,
+        &LineIndex::new(&formatted).newlines,
+    );
+
+    let text_edit = lsp_types::TextEdit {
+        range: to_proto::range(
+            replacement.source_range(),
             &doc.line_index,
             doc.position_encoding,
-            doc.endings,
-        )?)),
-        air_markdown::FormattedSource::Unchanged => Ok(None),
-    }
+        )?,
+        new_text: formatted[replacement.modified_range()].to_owned(),
+    };
+
+    Ok(Some(vec![text_edit]))
 }
 
 #[tracing::instrument(level = "info", skip_all)]
@@ -246,7 +273,13 @@ fn document_range_formatting_r(
     let eof = air_r_syntax::RSyntaxToken::new_detached(RSyntaxKind::EOF, "", vec![], vec![]);
     let root = air_r_factory::r_root(list, eof).build();
 
-    let format_options = workspace_settings.to_format_options(&doc.contents, &doc.settings);
+    // It doesn't make sense for range formatting to ever change line endings,
+    // so always match the document's existing line endings
+    let line_ending = line_ending::infer(&doc.contents);
+
+    let format_options = workspace_settings
+        .to_format_options(&doc.contents, &doc.settings)
+        .with_line_ending(line_ending);
 
     let format_info = biome_formatter::format_sub_tree(
         root.syntax(),
@@ -261,7 +294,7 @@ fn document_range_formatting_r(
     let mut format_text = format_info.into_code();
 
     // Remove last hard break line from our artifical statement list
-    format_text.pop();
+    pop_trailing_newline(&mut format_text);
 
     // The output of `format_sub_tree()` includes the leading whitespace (i.e.
     // the first line's indentation). We need to drop this to avoid indenting
@@ -274,15 +307,20 @@ fn document_range_formatting_r(
     // like this is equivalent for the time being.
     let format_text = format_text.trim_start_matches([' ', '\t']).to_string();
 
-    let edits = to_proto::replace_range_edit(
-        format_range,
-        format_text,
-        &doc.line_index,
-        doc.position_encoding,
-        doc.endings,
-    )?;
+    let text_edit = lsp_types::TextEdit {
+        range: to_proto::range(format_range, &doc.line_index, doc.position_encoding)?,
+        new_text: format_text,
+    };
 
-    Ok(Some(edits))
+    Ok(Some(vec![text_edit]))
+}
+
+fn pop_trailing_newline(x: &mut String) {
+    if x.ends_with("\r\n") {
+        x.truncate(x.len() - 2);
+    } else if x.ends_with('\n') {
+        x.pop();
+    }
 }
 
 // From biome_formatter
@@ -453,6 +491,134 @@ mod tests {
     use crate::test::TestClientExt;
     use crate::test::new_test_client;
 
+    const AIR_TOML_LINE_ENDING_LF: &str = "[format]\nline-ending = \"lf\"\n";
+    const AIR_TOML_LINE_ENDING_CRLF: &str = "[format]\nline-ending = \"crlf\"\n";
+
+    /// Format `doc` as `file_name` inside a fresh workspace, optionally containing an
+    /// `air.toml` with `air_toml` as its contents
+    async fn format_in_workspace(
+        client: &mut lsp_test::lsp_client::TestClient,
+        file_name: &str,
+        air_toml: Option<&str>,
+        doc: &Document,
+        range: Option<biome_text_size::TextRange>,
+    ) -> Option<Vec<tower_lsp::lsp_types::TextEdit>> {
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let workspace = tempdir.path();
+
+        if let Some(air_toml) = air_toml {
+            std::fs::write(workspace.join("air.toml"), air_toml).unwrap();
+        }
+
+        client
+            .did_change_workspace_folders(DidChangeWorkspaceFoldersParams {
+                event: WorkspaceFoldersChangeEvent {
+                    added: vec![WorkspaceFolder {
+                        uri: Url::from_file_path(workspace).unwrap(),
+                        name: "workspace".to_string(),
+                    }],
+                    removed: vec![],
+                },
+            })
+            .await;
+
+        let url = Url::from_file_path(workspace.join(file_name)).unwrap();
+        let filename = FileName::Url(url.to_string());
+
+        match range {
+            Some(range) => {
+                client
+                    .format_document_range_edits(doc, filename, range)
+                    .await
+            }
+            None => client.format_document_edits(doc, filename).await,
+        }
+    }
+
+    /// Apply LSP `edits` to `text` the way VS Code would (#314)
+    ///
+    /// This is a rough client equivalent of our server side
+    /// [aether_lsp_utils::proto::from_proto::apply_text_edits()].
+    ///
+    /// In particular, we mimic the VS Code behavior that replaces all line
+    /// endings within our edits with the document's existing line endings (it
+    /// seems VS Code doesn't want to allow a formatter to ever change line
+    /// endings for a file). Historically this has proved problematic for us
+    /// when a format request would produce a diff that is purely about changing
+    /// line endings from, say, lf to crlf, because a minimal diff of that is
+    /// made up of lone `\r` insertions and deletions. We've since adopted the
+    /// ruff model that sends back 1 edit that always covers full lines, which
+    /// side steps this problem entirely, but we still test that we are getting
+    /// the right result.
+    fn apply_edits_like_vs_code(
+        text: &str,
+        mut edits: Vec<tower_lsp::lsp_types::TextEdit>,
+    ) -> String {
+        assert!(text.is_ascii());
+        let bytes = text.as_bytes();
+
+        // Start and end (excluding the line ending) of each line
+        let mut lines = vec![];
+        let mut start = 0;
+        let mut i = 0;
+        while i < bytes.len() {
+            let eol_len = match bytes[i] {
+                b'\r' if bytes.get(i + 1) == Some(&b'\n') => 2,
+                b'\r' | b'\n' => 1,
+                _ => 0,
+            };
+            if eol_len == 0 {
+                i += 1;
+                continue;
+            }
+            lines.push((start, i));
+            i += eol_len;
+            start = i;
+        }
+        lines.push((start, bytes.len()));
+
+        let offset =
+            |position: tower_lsp::lsp_types::Position| match lines.get(position.line as usize) {
+                Some((start, end)) => (start + position.character as usize).min(*end),
+                None => bytes.len(),
+            };
+
+        let document_eol = match line_ending::infer(text) {
+            settings::LineEnding::Lf => "\n",
+            settings::LineEnding::Crlf => "\r\n",
+        };
+
+        // Apply from the bottom up so earlier offsets stay valid
+        edits.sort_by_key(|edit| {
+            std::cmp::Reverse((edit.range.start.line, edit.range.start.character))
+        });
+
+        let mut output = text.to_string();
+        for edit in edits {
+            // Normalize line endings in edits to the document line ending like VS
+            // Code does
+            let new_text = edit
+                .new_text
+                .replace("\r\n", "\n")
+                .replace('\r', "\n")
+                .replace('\n', document_eol);
+            output.replace_range(offset(edit.range.start)..offset(edit.range.end), &new_text);
+        }
+        output
+    }
+
+    /// An LSP edit replacing whole lines, from the start of line `start` up to the
+    /// start of line `end`, with `new_text`. Lines are zero based.
+    fn line_edit(start: u32, end: u32, new_text: &str) -> tower_lsp::lsp_types::TextEdit {
+        tower_lsp::lsp_types::TextEdit {
+            range: tower_lsp::lsp_types::Range::new(
+                tower_lsp::lsp_types::Position::new(start, 0),
+                tower_lsp::lsp_types::Position::new(end, 0),
+            ),
+            new_text: String::from(new_text),
+        }
+    }
+
     #[tokio::test]
     async fn test_format() {
         let mut client = new_test_client().await;
@@ -470,9 +636,8 @@ mod tests {
         insta::assert_snapshot!(formatted);
     }
 
-    // https://github.com/posit-dev/air/issues/61
     #[tokio::test]
-    async fn test_format_minimal_diff() {
+    async fn test_format_edit_covers_changed_line() {
         let mut client = new_test_client().await;
 
         #[rustfmt::skip]
@@ -487,10 +652,33 @@ mod tests {
             .format_document_edits(&doc, FileName::Random)
             .await
             .unwrap();
-        assert!(edits.len() == 1);
 
-        let edit = &edits[0];
-        assert_eq!(edit.new_text, " + ");
+        assert_eq!(edits, vec![line_edit(1, 2, "2 + 2\n")]);
+    }
+
+    #[tokio::test]
+    async fn test_format_edit_covers_lines_between_changes() {
+        let mut client = new_test_client().await;
+
+        #[rustfmt::skip]
+        let doc = Document::doodle(
+"1
+2+2
+3
+4+4
+5
+",
+        );
+
+        let edits = client
+            .format_document_edits(&doc, FileName::Random)
+            .await
+            .unwrap();
+
+        // Not precisely a "minimal" diff, but a very fast one to compute, and a
+        // very easy one to reason about. Most of the time it doesn't get much
+        // more minimal anyways.
+        assert_eq!(edits, vec![line_edit(1, 4, "2 + 2\n3\n4 + 4\n")]);
     }
 
     #[tokio::test]
@@ -1003,11 +1191,6 @@ if (x) {
     async fn test_format_qmd_skip_comment_leaves_chunk_unchanged() {
         let mut client = new_test_client().await;
 
-        let tempdir = tempfile::TempDir::new().unwrap();
-        let tempdir = tempdir.path();
-
-        let url = Url::from_file_path(tempdir.join("analysis.qmd")).unwrap();
-
         let input = r#"
 <!-- fmt: skip -->
 ```{r}
@@ -1034,11 +1217,11 @@ x<-c(1,2,  3)
 
         let doc = Document::doodle_with_language(input, LanguageId::Quarto);
 
-        let result = client
-            .format_document(&doc, FileName::Url(url.to_string()))
-            .await;
+        let edits = format_in_workspace(&mut client, "analysis.qmd", None, &doc, None)
+            .await
+            .unwrap();
 
-        assert_eq!(result, output);
+        assert_eq!(apply_edits_like_vs_code(input, edits), output);
     }
 
     #[tokio::test]
@@ -1227,109 +1410,63 @@ default-exclude = false
     async fn test_format_md_is_skipped_by_default() {
         let mut client = new_test_client().await;
 
-        let tempdir = tempfile::TempDir::new().unwrap();
-        let tempdir = tempdir.path();
+        let doc = Document::doodle_with_language("```{r}\n1+1\n```\n", LanguageId::Markdown);
 
         // Not part of the `default_include` set
-        let url = Url::from_file_path(tempdir.join("notes.md")).unwrap();
-
-        let input = "```{r}\n1+1\n```\n";
-        let doc = Document::doodle_with_language(input, LanguageId::Markdown);
-
-        let output = client
-            .format_document(&doc, FileName::Url(url.to_string()))
-            .await;
-
-        assert_eq!(output, input);
+        assert!(
+            format_in_workspace(&mut client, "notes.md", None, &doc, None)
+                .await
+                .is_none()
+        );
     }
 
     #[tokio::test]
     async fn test_format_md_is_formatted_when_included() {
         let mut client = new_test_client().await;
 
-        let tempdir = tempfile::TempDir::new().unwrap();
-        let tempdir = tempdir.path();
+        let input = "```{r}\n1+1\n```\n";
+        let doc = Document::doodle_with_language(input, LanguageId::Markdown);
 
         // Manually included via `include`
-        std::fs::write(tempdir.join("air.toml"), "[format]\ninclude = [\"*.md\"]\n").unwrap();
+        let air_toml = "[format]\ninclude = [\"*.md\"]\n";
 
-        client
-            .did_change_workspace_folders(DidChangeWorkspaceFoldersParams {
-                event: WorkspaceFoldersChangeEvent {
-                    added: vec![WorkspaceFolder {
-                        uri: Url::from_file_path(tempdir).unwrap(),
-                        name: "workspace".to_string(),
-                    }],
-                    removed: vec![],
-                },
-            })
-            .await;
+        let edits = format_in_workspace(&mut client, "notes.md", Some(air_toml), &doc, None)
+            .await
+            .unwrap();
 
-        let url = Url::from_file_path(tempdir.join("notes.md")).unwrap();
-
-        let doc = Document::doodle_with_language("```{r}\n1+1\n```\n", LanguageId::Markdown);
-
-        let output = client
-            .format_document(&doc, FileName::Url(url.to_string()))
-            .await;
-
-        assert_eq!(output, "```{r}\n1 + 1\n```\n");
+        assert_eq!(
+            apply_edits_like_vs_code(input, edits),
+            "```{r}\n1 + 1\n```\n"
+        );
     }
 
     #[tokio::test]
     async fn test_format_rprofile() {
         let mut client = new_test_client().await;
 
-        let tempdir = tempfile::TempDir::new().unwrap();
-        let tempdir = tempdir.path();
+        let input = "1+1";
+        let doc = Document::doodle(input);
 
         // Part of `default_include` and set as one of the `documentSelectors` in `lsp.ts`
-        let url = Url::from_file_path(tempdir.join(".Rprofile")).unwrap();
+        let edits = format_in_workspace(&mut client, ".Rprofile", None, &doc, None)
+            .await
+            .unwrap();
 
-        let doc = Document::doodle("1+1");
-
-        let output = client
-            .format_document(&doc, FileName::Url(url.to_string()))
-            .await;
-
-        assert_eq!(output, "1 + 1\n");
+        assert_eq!(apply_edits_like_vs_code(input, edits), "1 + 1\n");
     }
 
     #[tokio::test]
     async fn test_format_unknown_file_extension_is_skipped_even_when_included() {
         let mut client = new_test_client().await;
 
-        let tempdir = tempfile::TempDir::new().unwrap();
-        let tempdir = tempdir.path();
+        let doc = Document::doodle("1+1");
+        let air_toml = "[format]\ninclude = [\"*.txt\"]\n";
 
-        std::fs::write(
-            tempdir.join("air.toml"),
-            "[format]\ninclude = [\"*.txt\"]\n",
-        )
-        .unwrap();
-
-        client
-            .did_change_workspace_folders(DidChangeWorkspaceFoldersParams {
-                event: WorkspaceFoldersChangeEvent {
-                    added: vec![WorkspaceFolder {
-                        uri: Url::from_file_path(tempdir).unwrap(),
-                        name: "workspace".to_string(),
-                    }],
-                    removed: vec![],
-                },
-            })
-            .await;
-
-        let url = Url::from_file_path(tempdir.join("notes.txt")).unwrap();
-
-        let input = "1+1";
-        let doc = Document::doodle(input);
-
-        let output = client
-            .format_document(&doc, FileName::Url(url.to_string()))
-            .await;
-
-        assert_eq!(output, input);
+        assert!(
+            format_in_workspace(&mut client, "notes.txt", Some(air_toml), &doc, None,)
+                .await
+                .is_none()
+        );
     }
 
     #[tokio::test]
@@ -1478,5 +1615,269 @@ indent-width = 8
         );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
+    }
+
+    #[tokio::test]
+    async fn test_format_crlf_document_already_formatted() {
+        let mut client = new_test_client().await;
+        let doc = Document::doodle("1 + 1\r\nf(a, b)\r\n");
+        assert!(
+            format_in_workspace(&mut client, "test.R", None, &doc, None)
+                .await
+                .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn test_format_crlf_document_with_line_breaks() {
+        let mut client = new_test_client().await;
+
+        // Adds and removes line breaks, and has a CRLF inside a multiline string
+        let input = "f(a,\r\n\r\n\r\nb)\r\n{\r\n\r\n\r\n1}\r\nx<-\"a\r\nb\"\r\n";
+        let doc = Document::doodle(input);
+        let edits = format_in_workspace(&mut client, "test.R", None, &doc, None)
+            .await
+            .unwrap();
+
+        assert_eq!(
+            edits,
+            vec![line_edit(
+                0,
+                9,
+                "f(\r\n  a,\r\n\r\n  b\r\n)\r\n{\r\n  1\r\n}\r\nx <- \"a\r\n"
+            )]
+        );
+        assert_eq!(
+            apply_edits_like_vs_code(input, edits),
+            "f(\r\n  a,\r\n\r\n  b\r\n)\r\n{\r\n  1\r\n}\r\nx <- \"a\r\nb\"\r\n"
+        );
+    }
+
+    #[tokio::test]
+    async fn test_format_crlf_setting_in_crlf_document() {
+        // Used to corrupt the document with `\r\r\n` line endings
+        let mut client = new_test_client().await;
+
+        let input = "1 + 1\r\nf(a,b)\r\n";
+        let doc = Document::doodle(input);
+        let edits = format_in_workspace(
+            &mut client,
+            "test.R",
+            Some(AIR_TOML_LINE_ENDING_CRLF),
+            &doc,
+            None,
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(edits, vec![line_edit(1, 2, "f(a, b)\r\n")]);
+        assert_eq!(
+            apply_edits_like_vs_code(input, edits),
+            "1 + 1\r\nf(a, b)\r\n"
+        );
+    }
+
+    #[tokio::test]
+    async fn test_format_crlf_setting_in_lf_document() {
+        // https://github.com/posit-dev/air/issues/314
+        let mut client = new_test_client().await;
+
+        let input = "1+1\nf(a,b)\n";
+        let doc = Document::doodle(input);
+        let edits = format_in_workspace(
+            &mut client,
+            "test.R",
+            Some(AIR_TOML_LINE_ENDING_CRLF),
+            &doc,
+            None,
+        )
+        .await
+        .unwrap();
+
+        // Changing line endings sends the whole document due to how
+        // `Replacement::between()` works. This is good! This is how we side
+        // step line ending related issues like those in #314.
+        assert_eq!(edits, vec![line_edit(0, 2, "1 + 1\r\nf(a, b)\r\n")]);
+
+        // A client that forces its own EOL onto edit text (VS Code) keeps its
+        // line endings, but no longer doubles every newline. We can't do much
+        // about this client behavior, we are trying to do what the user
+        // requested!
+        assert_eq!(apply_edits_like_vs_code(input, edits), "1 + 1\nf(a, b)\n");
+    }
+
+    #[tokio::test]
+    async fn test_format_crlf_setting_in_mixed_document() {
+        let mut client = new_test_client().await;
+
+        let input = "1 + 1\r\nf(a, b)\nx <- 1\r\n";
+        let doc = Document::doodle(input);
+        let edits = format_in_workspace(
+            &mut client,
+            "test.R",
+            Some(AIR_TOML_LINE_ENDING_CRLF),
+            &doc,
+            None,
+        )
+        .await
+        .unwrap();
+
+        // Note how this sends the whole line not just a bare `\r` even though
+        // thats the minimal insertion. This is the right behavior for most
+        // editors.
+        assert_eq!(edits, vec![line_edit(1, 2, "f(a, b)\r\n")]);
+
+        assert_eq!(
+            apply_edits_like_vs_code(input, edits),
+            "1 + 1\r\nf(a, b)\r\nx <- 1\r\n"
+        );
+    }
+
+    #[tokio::test]
+    async fn test_format_crlf_setting_in_mixed_document_with_lf_blank_line() {
+        let mut client = new_test_client().await;
+
+        let input = "1 + 1\r\n\nx <- 1\r\n";
+        let doc = Document::doodle(input);
+        let edits = format_in_workspace(
+            &mut client,
+            "test.R",
+            Some(AIR_TOML_LINE_ENDING_CRLF),
+            &doc,
+            None,
+        )
+        .await
+        .unwrap();
+
+        // Note how this sends the whole line not just a bare `\r` even though
+        // thats the minimal insertion. This is the right behavior for most
+        // editors.
+        assert_eq!(edits, vec![line_edit(1, 2, "\r\n")]);
+
+        assert_eq!(
+            apply_edits_like_vs_code(input, edits),
+            "1 + 1\r\n\r\nx <- 1\r\n"
+        );
+    }
+
+    #[tokio::test]
+    async fn test_format_lf_setting_in_crlf_document() {
+        // Used to silently keep the `\r\n` line endings
+        let mut client = new_test_client().await;
+
+        let input = "1+1\r\nf(a,b)\r\n";
+        let doc = Document::doodle(input);
+        let edits = format_in_workspace(
+            &mut client,
+            "test.R",
+            Some(AIR_TOML_LINE_ENDING_LF),
+            &doc,
+            None,
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(edits, vec![line_edit(0, 2, "1 + 1\nf(a, b)\n")]);
+        assert_eq!(
+            apply_edits_like_vs_code(input, edits),
+            "1 + 1\r\nf(a, b)\r\n"
+        );
+    }
+
+    #[tokio::test]
+    async fn test_format_lf_setting_in_formatted_crlf_document() {
+        let mut client = new_test_client().await;
+
+        let input = "1 + 1\r\n";
+        let doc = Document::doodle(input);
+        let edits = format_in_workspace(
+            &mut client,
+            "test.R",
+            Some(AIR_TOML_LINE_ENDING_LF),
+            &doc,
+            None,
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(edits, vec![line_edit(0, 1, "1 + 1\n")]);
+        assert_eq!(apply_edits_like_vs_code(input, edits), "1 + 1\r\n");
+    }
+
+    #[tokio::test]
+    async fn test_format_range_crlf_document() {
+        let mut client = new_test_client().await;
+
+        // Range formatting always keeps the document's own line endings, even when
+        // `line-ending` requests otherwise
+        for air_toml in [
+            None,
+            Some(AIR_TOML_LINE_ENDING_LF),
+            Some(AIR_TOML_LINE_ENDING_CRLF),
+        ] {
+            let (doc, range) = Document::doodle_and_range("1+1\r\n<<f(a,\r\nb)>>\r\n3+3\r\n");
+            let input = doc.contents.clone();
+            let edits = format_in_workspace(&mut client, "test.R", air_toml, &doc, Some(range))
+                .await
+                .unwrap();
+            assert_eq!(
+                apply_edits_like_vs_code(&input, edits),
+                "1+1\r\nf(a, b)\r\n3+3\r\n"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn test_format_notebook_cells_crlf() {
+        let mut client = new_test_client().await;
+
+        // The trailing `\r\n` is removed in full, not just its `\n`
+        let filename = FileName::Url(String::from("vscode-notebook-cell:/path/to/notebook#cell1"));
+        let input = "1+1\r\nx<-2\r\n";
+        let doc = Document::doodle(input);
+        let edits = client.format_document_edits(&doc, filename).await.unwrap();
+
+        assert_eq!(edits, vec![line_edit(0, 2, "1 + 1\r\nx <- 2")]);
+        assert_eq!(apply_edits_like_vs_code(input, edits), "1 + 1\r\nx <- 2");
+    }
+
+    #[tokio::test]
+    async fn test_format_quarto_crlf_document() {
+        let mut client = new_test_client().await;
+
+        let input = "```{r}\r\n1+1\r\n```\r\n";
+        let doc = Document::doodle_with_language(input, LanguageId::Quarto);
+        let edits = format_in_workspace(&mut client, "test.qmd", None, &doc, None)
+            .await
+            .unwrap();
+
+        assert_eq!(edits, vec![line_edit(1, 2, "1 + 1\r\n")]);
+        assert_eq!(
+            apply_edits_like_vs_code(input, edits),
+            "```{r}\r\n1 + 1\r\n```\r\n"
+        );
+    }
+
+    #[tokio::test]
+    async fn test_format_quarto_crlf_setting_in_lf_document() {
+        let mut client = new_test_client().await;
+
+        let input = "```{r}\n1+1\n```\n";
+        let doc = Document::doodle_with_language(input, LanguageId::Quarto);
+        let edits = format_in_workspace(
+            &mut client,
+            "test.qmd",
+            Some(AIR_TOML_LINE_ENDING_CRLF),
+            &doc,
+            None,
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(edits, vec![line_edit(0, 3, "```{r}\r\n1 + 1\r\n```\r\n")]);
+        assert_eq!(
+            apply_edits_like_vs_code(input, edits),
+            "```{r}\n1 + 1\n```\n"
+        );
     }
 }
