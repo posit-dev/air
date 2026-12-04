@@ -15,6 +15,7 @@ categories = ["development-tools"]
 [workspace.dependencies]
 aether_lsp_utils = { path = "./crates/aether_lsp_utils" }
 air_formatter_test = { path = "./crates/air_formatter_test" }
+air_markdown = { path = "./crates/air_markdown" }
 air_r_factory = { path = "./crates/air_r_factory" }
 air_r_formatter = { path = "./crates/air_r_formatter" }
 air_r_parser = { path = "./crates/air_r_parser" }
@@ -27,6 +28,8 @@ biome_console = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0
 biome_diagnostics = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
 biome_formatter = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
 biome_line_index = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
+biome_markdown_parser = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
+biome_markdown_syntax = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
 biome_parser = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
 biome_rowan = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
 biome_string_case = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }

@@ -1,0 +1,29 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: raw/ordinary_tex.md
+---
+
+# Input
+
+````md
+\begin{equation}
+x + y = z
+\end{equation}
+
+```r
+y<-2
+```
+````
+
+
+# Output
+
+````md
+\begin{equation}
+x + y = z
+\end{equation}
+
+```r
+y <- 2
+```
+````

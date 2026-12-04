@@ -1,0 +1,39 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: quarto/raw_tex.md
+---
+
+# Input
+
+````md
+```{r}
+before<-1
+```
+
+\begin{tabular}{ll}
+Group & Value \\
+A & 1
+\end{tabular}
+
+```{r}
+after<-2
+```
+````
+
+
+# Output
+
+````md
+```{r}
+before <- 1
+```
+
+\begin{tabular}{ll}
+Group & Value \\
+A & 1
+\end{tabular}
+
+```{r}
+after <- 2
+```
+````

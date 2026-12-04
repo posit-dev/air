@@ -1,0 +1,65 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: quarto/commented_chunks.md
+---
+
+# Input
+
+````md
+```{r}
+before<-1
+```
+
+<!--
+```{r}
+commented<-1
+```
+-->
+
+<!--
+
+```{r}
+commented<-2
+```
+
+-->
+
+<!-- ```{r}
+commented<-3
+``` -->
+
+```{r}
+after<-2
+```
+````
+
+
+# Output
+
+````md
+```{r}
+before <- 1
+```
+
+<!--
+```{r}
+commented<-1
+```
+-->
+
+<!--
+
+```{r}
+commented<-2
+```
+
+-->
+
+<!-- ```{r}
+commented<-3
+``` -->
+
+```{r}
+after <- 2
+```
+````

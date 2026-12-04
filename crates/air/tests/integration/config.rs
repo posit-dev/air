@@ -301,6 +301,31 @@ fn test_project_air_toml_type_error() -> anyhow::Result<()> {
 }
 
 #[test]
+fn test_project_air_toml_directory_include_is_a_hard_error() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+    std::fs::write(directory.join("air.toml"), "[format]\ninclude = [\"R/\"]\n")?;
+    std::fs::create_dir(directory.join("R"))?;
+    std::fs::write(directory.join("R").join("test.R"), "1+1")?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(".")
+            .arg("--no-color")
+            .run()
+    );
+
+    assert_eq!(
+        std::fs::read_to_string(directory.join("R").join("test.R"))?,
+        "1+1"
+    );
+
+    Ok(())
+}
+
+#[test]
 fn test_project_air_toml_error_spanning_line_ending() -> anyhow::Result<()> {
     let directory = TempDir::new()?;
     let directory = directory.path();
@@ -415,6 +440,44 @@ fn test_no_configuration_applies_to_stdin() -> anyhow::Result<()> {
 
     assert!(output.status.success());
     assert_eq!(output.stdout, "if (TRUE) {\n  1\n}\n");
+
+    Ok(())
+}
+
+#[test]
+fn test_no_configuration_formats_rmd_and_skips_md() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    // This gets bypassed
+    std::fs::write(
+        directory.join("air.toml"),
+        "[format]\ninclude = [\"*.md\"]\nexclude = [\"*.Rmd\"]\n",
+    )?;
+
+    let contents = "# Title\n\n```{r}\n1+1\n```\n";
+
+    let rmd_path = "test.Rmd";
+    let md_path = "test.md";
+    std::fs::write(directory.join(rmd_path), contents)?;
+    std::fs::write(directory.join(md_path), contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .arg("--no-configuration")
+        .run();
+
+    assert!(output.status.success());
+
+    // Rmd is formatted
+    assert_eq!(
+        std::fs::read_to_string(directory.join(rmd_path))?,
+        "# Title\n\n```{r}\n1 + 1\n```\n"
+    );
+    // Md is not
+    assert_eq!(std::fs::read_to_string(directory.join(md_path))?, contents);
 
     Ok(())
 }

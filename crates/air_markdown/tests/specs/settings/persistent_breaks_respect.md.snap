@@ -1,0 +1,55 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: settings/persistent_breaks_respect.md
+---
+
+# Input
+
+````md
+<!-- options
+[format]
+persistent-line-breaks = true
+table = ["my_table"]
+-->
+
+```{r}
+c(
+1,2,3
+)
+```
+
+```{r}
+my_table(
+~a,~b,
+1,2,
+3,4
+)
+```
+````
+
+
+# Output
+
+````md
+<!-- options
+[format]
+persistent-line-breaks = true
+table = ["my_table"]
+-->
+
+```{r}
+c(
+  1,
+  2,
+  3
+)
+```
+
+```{r}
+my_table(
+  ~a , ~b ,
+   1 ,  2 ,
+   3 ,  4
+)
+```
+````

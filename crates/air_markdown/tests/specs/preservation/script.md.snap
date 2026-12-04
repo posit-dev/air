@@ -1,0 +1,33 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/script.md
+---
+
+# Input
+
+````md
+<script>
+```r
+x=1
+```
+</script>
+
+```r
+y<-2
+```
+````
+
+
+# Output
+
+````md
+<script>
+```r
+x=1
+```
+</script>
+
+```r
+y <- 2
+```
+````

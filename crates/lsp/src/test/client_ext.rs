@@ -4,6 +4,7 @@ use lsp_test::lsp_client::TestClient;
 use tower_lsp::lsp_types;
 
 use crate::documents::Document;
+use crate::language::LanguageId;
 
 pub(crate) trait TestClientExt {
     async fn open_document(
@@ -52,7 +53,7 @@ impl TestClientExt for TestClient {
 
         let text_document = lsp_types::TextDocumentItem {
             uri,
-            language_id: String::from("r"),
+            language_id: String::from(language_id_to_proto(doc.language_id())),
             version: 0,
             text: doc.contents.clone(),
         };
@@ -166,6 +167,15 @@ impl TestClientExt for TestClient {
         self.close_document(lsp_doc.uri).await;
 
         value
+    }
+}
+
+fn language_id_to_proto(language_id: LanguageId) -> &'static str {
+    match language_id {
+        LanguageId::R => "r",
+        LanguageId::Markdown => "markdown",
+        LanguageId::Quarto => "quarto",
+        LanguageId::Unknown => "plaintext",
     }
 }
 

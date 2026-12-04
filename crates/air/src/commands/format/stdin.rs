@@ -10,6 +10,7 @@ use workspace::discovery;
 use workspace::resolve::PathResolver;
 use workspace::settings::FormatSettings;
 use workspace::settings::Settings;
+use workspace::source_language::SourceLanguage;
 
 use crate::ExitStatus;
 use crate::commands::format::ConfigurationMode;
@@ -22,6 +23,7 @@ use crate::diagnostics::FormatDiagnostic;
 use crate::diagnostics::StdinReadDiagnostic;
 use crate::diagnostics::StdoutWriteDiagnostic;
 use crate::diagnostics::from_discover_settings_error;
+use crate::diagnostics::from_format_source_block_errors;
 use crate::diagnostics::from_parse_diagnostics;
 use crate::diagnostics::print_format_diagnostics;
 
@@ -93,22 +95,30 @@ fn format_stdin_write<P: AsRef<Path>>(
         .resolve(&path)
         .map_or(default_settings, |item| item.value());
 
-    let formatted = if is_stdin_formattable(&path, settings, exclude, include) {
-        format_stdin(&path, &settings.format)?
-    } else {
-        asis_stdin()?
+    let Some(source_language) = discover_stdin(&path, settings, exclude, include) else {
+        return write_stdout(asis_stdin()?);
     };
 
-    let buffer = match formatted {
-        FormattedStdin::Changed(changed) => changed,
-        FormattedStdin::Unchanged(unchanged) => unchanged,
-    };
-
-    // Never through the `console`, which would "sanitize" the formatted code
-    std::io::stdout()
-        .lock()
-        .write_all(buffer.as_bytes())
-        .map_err(|error| vec![StdoutWriteDiagnostic::new(error).into()])
+    match source_language {
+        SourceLanguage::R => {
+            // Document level format errors prevent writing anything to stdout.
+            let formatted = format_r_stdin(&path, &settings.format)?;
+            write_stdout(formatted)
+        }
+        SourceLanguage::Markdown => {
+            // Document level format errors prevent writing anything to stdout.
+            // Cell level format errors still result in stdout, which contains
+            // the formatted valid R code cells, and then we emit cell level
+            // errors on stderr. This is consistent with path formatting.
+            let (formatted, errors) = format_markdown_stdin(&path, &settings.format)?;
+            write_stdout(formatted)?;
+            if errors.is_empty() {
+                Ok(())
+            } else {
+                Err(errors)
+            }
+        }
+    }
 }
 
 fn format_stdin_check<P: AsRef<Path>>(
@@ -122,12 +132,26 @@ fn format_stdin_check<P: AsRef<Path>>(
         .resolve(&path)
         .map_or(default_settings, |item| item.value());
 
-    if !is_stdin_formattable(&path, settings, exclude, include) {
+    let Some(source_language) = discover_stdin(&path, settings, exclude, include) else {
         // Don't even attempt to read from stdin, we know nothing will change
         return Ok(false);
-    }
+    };
 
-    let formatted = format_stdin(&path, &settings.format)?;
+    let formatted = match source_language {
+        SourceLanguage::R => {
+            // Document level format errors result in `ExitStatus::Error`.
+            format_r_stdin(&path, &settings.format)?
+        }
+        SourceLanguage::Markdown => {
+            // Document level format errors result in `ExitStatus::Error`.
+            // Cell level format errors result in `ExitStatus::Error`.
+            let (formatted, errors) = format_markdown_stdin(&path, &settings.format)?;
+            if !errors.is_empty() {
+                return Err(errors);
+            }
+            formatted
+        }
+    };
 
     match formatted {
         FormattedStdin::Changed(_) => Ok(true),
@@ -135,7 +159,7 @@ fn format_stdin_check<P: AsRef<Path>>(
     }
 }
 
-fn format_stdin<P: AsRef<Path>>(
+fn format_r_stdin<P: AsRef<Path>>(
     path: P,
     settings: &FormatSettings,
 ) -> Result<FormattedStdin, Vec<Error>> {
@@ -147,7 +171,7 @@ fn format_stdin<P: AsRef<Path>>(
 
     let options = settings.to_format_options(&source);
 
-    match source::format_source(&source, options) {
+    match source::format_r_source(&source, options) {
         Ok(FormattedSource::Changed(formatted)) => Ok(FormattedStdin::Changed(formatted)),
         Ok(FormattedSource::Unchanged) => Ok(FormattedStdin::Unchanged(source)),
         Err(FormatSourceError::Parse(diagnostics)) => {
@@ -158,6 +182,35 @@ fn format_stdin<P: AsRef<Path>>(
         }
         Err(FormatSourceError::Print(error)) => {
             Err(vec![FormatDiagnostic::new(path, error).into()])
+        }
+    }
+}
+
+fn format_markdown_stdin<P: AsRef<Path>>(
+    path: P,
+    settings: &FormatSettings,
+) -> Result<(FormattedStdin, Vec<Error>), Vec<Error>> {
+    tracing::trace!("Formatting stdin");
+
+    let path = path.as_ref();
+
+    let source = read_stdin().map_err(|error| vec![StdinReadDiagnostic::new(error).into()])?;
+
+    let options = settings.to_format_options(&source);
+
+    match source::format_markdown_source(&source, options) {
+        Ok((formatted, errors)) => {
+            // If any individual blocks failed, convert their errors
+            let errors = from_format_source_block_errors(path, &source, errors);
+            let formatted = match formatted {
+                FormattedSource::Changed(formatted) => FormattedStdin::Changed(formatted),
+                FormattedSource::Unchanged => FormattedStdin::Unchanged(source),
+            };
+            Ok((formatted, errors))
+        }
+        Err(air_markdown::FormatSourceError::Parse(diagnostics)) => {
+            // The whole markdown document failed to parse
+            Err(from_parse_diagnostics(path, &source, diagnostics))
         }
     }
 }
@@ -179,22 +232,35 @@ fn read_stdin() -> io::Result<String> {
     Ok(out)
 }
 
-/// Determine if stdin is formattable
+fn write_stdout(formatted: FormattedStdin) -> Result<(), Vec<Error>> {
+    let formatted = match formatted {
+        FormattedStdin::Changed(formatted) => formatted,
+        FormattedStdin::Unchanged(formatted) => formatted,
+    };
+
+    // Never through the `console`, which would "sanitize" the formatted code
+    std::io::stdout()
+        .lock()
+        .write_all(formatted.as_bytes())
+        .map_err(|error| vec![StdoutWriteDiagnostic::new(error).into()])
+}
+
+/// "Discover" the stdin path's source language
 ///
-/// Should be aligned with the behavior of [workspace::discovery::discover_r_file_paths()]
-/// with a directly specified file path. In other words, these should follow the same
+/// The stdin equivalent of [workspace::discovery::discover_files()], and should
+/// be aligned with its behavior. In other words, these should follow the same
 /// rules:
 ///
 /// ```bash
 /// air format path/to/this.R
 /// air format --stdin-file-path path/to/this.R
 /// ```
-fn is_stdin_formattable<P: AsRef<Path>>(
+fn discover_stdin<P: AsRef<Path>>(
     path: P,
     settings: &Settings,
     exclude: discovery::Exclude,
     include: discovery::Include,
-) -> bool {
+) -> Option<SourceLanguage> {
     const IS_DIRECTORY: bool = false;
 
     let path = path.as_ref();
@@ -202,7 +268,7 @@ fn is_stdin_formattable<P: AsRef<Path>>(
     match exclude {
         discovery::Exclude::Matched => {
             // `exclude` or `default_exclude` may exclude it. Like
-            // `discover_r_file_paths()`, matches against the path and its parents,
+            // `discover_files()`, matches against the path and its parents,
             // because using stdin to format `renv/activate.R` should refuse to format due
             // to our `default_exclude` of `**/renv/`.
             if let Some(glob) = workspace::discovery::any_exclude_matched_path_or_any_parents(
@@ -216,7 +282,7 @@ fn is_stdin_formattable<P: AsRef<Path>>(
                     glob = glob.original(),
                     path = path.display()
                 );
-                return false;
+                return None;
             }
         }
         discovery::Exclude::Nothing => {
@@ -226,35 +292,54 @@ fn is_stdin_formattable<P: AsRef<Path>>(
 
     match include {
         discovery::Include::Matched => {
-            // `default_include` must include it.
+            // `include` or `default_include` must include it.
             // No need for `IS_DIRECTORY` since includes are only applicable for files.
-            match workspace::discovery::any_include_matched_path(
+            let Some(glob) = workspace::discovery::any_include_matched_path(
                 path,
+                settings.format.include.as_ref(),
                 settings.format.default_include.as_ref(),
-            ) {
-                Some(glob) => {
-                    tracing::trace!(
-                        "Included due to '{glob}': {path}",
-                        glob = glob.original(),
-                        path = path.display()
-                    );
-                    true
-                }
-                None => {
-                    tracing::trace!(
-                        "Excluded due to not matching an include: {path}",
-                        path = path.display()
-                    );
-                    false
-                }
-            }
+            ) else {
+                tracing::trace!(
+                    "Excluded due to not matching an include: {path}",
+                    path = path.display()
+                );
+                return None;
+            };
+
+            // Files that pass the `include` and `default_include` check
+            // must also map to a recognizable language (R or Markdown)
+            // within our hardcoded list. For example, this check rejects
+            // `include = ["*.txt"]`.
+            let Some(source_language) = SourceLanguage::from_path(path) else {
+                tracing::trace!(
+                    "Excluded due to unknown language despite '{glob}': {path}",
+                    glob = glob.original(),
+                    path = path.display()
+                );
+                return None;
+            };
+
+            tracing::trace!(
+                "Included due to '{glob}': {path}",
+                glob = glob.original(),
+                path = path.display()
+            );
+            Some(source_language)
         }
         discovery::Include::Everything => {
+            let source_language = match SourceLanguage::from_path(path) {
+                Some(source_language) => source_language,
+                None => {
+                    // With `--force`, treat unrecognized `path`s as R, i.e.
+                    // so you can do `air format --stdin-file-path test.txt --force`.
+                    SourceLanguage::R
+                }
+            };
             tracing::trace!(
                 "Included due to including everything: {path}",
                 path = path.display()
             );
-            true
+            Some(source_language)
         }
     }
 }
@@ -264,8 +349,9 @@ mod test {
     use tempfile::TempDir;
     use workspace::discovery;
     use workspace::settings::Settings;
+    use workspace::source_language::SourceLanguage;
 
-    use crate::commands::format::stdin::is_stdin_formattable;
+    use crate::commands::format::stdin::discover_stdin;
 
     #[test]
     fn test_default_includes_respected_for_directly_supplied_paths() -> anyhow::Result<()> {
@@ -275,6 +361,7 @@ mod test {
         let test_big_r = tempdir.join("test1.R");
         let test_little_r = tempdir.join("test2.r");
         let test_qmd = tempdir.join("test3.qmd");
+        let test_txt = tempdir.join("test4.txt");
 
         let settings = Settings::default();
         let exclude = discovery::Exclude::Matched;
@@ -283,27 +370,35 @@ mod test {
         {
             // `{tempdir}/test1.R`
             // Part of default includes, so accepted
-            assert!(is_stdin_formattable(
-                test_big_r, &settings, exclude, include
-            ));
+            assert_eq!(
+                discover_stdin(test_big_r, &settings, exclude, include),
+                Some(SourceLanguage::R)
+            );
         }
 
         {
             // `{tempdir}/test2.r`
             // Part of default includes, so accepted
-            assert!(is_stdin_formattable(
-                test_little_r,
-                &settings,
-                exclude,
-                include
-            ));
+            assert_eq!(
+                discover_stdin(test_little_r, &settings, exclude, include),
+                Some(SourceLanguage::R)
+            );
         }
 
         {
             // `{tempdir}/test3.qmd`
+            // Part of default includes, so accepted
+            assert_eq!(
+                discover_stdin(test_qmd, &settings, exclude, include),
+                Some(SourceLanguage::Markdown)
+            );
+        }
+
+        {
+            // `{tempdir}/test4.txt`
             // Not part of default includes, so rejected even though the user supplied it
             // directly.
-            assert!(!is_stdin_formattable(test_qmd, &settings, exclude, include));
+            assert_eq!(discover_stdin(test_txt, &settings, exclude, include), None);
         }
 
         Ok(())
@@ -329,24 +424,20 @@ mod test {
             // `{tempdir}/R/cpp11.R`
             // Directly supplied file matching default excludes is excluded
             let start = tempdir.join("R").join("cpp11.R");
-            assert!(!is_stdin_formattable(
-                start.as_path(),
-                &settings,
-                exclude,
-                include
-            ));
+            assert_eq!(
+                discover_stdin(start.as_path(), &settings, exclude, include),
+                None
+            );
         }
 
         {
             // `{tempdir}/renv/activate.R`
             // Directly supplied file with parent matching default excludes is excluded
             let start = tempdir.join("renv").join("activate.R");
-            assert!(!is_stdin_formattable(
-                start.as_path(),
-                &settings,
-                exclude,
-                include
-            ));
+            assert_eq!(
+                discover_stdin(start.as_path(), &settings, exclude, include),
+                None
+            );
         }
 
         Ok(())
@@ -367,24 +458,20 @@ mod test {
         {
             // `cpp11.R` is a default exclude, but `Exclude::Nothing` bypasses it
             let start = tempdir.join("R").join("cpp11.R");
-            assert!(is_stdin_formattable(
-                start.as_path(),
-                &settings,
-                exclude,
-                include
-            ));
+            assert_eq!(
+                discover_stdin(start.as_path(), &settings, exclude, include),
+                Some(SourceLanguage::R)
+            );
         }
 
         {
             // `renv/activate.R` has a parent matching default excludes, but
             // `Exclude::Nothing` bypasses it
             let start = tempdir.join("renv").join("activate.R");
-            assert!(is_stdin_formattable(
-                start.as_path(),
-                &settings,
-                exclude,
-                include
-            ));
+            assert_eq!(
+                discover_stdin(start.as_path(), &settings, exclude, include),
+                Some(SourceLanguage::R)
+            );
         }
 
         Ok(())
@@ -395,14 +482,18 @@ mod test {
         let tempdir = TempDir::new()?;
         let tempdir = tempdir.path();
 
-        let test_qmd = tempdir.join("test.qmd");
+        let test_txt = tempdir.join("test.txt");
 
         let settings = Settings::default();
         let exclude = discovery::Exclude::Matched;
         let include = discovery::Include::Everything;
 
-        // `.qmd` is not part of default includes, but `Include::Everything` bypasses that
-        assert!(is_stdin_formattable(test_qmd, &settings, exclude, include));
+        // `.txt` is not part of default includes, but `Include::Everything` bypasses that.
+        // Since it is an unrecognized extension it is treated as R.
+        assert_eq!(
+            discover_stdin(test_txt, &settings, exclude, include),
+            Some(SourceLanguage::R)
+        );
 
         Ok(())
     }

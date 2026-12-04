@@ -77,6 +77,28 @@ pub(crate) fn from_parse_diagnostics(
         .collect()
 }
 
+/// Converts markdown block errors into printable errors
+pub(crate) fn from_format_source_block_errors(
+    path: &Path,
+    source: &str,
+    errors: Vec<air_markdown::FormatSourceBlockError>,
+) -> Vec<Error> {
+    errors
+        .into_iter()
+        .flat_map(|error| match error {
+            air_markdown::FormatSourceBlockError::Parse(diagnostics) => {
+                from_parse_diagnostics(path, source, diagnostics)
+            }
+            air_markdown::FormatSourceBlockError::Format(error) => {
+                vec![FormatDiagnostic::new(path, error).into()]
+            }
+            air_markdown::FormatSourceBlockError::Print(error) => {
+                vec![FormatDiagnostic::new(path, error).into()]
+            }
+        })
+        .collect()
+}
+
 /// Turns an `air.toml` error into a diagnostic, with a code frame when the TOML
 /// error has a span (like with a syntax error)
 pub(crate) fn from_discover_settings_error(error: DiscoverSettingsError) -> Error {

@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/unrecognized_prefix/invalid_r.md
+---
+
+# Input
+
+````md
+  ```{r}
+ x = (
+  ```
+````
+
+
+# Output
+
+````md
+  ```{r}
+ x = (
+  ```
+````

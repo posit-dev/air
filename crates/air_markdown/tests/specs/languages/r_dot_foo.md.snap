@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: languages/r_dot_foo.md
+---
+
+# Input
+
+````md
+```{r.foo}
+x=1
+```
+````
+
+
+# Output
+
+````md
+```{r.foo}
+x=1
+```
+````

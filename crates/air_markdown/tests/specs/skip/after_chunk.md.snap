@@ -1,0 +1,22 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: skip/after_chunk.md
+---
+# Input
+
+````md
+```{r}
+x<-1
+```
+<!-- fmt: skip -->
+````
+
+
+# Output
+
+````md
+```{r}
+x <- 1
+```
+<!-- fmt: skip -->
+````

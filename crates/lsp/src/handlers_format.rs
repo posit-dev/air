@@ -1,12 +1,18 @@
+use std::path::PathBuf;
+
 use aether_lsp_utils::proto::{from_proto, to_proto};
 use air_r_syntax::{RStatementList, RSyntaxKind, RSyntaxNode, WalkEvent};
 use biome_rowan::{AstNode, Language, SyntaxElement};
 use biome_text_size::{TextRange, TextSize};
 use tower_lsp::lsp_types;
+use url::Url;
+use workspace::source_language::SourceLanguage;
 
+use crate::documents::Document;
 use crate::file_patterns::is_document_excluded_from_formatting;
 use crate::main_loop::LspState;
 use crate::state::WorldState;
+use crate::workspaces::WorkspaceSettings;
 
 #[tracing::instrument(level = "info", skip_all)]
 pub(crate) fn document_formatting(
@@ -16,26 +22,47 @@ pub(crate) fn document_formatting(
 ) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
     let uri = &params.text_document.uri;
     let doc = state.get_document_or_error(uri)?;
-
     let workspace_settings = lsp_state.workspace_document_settings(uri);
+    let path = uri_file_path(uri);
 
-    match uri.to_file_path() {
-        Ok(path) => {
-            // TODO: `language_id` should be a property of the `Document` stored in `did_open()`
-            let language_id = String::from("r");
-            let settings = workspace_settings.settings();
-
-            if is_document_excluded_from_formatting(&path, &settings.format, language_id) {
-                return Ok(None);
-            }
-        }
-        Err(_) => {
-            // `untitled:Untitled-1` with an 'r' `language_id` comes through here, as an example
-            tracing::trace!("Can't convert uri to file path, assuming we can format it: {uri}")
+    if let Some(path) = path.as_deref() {
+        // If it is on-disk, check the `path` against our includes / excludes
+        if is_document_excluded_from_formatting(path, &workspace_settings.settings().format) {
+            return Ok(None);
         }
     }
 
-    if doc.parse.has_errors() {
+    let source_language = match path.as_deref() {
+        Some(path) => SourceLanguage::from_path(path),
+        None => doc.language_id().source_language(),
+    };
+
+    let Some(source_language) = source_language else {
+        // Can happen with:
+        // - A matched user `include` that Air's language list doesn't know,
+        //   i.e. `include = ["*.txt"]`
+        // - An untitled tab whose language id isn't known (non-issue for VS
+        //   Code because the document selector restricts what we get to known
+        //   language ids, but could happen with other IDEs)
+        return Ok(None);
+    };
+
+    match source_language {
+        SourceLanguage::R => document_formatting_r(uri, doc, workspace_settings),
+        SourceLanguage::Markdown => document_formatting_markdown(uri, doc, workspace_settings),
+    }
+}
+
+fn document_formatting_r(
+    uri: &Url,
+    doc: &Document,
+    workspace_settings: WorkspaceSettings,
+) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
+    // Parse on demand when we get a format request. It's so fast it doesn't
+    // require any kind of incrementality.
+    let parse = air_r_parser::parse(&doc.contents, Default::default());
+
+    if parse.has_errors() {
         // Refuse to format in the face of parse errors, but only log a warning
         // rather than returning an LSP error, as toast notifications here are distracting.
         tracing::warn!("Failed to format {uri}. Can't format when there are parse errors.");
@@ -44,7 +71,7 @@ pub(crate) fn document_formatting(
 
     let format_options = workspace_settings.to_format_options(&doc.contents, &doc.settings);
 
-    let formatted = air_r_formatter::format_node(format_options, &doc.parse.syntax())?;
+    let formatted = air_r_formatter::format_node(format_options, &parse.syntax())?;
     let formatted = formatted.print()?;
     let mut formatted = formatted.into_code();
 
@@ -70,6 +97,58 @@ pub(crate) fn document_formatting(
     )?))
 }
 
+fn document_formatting_markdown(
+    uri: &Url,
+    doc: &Document,
+    workspace_settings: WorkspaceSettings,
+) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
+    // Note that we do not merge in document settings for markdown blocks. The
+    // document settings are for the markdown file itself, and don't really
+    // apply to the R code within the code blocks.
+    let format_options = workspace_settings
+        .settings()
+        .format
+        .to_format_options(&doc.contents);
+
+    let formatted = air_markdown::format_source(&doc.contents, format_options);
+
+    let formatted = match formatted {
+        Ok((formatted, errors)) => {
+            // The markdown formatter returns per-cell errors, but still formats
+            // any valid R code cells. We skip any cells that have errors, but
+            // we at least log them for debugability.
+            for error in errors {
+                tracing::trace!("Skipped a code cell in {uri}: {error:?}");
+            }
+            formatted
+        }
+        Err(error) => match error {
+            air_markdown::FormatSourceError::Parse(errors) => {
+                // Refuse to format in the face of markdown document parse
+                // errors, but only log rather than returning an LSP error, as
+                // toast notifications here are distracting. These should be
+                // very rare. It is hard to make biome's markdown parser truly
+                // error.
+                tracing::trace!(
+                    "Failed to format {uri}. Can't format when there are parse errors: {errors:?}"
+                );
+                return Ok(None);
+            }
+        },
+    };
+
+    match formatted {
+        air_markdown::FormattedSource::Changed(formatted) => Ok(Some(to_proto::replace_all_edit(
+            &doc.contents,
+            &formatted,
+            &doc.line_index,
+            doc.position_encoding,
+            doc.endings,
+        )?)),
+        air_markdown::FormattedSource::Unchanged => Ok(None),
+    }
+}
+
 #[tracing::instrument(level = "info", skip_all)]
 pub(crate) fn document_range_formatting(
     params: lsp_types::DocumentRangeFormattingParams,
@@ -78,35 +157,62 @@ pub(crate) fn document_range_formatting(
 ) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
     let uri = &params.text_document.uri;
     let doc = state.get_document_or_error(uri)?;
-
     let workspace_settings = lsp_state.workspace_document_settings(uri);
+    let path = uri_file_path(uri);
 
-    match uri.to_file_path() {
-        Ok(path) => {
-            // TODO: `language_id` should be a property of the `Document` stored in `did_open()`
-            let language_id = String::from("r");
-            let settings = workspace_settings.settings();
-
-            if is_document_excluded_from_formatting(&path, &settings.format, language_id) {
-                return Ok(None);
-            }
-        }
-        Err(_) => {
-            // `untitled:Untitled-1` with an 'r' `language_id` comes through here, as an example
-            tracing::trace!("Can't convert uri to file path, assuming we can format it: {uri}")
+    if let Some(path) = path.as_deref() {
+        // If it is on-disk, check the `path` against our includes / excludes
+        if is_document_excluded_from_formatting(path, &workspace_settings.settings().format) {
+            return Ok(None);
         }
     }
 
-    if doc.parse.has_errors() {
+    let source_language = match path.as_deref() {
+        Some(path) => SourceLanguage::from_path(path),
+        None => doc.language_id().source_language(),
+    };
+
+    let Some(source_language) = source_language else {
+        // Can happen with:
+        // - A matched user `include` that Air's language list doesn't know,
+        //   i.e. `include = ["*.txt"]`
+        // - An untitled tab whose language id isn't known (non-issue for VS
+        //   Code because the document selector restricts what we get to known
+        //   language ids, but could happen with other IDEs)
+        return Ok(None);
+    };
+
+    match source_language {
+        SourceLanguage::R => {
+            document_range_formatting_r(uri, doc, params.range, workspace_settings)
+        }
+        SourceLanguage::Markdown => {
+            // We don't support range formatting for markdown
+            Ok(None)
+        }
+    }
+}
+
+fn document_range_formatting_r(
+    uri: &Url,
+    doc: &Document,
+    range: lsp_types::Range,
+    workspace_settings: WorkspaceSettings,
+) -> anyhow::Result<Option<Vec<lsp_types::TextEdit>>> {
+    // Parse on demand when we get a format request. It's so fast it doesn't
+    // require any kind of incrementality.
+    let parse = air_r_parser::parse(&doc.contents, Default::default());
+
+    if parse.has_errors() {
         // Refuse to format in the face of parse errors, but only log a warning
         // rather than returning an LSP error, as toast notifications here are distracting.
         tracing::warn!("Failed to format {uri}. Can't format when there are parse errors.");
         return Ok(None);
     }
 
-    let range = from_proto::text_range(params.range, &doc.line_index, doc.position_encoding)?;
+    let range = from_proto::text_range(range, &doc.line_index, doc.position_encoding)?;
 
-    let logical_lines = find_deepest_enclosing_logical_lines(doc.parse.syntax(), range);
+    let logical_lines = find_deepest_enclosing_logical_lines(parse.syntax(), range);
     if logical_lines.is_empty() {
         tracing::warn!("Can't find logical line");
         return Ok(None);
@@ -313,6 +419,24 @@ fn find_statement_lists(node: &RSyntaxNode, offset: TextSize, end: bool) -> Vec<
     nodes
 }
 
+/// Extract an on-disk `path` from a `uri` if possible
+///
+/// Not all documents have an on-disk `path`, like 'untitled' and
+/// 'vscode-notebook-cell' schemes
+fn uri_file_path(uri: &Url) -> Option<PathBuf> {
+    if uri.scheme() == "file" {
+        match uri.to_file_path() {
+            Ok(path) => Some(path),
+            Err(error) => {
+                tracing::warn!("Can't convert {uri} to file path: {error:?}");
+                None
+            }
+        }
+    } else {
+        None
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::Path;
@@ -324,6 +448,7 @@ mod tests {
     use url::Url;
 
     use crate::documents::Document;
+    use crate::language::LanguageId;
     use crate::test::FileName;
     use crate::test::TestClientExt;
     use crate::test::new_test_client;
@@ -833,6 +958,90 @@ b
     }
 
     #[tokio::test]
+    async fn test_format_markdown_ignores_indent_options() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        let url = Url::from_file_path(tempdir.join("analysis.qmd")).unwrap();
+
+        let mut doc = Document::doodle_with_language(
+            "```{r}
+if (x) {
+y
+}
+```
+",
+            LanguageId::Quarto,
+        );
+
+        let expect = "```{r}
+if (x) {
+  y
+}
+```
+";
+
+        // Ignores document settings even when there isn't an `air.toml`. These
+        // settings are really only for the markdown document itself, not
+        // embedded code blocks.
+        doc.settings.indent_width = Some(settings::IndentWidth::try_from(4_u8).unwrap());
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+        assert_eq!(output, expect);
+
+        doc.settings.indent_style = Some(settings::IndentStyle::Tab);
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+        assert_eq!(output, expect);
+    }
+
+    #[tokio::test]
+    async fn test_format_qmd_skip_comment_leaves_chunk_unchanged() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        let url = Url::from_file_path(tempdir.join("analysis.qmd")).unwrap();
+
+        let input = r#"
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+1+1
+```
+"#
+        .trim_start();
+
+        let output = r#"
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+1 + 1
+```
+"#
+        .trim_start();
+
+        let doc = Document::doodle_with_language(input, LanguageId::Quarto);
+
+        let result = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(result, output);
+    }
+
+    #[tokio::test]
     async fn test_format_range_indent_options() {
         let mut client = new_test_client().await;
 
@@ -954,7 +1163,12 @@ b
         let output = "1 + 1\n";
         let url = as_file_url(tempdir.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
 
@@ -985,7 +1199,12 @@ default-exclude = false
         let input = "1+1";
         let url = as_file_url(tempdir.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, input);
 
@@ -994,9 +1213,123 @@ default-exclude = false
         let output = "1 + 1\n";
         let url = as_file_url(tempdir.join("cpp11.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
+    }
+
+    #[tokio::test]
+    async fn test_format_md_is_skipped_by_default() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        // Not part of the `default_include` set
+        let url = Url::from_file_path(tempdir.join("notes.md")).unwrap();
+
+        let input = "```{r}\n1+1\n```\n";
+        let doc = Document::doodle_with_language(input, LanguageId::Markdown);
+
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(output, input);
+    }
+
+    #[tokio::test]
+    async fn test_format_md_is_formatted_when_included() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        // Manually included via `include`
+        std::fs::write(tempdir.join("air.toml"), "[format]\ninclude = [\"*.md\"]\n").unwrap();
+
+        client
+            .did_change_workspace_folders(DidChangeWorkspaceFoldersParams {
+                event: WorkspaceFoldersChangeEvent {
+                    added: vec![WorkspaceFolder {
+                        uri: Url::from_file_path(tempdir).unwrap(),
+                        name: "workspace".to_string(),
+                    }],
+                    removed: vec![],
+                },
+            })
+            .await;
+
+        let url = Url::from_file_path(tempdir.join("notes.md")).unwrap();
+
+        let doc = Document::doodle_with_language("```{r}\n1+1\n```\n", LanguageId::Markdown);
+
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(output, "```{r}\n1 + 1\n```\n");
+    }
+
+    #[tokio::test]
+    async fn test_format_rprofile() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        // Part of `default_include` and set as one of the `documentSelectors` in `lsp.ts`
+        let url = Url::from_file_path(tempdir.join(".Rprofile")).unwrap();
+
+        let doc = Document::doodle("1+1");
+
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(output, "1 + 1\n");
+    }
+
+    #[tokio::test]
+    async fn test_format_unknown_file_extension_is_skipped_even_when_included() {
+        let mut client = new_test_client().await;
+
+        let tempdir = tempfile::TempDir::new().unwrap();
+        let tempdir = tempdir.path();
+
+        std::fs::write(
+            tempdir.join("air.toml"),
+            "[format]\ninclude = [\"*.txt\"]\n",
+        )
+        .unwrap();
+
+        client
+            .did_change_workspace_folders(DidChangeWorkspaceFoldersParams {
+                event: WorkspaceFoldersChangeEvent {
+                    added: vec![WorkspaceFolder {
+                        uri: Url::from_file_path(tempdir).unwrap(),
+                        name: "workspace".to_string(),
+                    }],
+                    removed: vec![],
+                },
+            })
+            .await;
+
+        let url = Url::from_file_path(tempdir.join("notes.txt")).unwrap();
+
+        let input = "1+1";
+        let doc = Document::doodle(input);
+
+        let output = client
+            .format_document(&doc, FileName::Url(url.to_string()))
+            .await;
+
+        assert_eq!(output, input);
     }
 
     #[tokio::test]
@@ -1022,7 +1355,12 @@ igraph::graph_from_literal(Alice + --+Jerry)
         .trim_start();
         let url = as_file_url(tempdir.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
 
@@ -1061,7 +1399,12 @@ igraph::graph_from_literal(Alice +--+ Jerry)
         .trim_start();
         let url = as_file_url(tempdir.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
     }
@@ -1113,7 +1456,12 @@ indent-width = 8
         let output = "list(\n  1\n)\n";
         let url = as_file_url(directory.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
 
@@ -1122,7 +1470,12 @@ indent-width = 8
         let output = "list(\n        1\n)\n";
         let url = as_file_url(workspace.join("test.R").as_path());
         let filename = FileName::Url(url);
-        let doc = Document::new(input.to_string(), Some(0), PositionEncoding::Utf8);
+        let doc = Document::new(
+            input.to_string(),
+            Some(0),
+            LanguageId::R,
+            PositionEncoding::Utf8,
+        );
         let result = client.format_document(&doc, filename).await;
         assert_eq!(result, output);
     }

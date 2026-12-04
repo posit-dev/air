@@ -75,13 +75,60 @@ This is particularly useful when transitioning an existing project over to Air, 
 Note that if you don't have an `air.toml` in your project, then this command will use Air's default settings rather than the IDE [settings synchronization mechanism](configuration.qmd#configuration-settings-synchronization).
 We recommend using the command `Air: Initialize Workspace Folder` to set up an `air.toml` (among other things) before running this command.
 
-## Quarto
+## Quarto and R Markdown {#editor-vscode-quarto-and-rmarkdown}
 
-Quarto can automatically invoke Air on R code cells when the [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto) is active.
+Air has native support for formatting R code cells within Quarto, R Markdown, and (if you opt-in) Markdown documents.
+See our [markdown guide](markdown.qmd) for full details.
 
 ### Format on save
 
-To format all R code cells on save, set this in your `settings.json`:
+#### Quarto and R Markdown
+
+To format R code cells on save in Quarto and R Markdown documents, set this in your `settings.json`:
+
+``` json
+{
+    "[quarto]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "Posit.air-vscode"
+    }
+}
+```
+
+Because Air recognizes Quarto and R Markdown documents by default, this is all that is required for Air to start formatting them on save.
+
+Note that running the command `Air: Initialize Workspace Folder` will add this to your `settings.json` for you.
+
+#### Markdown
+
+To format R code cells on save in Markdown documents, there are two steps.
+
+First, in `settings.json`:
+
+``` json
+{
+    "[markdown]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "Posit.air-vscode"
+    }
+}
+```
+
+Second, in `air.toml`:
+
+``` toml
+[format]
+include = ["*.md"]
+```
+
+Air does not recognize Markdown files by default, so this second step is required to opt-in to Markdown formatting.
+You may also choose to use a more focused pattern, such as `docs/*.md`, to limit the search to a particular folder of Markdown files.
+
+### Quarto extension
+
+As an alternative to letting Air handle Quarto documents natively, the [Quarto extension](https://marketplace.visualstudio.com/items?itemName=quarto.quarto) can indirectly call Air on R code cells.
+This may be useful if you include both R and Python code chunks within the same document and want both Air and Ruff (a Python formatter) to run on their respective code chunks.
+To set this up, ensure that Air is set as the R formatter, and then set Quarto's extension name as the Quarto formatter:
 
 ``` json
 {
@@ -96,15 +143,8 @@ To format all R code cells on save, set this in your `settings.json`:
 }
 ```
 
-Note that running the command `Air: Initialize Workspace Folder` will add this to your `settings.json` for you.
-
-<!--# Come back and add video -->
-
-### Format cell
-
-When inside an R cell in a Quarto document, use the chorded key combination `Cmd+K Cmd+F` or the command `Quarto: Format Cell` to format a single cell.
-
-<!--# Come back and add video -->
+Note that there may be some differences from letting Air format Quarto natively.
+Notably, Air's `<!-- fmt: skip -->` comments won't be recognized.
 
 ## Configuration autocompletion and validation
 

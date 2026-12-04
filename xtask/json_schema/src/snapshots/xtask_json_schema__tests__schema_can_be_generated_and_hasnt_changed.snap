@@ -59,7 +59,15 @@ expression: schema
         },
         "default-exclude": {
           "title": "Whether or not to use default exclude patterns",
-          "description": "Air automatically excludes a default set of folders and files. If this option is\nset to `false`, these files will be formatted as well.\n\nThe default set of excluded patterns are:\n- `.git/`\n- `renv/`\n- `revdep/`\n- `cpp11.R`\n- `RcppExports.R`\n- `extendr-wrappers.R`\n- `import-standalone-*.R`",
+          "description": "Air automatically excludes a default set of folders and files. If this option is\nset to `false`, these files will be formatted as well.\n\nThe default set of exclude patterns are:\n- `.git/`\n- `renv/`\n- `revdep/`\n- `testthat/_snaps/`\n- `cpp11.R`\n- `RcppExports.R`\n- `extendr-wrappers.R`\n- `import-standalone-*.R`",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "default-include": {
+          "title": "Whether or not to use default include patterns",
+          "description": "Air automatically includes a default set of files. If this option is set\nto `false`, these files will not be formatted, and only `include` will\ndetermine what is formatted.\n\nThe default set of include patterns are:\n- `*.[rR]`\n- `.Rprofile`\n- `Rprofile.site`\n- `*.[rR]md`\n- `*.[qQ]md`\n\nFor `.Rmd` and `.qmd`, only R code chunks are formatted.",
           "type": [
             "boolean",
             "null"
@@ -76,6 +84,17 @@ expression: schema
         "exclude": {
           "title": "Patterns to exclude from formatting",
           "description": "By default, Air will refuse to format files matched by patterns listed in\n`default-exclude`. Use this option to supply an additional list of exclude\npatterns.\n\nExclude patterns are modeled after what you can provide in a\n[.gitignore](https://git-scm.com/docs/gitignore), and are resolved relative to the\nparent directory that your `air.toml` is contained within. For example, if your\n`air.toml` was located at `root/air.toml`, then:\n\n- `file.R` excludes a file named `file.R` located anywhere below `root/`. This is\n  equivalent to `**/file.R`.\n\n- `folder/` excludes a directory named `folder` (and all of its children) located\n  anywhere below `root/`. You can also just use `folder`, but this would\n  technically also match a file named `folder`, so the trailing slash is preferred\n  when targeting directories. This is equivalent to `**/folder/`.\n\n- `/file.R` excludes a file named `file.R` located at `root/file.R`.\n\n- `/folder/` excludes a directory named `folder` (and all of its children) located\n  at `root/folder/`.\n\n- `file-*.R` excludes R files named like `file-this.R` and `file-that.R` located\n  anywhere below `root/`.\n\n- `folder/*.R` excludes all R files located at `root/folder/`. Note that R files\n  in directories under `folder/` are not excluded in this case (such as\n  `root/folder/subfolder/file.R`).\n\n- `folder/**/*.R` excludes all R files located anywhere below `root/folder/`.\n\n- `**/folder/*.R` excludes all R files located directly inside a `folder/`\n  directory, where the `folder/` directory itself can /// appear anywhere.\n\nSee the full [.gitignore](https://git-scm.com/docs/gitignore) documentation for\nall of the patterns you can provide.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "include": {
+          "title": "Patterns to include for formatting",
+          "description": "By default, Air will format files matched by patterns listed in\n`default-include`. Use this option to supply an additional list of\ninclude patterns. See `exclude` for the format of the patterns you can\nprovide.\n\nImportantly, an `include` is only allowed to match files, never folders.\nFor example, use `R/*.R` or `tests/testthat/*.R`, not `R/` or\n`tests/testthat/`.\n\nNote that files matched by an `include` must still match a fixed set of\nfile names and file extensions that Air knows how to handle, otherwise\nthey will still be ignored. This list is:\n\n- Treated like R:\n  - `*.[rR]`\n  - `.Rprofile`\n  - `Rprofile.site`\n\n- Treated like Markdown:\n  - `*.md`\n  - `*.[rR]md`\n  - `*.[qQ]md`\n\nThis option is rarely needed, but can be useful in a few cases:\n\n- If you set `default-include = false`, then `include` can be used to\n  fully customize the set of files that Air formats. Note that if you\n  just want to avoid a file or two, `exclude` is a better option to use.\n\n- If you'd like to format R code chunks within `.md` files in addition\n  to the default of `.Rmd` and `.qmd`, then you can use `include = [\n  \"*.md\" ]`.",
           "type": [
             "array",
             "null"

@@ -5,12 +5,12 @@ use crate::file_patterns::UnrootedFilePatterns;
 
 /// The set of default exclude patterns
 ///
-/// Importantly, default patterns apply with or without a physical `air.toml`, meaning
-/// that we absolutely cannot use globs that only match absolute paths underneath a
-/// `root`. We supply [ignore::gitignore::GitignoreBuilder] a `root` of the empty string
-/// when builing [DEFAULT_EXCLUDE_PATTERNS], which means that nothing is stripped from
-/// paths by `ignore` before performing a match (which is why the patterns can't match
-/// absolute paths).
+/// Importantly, default patterns apply with or without a physical `air.toml`,
+/// meaning that we absolutely cannot use globs that only match absolute paths
+/// underneath a `root`. We supply [ignore::gitignore::GitignoreBuilder] a
+/// `root` of the empty string when building [DEFAULT_EXCLUDE_PATTERNS], which
+/// means that nothing is stripped from paths by `ignore` before performing a
+/// match (which is why the patterns can't match absolute paths).
 ///
 /// In a default pattern, you cannot use:
 /// - Preceding `/`, like `/renv`, as that only matches `{root}/renv`
@@ -26,6 +26,7 @@ static DEFAULT_EXCLUDE_PATTERN_NAMES: &[&str] = &[
     "**/.git/",
     "**/renv/",
     "**/revdep/",
+    "**/testthat/_snaps/",
     // Files
     "**/cpp11.R",
     "**/RcppExports.R",
@@ -70,9 +71,12 @@ mod test {
 
     #[test]
     fn test_doublestar_default_patterns() {
-        let _ = DEFAULT_EXCLUDE_PATTERN_NAMES
-            .iter()
-            .map(|pattern| assert!(pattern.starts_with("**/")));
+        for pattern in DEFAULT_EXCLUDE_PATTERN_NAMES {
+            assert!(
+                pattern.starts_with("**/"),
+                "Default exclude pattern `{pattern}` must start with `**/`"
+            );
+        }
     }
 
     #[test]
@@ -86,6 +90,10 @@ mod test {
                 .matched_path_or_any_parents("renv/activate.R", false)
                 .is_some()
         );
+
+        // `testthat/_snaps/` folder can contain `.R` or `.md` snapshots
+        assert!(default_patterns.matched("testthat/_snaps", true).is_some());
+        assert!(default_patterns.matched("testthat/_snaps", false).is_none());
 
         assert!(default_patterns.matched("cpp11.R", false).is_some());
         assert!(default_patterns.matched("foo/cpp11.R", false).is_some());

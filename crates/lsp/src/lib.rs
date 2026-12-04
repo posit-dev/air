@@ -7,6 +7,7 @@ pub mod handlers;
 pub mod handlers_ext;
 pub mod handlers_format;
 pub mod handlers_state;
+pub mod language;
 pub mod logging;
 pub mod main_loop;
 pub mod notifications;

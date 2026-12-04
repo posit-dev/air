@@ -1,0 +1,29 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: containers/ordered_list_blank.md
+---
+
+# Input
+
+````md
+1. Example
+
+   ```r
+   x <- 1
+
+   y <- 2
+   ```
+````
+
+
+# Output
+
+````md
+1. Example
+
+   ```r
+   x <- 1
+
+   y <- 2
+   ```
+````

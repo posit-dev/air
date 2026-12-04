@@ -1,0 +1,33 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: containers/quoted_footnote.md
+---
+
+# Input
+
+````md
+> [^note]: Footnote
+>
+>     ```r
+>     x=1
+>     ```
+
+```r
+y<-2
+```
+````
+
+
+# Output
+
+````md
+> [^note]: Footnote
+>
+>     ```r
+>     x=1
+>     ```
+
+```r
+y <- 2
+```
+````

@@ -27,8 +27,13 @@
 	"icon": "air.png",
 	"activationEvents": [
 		"onLanguage:r",
+		"onLanguage:quarto",
 		"workspaceContains:*.r",
 		"workspaceContains:*.R",
+		"workspaceContains:*.rmd",
+		"workspaceContains:*.Rmd",
+		"workspaceContains:*.qmd",
+		"workspaceContains:*.Qmd",
 		"workspaceContains:air.toml",
 		"workspaceContains:.air.toml",
 		"workspaceContains:DESCRIPTION",
@@ -42,15 +47,14 @@
 				"extensions": [
 					".R",
 					".r",
-					".Rprofile",
-					".rprofile"
+					".Rprofile"
 				],
 				"aliases": [
 					"R",
 					"r"
 				],
 				"filenames": [
-					"NAMESPACE"
+					"Rprofile.site"
 				]
 			}
 		],

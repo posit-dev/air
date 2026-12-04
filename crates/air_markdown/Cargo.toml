@@ -1,0 +1,33 @@
+[package]
+name = "air_markdown"
+version = "0.0.0"
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Format R code in Markdown documents"
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish = false
+
+[dependencies]
+air_r_formatter = { workspace = true }
+air_r_parser = { workspace = true }
+biome_formatter = { workspace = true }
+biome_markdown_parser = { workspace = true }
+biome_markdown_syntax = { workspace = true }
+biome_parser = { workspace = true }
+biome_rowan = { workspace = true }
+comments = { workspace = true }
+settings = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+air_formatter_test = { workspace = true }
+tests_macros = { workspace = true }
+workspace = { workspace = true }
+
+[lints]
+workspace = true

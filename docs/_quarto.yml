@@ -20,6 +20,9 @@ website:
       - text: "Formatter"
         href: formatter.qmd
 
+      - text: "Markdown"
+        href: markdown.qmd
+
       - text: "Command line"
         href: cli.qmd
 
@@ -50,5 +53,3 @@ format:
       - cosmo
       - custom.scss
     toc: true
-
-editor: visual

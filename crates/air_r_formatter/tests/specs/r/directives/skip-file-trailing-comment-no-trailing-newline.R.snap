@@ -2,6 +2,7 @@
 source: crates/air_formatter_test/src/snapshot_builder.rs
 info: r/directives/skip-file-trailing-comment-no-trailing-newline.R
 ---
+
 # Input
 
 ```R
@@ -9,7 +10,9 @@ info: r/directives/skip-file-trailing-comment-no-trailing-newline.R
 
 1+1
 
-# trailing comment```
+# trailing comment
+```
+\ No newline at end of file
 
 
 =============================
@@ -33,4 +36,6 @@ Table: fcase, rowwiseDT, tribble
 
 1+1
 
-# trailing comment```
+# trailing comment
+```
+\ No newline at end of file

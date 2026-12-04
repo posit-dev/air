@@ -1,0 +1,31 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: metadata/raw_boundary.md
+---
+
+# Input
+
+````md
+---
+example: |
+  \begin{verbatim}
+---
+
+```r
+y<-2
+```
+````
+
+
+# Output
+
+````md
+---
+example: |
+  \begin{verbatim}
+---
+
+```r
+y <- 2
+```
+````

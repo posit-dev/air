@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: headers/quarto_cell_attributes.md
+---
+
+# Input
+
+````md
+```{r #cell echo=false}
+x<-1
+```
+````
+
+
+# Output
+
+````md
+```{r #cell echo=false}
+x <- 1
+```
+````

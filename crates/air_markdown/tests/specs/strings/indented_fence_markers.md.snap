@@ -1,0 +1,49 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: strings/indented_fence_markers.md
+---
+
+# Input
+
+````md
+  ```{r}
+  x <- "before
+    ```
+  after"
+  y<-1
+  ```
+
+  ```{r}
+  x <- r"(before
+    ```
+  after)"
+  y<-1
+  ```
+
+```r
+z<-2
+```
+````
+
+
+# Output
+
+````md
+  ```{r}
+  x <- "before
+    ```
+  after"
+  y <- 1
+  ```
+
+  ```{r}
+  x <- r"(before
+    ```
+  after)"
+  y <- 1
+  ```
+
+```r
+z <- 2
+```
+````

@@ -1,0 +1,28 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: skip/outside_list.md
+---
+# Input
+
+````md
+<!-- fmt: skip -->
+
+- A list item
+
+  ```{r}
+  x<-1
+  ```
+````
+
+
+# Output
+
+````md
+<!-- fmt: skip -->
+
+- A list item
+
+  ```{r}
+  x <- 1
+  ```
+````

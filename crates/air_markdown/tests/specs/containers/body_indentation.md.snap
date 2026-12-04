@@ -1,0 +1,25 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: containers/body_indentation.md
+---
+
+# Input
+
+````md
+  ```{r}
+  f<-function(){
+    1+2
+  }
+  ```
+````
+
+
+# Output
+
+````md
+  ```{r}
+  f <- function() {
+    1 + 2
+  }
+  ```
+````

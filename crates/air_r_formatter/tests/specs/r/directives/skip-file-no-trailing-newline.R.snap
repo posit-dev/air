@@ -2,12 +2,15 @@
 source: crates/air_formatter_test/src/snapshot_builder.rs
 info: r/directives/skip-file-no-trailing-newline.R
 ---
+
 # Input
 
 ```R
 # fmt: skip file
 
-1+1```
+1+1
+```
+\ No newline at end of file
 
 
 =============================
@@ -29,4 +32,6 @@ Table: fcase, rowwiseDT, tribble
 ```R
 # fmt: skip file
 
-1+1```
+1+1
+```
+\ No newline at end of file

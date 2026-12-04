@@ -1,0 +1,21 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: options/engine_inside_caption.md
+---
+
+# Input
+
+````md
+```{r, fig.cap="engine=python"}
+x<-1
+```
+````
+
+
+# Output
+
+````md
+```{r, fig.cap="engine=python"}
+x <- 1
+```
+````

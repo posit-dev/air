@@ -1,0 +1,25 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/unrecognized_prefix/indented_string.md
+---
+
+# Input
+
+````md
+  ```{r}
+ x <- "first
+   second
+"
+  ```
+````
+
+
+# Output
+
+````md
+  ```{r}
+ x <- "first
+   second
+"
+  ```
+````

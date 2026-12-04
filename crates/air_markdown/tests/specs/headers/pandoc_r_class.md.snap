@@ -1,0 +1,25 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: headers/pandoc_r_class.md
+---
+
+# Input
+
+````md
+```{.r}
+# We currently made a decision not to support pandoc classes,
+# and only support basic `r` and `{r}`
+x<-1
+```
+````
+
+
+# Output
+
+````md
+```{.r}
+# We currently made a decision not to support pandoc classes,
+# and only support basic `r` and `{r}`
+x<-1
+```
+````

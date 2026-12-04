@@ -1,0 +1,31 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: fences/closer_trailing_tab.md
+---
+
+# Input
+
+````md
+```r
+x<-1
+```	
+
+```r
+neighbor<-2
+```
+````
+\ No newline at end of file
+
+
+# Output
+
+````md
+```r
+x <- 1
+```	
+
+```r
+neighbor <- 2
+```
+````
+\ No newline at end of file

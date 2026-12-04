@@ -1,0 +1,35 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/invalid_r.md
+---
+
+# Input
+
+````md
+```r
+x=(
+```
+
+```r
+y<-2
+```
+````
+
+
+# Output
+
+````md
+```r
+x=(
+```
+
+```r
+y <- 2
+```
+````
+
+# Errors
+```
+This `(` is missing a closing `)`.
+Expected an expression but instead found the end of the file.
+```

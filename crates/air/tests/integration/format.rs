@@ -163,6 +163,182 @@ default-exclude = false
 }
 
 #[test]
+fn test_rprofile_is_discovered() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let rprofile_path = ".Rprofile";
+    let rprofile_contents = "1+1";
+    std::fs::write(directory.join(rprofile_path), rprofile_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .run();
+
+    assert!(output.status.success());
+
+    assert_eq!(
+        "1 + 1\n",
+        std::fs::read_to_string(directory.join(rprofile_path))?
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_rmd_and_qmd_are_discovered_by_default_but_md_is_not() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let contents = "# Title\n\n```{r}\n1+1\n```\n";
+
+    let rmd_path = "test.Rmd";
+    let qmd_path = "test.qmd";
+    let md_path = "test.md";
+    std::fs::write(directory.join(rmd_path), contents)?;
+    std::fs::write(directory.join(qmd_path), contents)?;
+    std::fs::write(directory.join(md_path), contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .run();
+
+    assert!(output.status.success());
+
+    let formatted = "# Title\n\n```{r}\n1 + 1\n```\n";
+
+    assert_eq!(
+        formatted,
+        std::fs::read_to_string(directory.join(rmd_path))?
+    );
+    assert_eq!(
+        formatted,
+        std::fs::read_to_string(directory.join(qmd_path))?
+    );
+    assert_eq!(contents, std::fs::read_to_string(directory.join(md_path))?);
+
+    Ok(())
+}
+
+#[test]
+fn test_md_is_discovered_when_included() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let contents = "# Title\n\n```{r}\n1+1\n```\n";
+
+    let md_path = "test.md";
+    std::fs::write(directory.join(md_path), contents)?;
+
+    let air_path = "air.toml";
+    let air_contents = r#"
+[format]
+include = ["*.md"]
+"#;
+    std::fs::write(directory.join(air_path), air_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .run();
+
+    assert!(output.status.success());
+
+    let formatted = "# Title\n\n```{r}\n1 + 1\n```\n";
+
+    assert_eq!(formatted, std::fs::read_to_string(directory.join(md_path))?);
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_is_not_discovered_when_excluded() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let contents = "# Title\n\n```{r}\n1+1\n```\n";
+
+    let rmd_path = "test.Rmd";
+    let qmd_path = "test.qmd";
+    std::fs::write(directory.join(rmd_path), contents)?;
+    std::fs::write(directory.join(qmd_path), contents)?;
+
+    let air_path = "air.toml";
+    let air_contents = r#"
+[format]
+exclude = ["*.qmd"]
+"#;
+    std::fs::write(directory.join(air_path), air_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .run();
+
+    assert!(output.status.success());
+
+    let formatted = "# Title\n\n```{r}\n1 + 1\n```\n";
+
+    assert_eq!(
+        formatted,
+        std::fs::read_to_string(directory.join(rmd_path))?
+    );
+    assert_eq!(contents, std::fs::read_to_string(directory.join(qmd_path))?);
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_skip_comment_leaves_chunk_unchanged() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+1+1
+```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(".")
+        .run();
+
+    assert!(output.status.success());
+
+    let formatted = r#"
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+1 + 1
+```
+"#
+    .trim_start();
+
+    assert_eq!(formatted, std::fs::read_to_string(directory.join(path))?);
+
+    Ok(())
+}
+
+#[test]
 fn test_skipped_multiline_node_with_crlf_line_endings_isnt_corrupted() -> anyhow::Result<()> {
     // The `1\r\n+1` is treated as a single token, but is normalized to `1\n+1` before the
     // printer sees it, which the printer then rewrites back to `1\r\n+1` (#498).
@@ -372,6 +548,56 @@ fn test_check_reformatted_files_are_sorted_by_path() -> anyhow::Result<()> {
 }
 
 #[test]
+fn test_check_lists_reformatted_qmd() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    std::fs::write(directory.join("notes.qmd"), "# Title\n\n```{r}\n1+1\n```\n")?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(".")
+            .arg("--check")
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_check_passes_when_qmd_chunk_is_skipped() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "notes.qmd";
+    let contents = r#"
+# Title
+
+<!-- fmt: skip -->
+```{r}
+1+1
+```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(".")
+            .arg("--check")
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
 fn test_no_color_when_stderr_is_not_a_terminal() -> anyhow::Result<()> {
     let directory = TempDir::new()?;
     let directory = directory.path();
@@ -538,6 +764,344 @@ fn test_parse_error_column_counts_characters() -> anyhow::Result<()> {
             .current_dir(directory)
             .arg("format")
             .arg("test.R")
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_formats_valid_cells() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+# Title
+
+```{r}
+1+1
+```
+
+```{r}
+1 2
+```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    // Note how this reports errors but also still formats the valid code cells.
+    // This is consistent with stdin and with how format on save generally works
+    // in editors.
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--no-color")
+            .run()
+    );
+
+    let expect = r#"
+# Title
+
+```{r}
+1 + 1
+```
+
+```{r}
+1 2
+```
+"#
+    .trim_start();
+    assert_eq!(expect, std::fs::read_to_string(directory.join(path))?);
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_with_check() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+# Title
+
+```{r}
+1+1
+```
+
+```{r}
+1 2
+```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    // Any cell errors cause `--check` to fail
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--check")
+            .arg("--no-color")
+            .run()
+    );
+
+    assert_eq!(contents, std::fs::read_to_string(directory.join(path))?);
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_with_check_and_only_a_broken_cell() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+# Title
+
+```{r}
+x <- "abc
+1 + 1
+```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--check")
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_in_quote_with_code_options() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+> ```{r}
+> #| label: foo
+>
+> 1 2
+> ```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_in_list_item() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+- Item
+
+  ```{r}
+  f(
+    x
+  ) 2
+  ```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_in_quote_in_list_item() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+- Item
+
+  > ```{r}
+  > 1 2
+  > ```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_with_crlf_line_endings() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = "# Title\r\n\r\n```{r}\r\nf(x)\r\n1 2\r\nz\r\n```\r\n";
+    std::fs::write(directory.join(path), contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(path)
+        .arg("--no-color")
+        .run();
+
+    assert!(!output.stderr.contains('\r'));
+    insta::assert_snapshot!(output);
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_errors_in_two_cells() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+```{r}
+1 2
+```
+
+```{r}
+3 4
+```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_in_nested_quote() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+> > ```{r}
+> > 1 2
+> > ```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_in_quote_keeps_r_greater_than() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+
+    // Tricky! Our second parse of the code cell "blanks" the `>` tokens by
+    // replacing with ` `, and this check ensures we don't also blank valid R
+    // code, changing the meaning during the second parse.
+    let contents = r#"
+> ```{r}
+> (a
+>   > b) 1
+> ```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--no-color")
+            .run()
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_qmd_parse_error_in_skipped_cell_is_not_reported() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let path = "test.qmd";
+    let contents = r#"
+<!-- fmt: skip -->
+```{r}
+1 2
+```
+"#
+    .trim_start();
+    std::fs::write(directory.join(path), contents)?;
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .arg("format")
+            .arg(path)
+            .arg("--check")
             .arg("--no-color")
             .run()
     );
@@ -942,6 +1506,82 @@ fn test_stdin_errors_on_parse_error() -> anyhow::Result<()> {
 }
 
 #[test]
+fn test_stdin_qmd_errors_on_parse_error() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let test_path = "test.qmd";
+    let test_contents = r#"
+# Title
+
+```{r}
+1+1
+```
+
+```{r}
+1 2
+```
+"#
+    .trim_start();
+
+    // Note that this still prints to stdout. Only 1 cell failed, and we can
+    // format the other! We report that there was an error, but this is still
+    // usable output. This is consistent with path formatting where we can
+    // partially format a markdown document with some cell errors.
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .arg("format")
+            .arg("--stdin-file-path")
+            .arg(test_path)
+            .arg("--no-color")
+            .run_with_stdin(test_contents.to_string())
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_stdin_qmd_parse_error_with_check() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let test_path = "test.qmd";
+    let test_contents = r#"
+# Title
+
+```{r}
+1+1
+```
+
+```{r}
+1 2
+```
+"#
+    .trim_start();
+
+    // Any cell errors cause `--check` to fail
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .arg("format")
+            .arg("--stdin-file-path")
+            .arg(test_path)
+            .arg("--check")
+            .arg("--no-color")
+            .run_with_stdin(test_contents.to_string())
+    );
+
+    Ok(())
+}
+
+#[test]
 fn test_stdin_works_correctly_with_check() -> anyhow::Result<()> {
     let directory = TempDir::new()?;
     let directory = directory.path();
@@ -1068,6 +1708,30 @@ exclude = ["test.R"]
 }
 
 #[test]
+fn test_stdin_qmd_uses_markdown_formatter() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    let qmd_path = "notes.qmd";
+    let qmd_contents = "# Title\n\n```{r}\n1+1\n```\n";
+
+    insta::assert_snapshot!(
+        Command::new(binary_path())
+            .current_dir(directory)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .arg("format")
+            .arg("--stdin-file-path")
+            .arg(qmd_path)
+            .run_with_stdin(qmd_contents.to_string())
+            .remove_arguments()
+    );
+
+    Ok(())
+}
+
+#[test]
 fn test_force_overrides_default_excludes_with_paths_write() -> anyhow::Result<()> {
     let directory = TempDir::new()?;
     let directory = directory.path();
@@ -1186,6 +1850,62 @@ fn test_force_overrides_default_excludes_with_stdin_check() -> anyhow::Result<()
         .arg("--check")
         .run_with_stdin(cpp11_contents.to_string());
     assert!(output.status.success());
+
+    Ok(())
+}
+
+#[test]
+fn test_force_formats_md_with_markdown_formatter() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    // Not in `default_include` by default, but with `--force` it is still
+    // recognized as markdown due to `SourceLanguage`'s fixed set of known
+    // languages
+    let md_path = "notes.md";
+    let md_contents = "# Title\n\n```{r}\n1+1\n```\n";
+    std::fs::write(directory.join(md_path), md_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(md_path)
+        .arg("--force")
+        .run();
+
+    assert!(output.status.success());
+
+    assert_eq!(
+        "# Title\n\n```{r}\n1 + 1\n```\n",
+        std::fs::read_to_string(directory.join(md_path))?
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_force_formats_unknown_file_as_r() -> anyhow::Result<()> {
+    let directory = TempDir::new()?;
+    let directory = directory.path();
+
+    // Because what else could we do??
+    let txt_path = "notes.txt";
+    let txt_contents = "1+1";
+    std::fs::write(directory.join(txt_path), txt_contents)?;
+
+    let output = Command::new(binary_path())
+        .current_dir(directory)
+        .arg("format")
+        .arg(txt_path)
+        .arg("--force")
+        .run();
+
+    assert!(output.status.success());
+
+    assert_eq!(
+        "1 + 1\n",
+        std::fs::read_to_string(directory.join(txt_path))?
+    );
 
     Ok(())
 }

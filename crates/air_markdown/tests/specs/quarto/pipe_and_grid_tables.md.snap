@@ -1,0 +1,65 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: quarto/pipe_and_grid_tables.md
+---
+
+# Input
+
+````md
+```{r}
+before<-1
+```
+
+| Group | Value |
+|:------|------:|
+| A     |     1 |
+
+: Results {#tbl-results tbl-colwidths="60,40"}
+
++---------+---------+
+| Group   | Value   |
++=========+=========+
+| A       | 1       |
++---------+---------+
+
+: Grid results {#tbl-grid}
+
+```{r}
+inside<-c(1,2)
+```
+
+```{r}
+after<-2
+```
+````
+
+
+# Output
+
+````md
+```{r}
+before <- 1
+```
+
+| Group | Value |
+|:------|------:|
+| A     |     1 |
+
+: Results {#tbl-results tbl-colwidths="60,40"}
+
++---------+---------+
+| Group   | Value   |
++=========+=========+
+| A       | 1       |
++---------+---------+
+
+: Grid results {#tbl-grid}
+
+```{r}
+inside <- c(1, 2)
+```
+
+```{r}
+after <- 2
+```
+````

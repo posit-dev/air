@@ -1,0 +1,51 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: quarto/definition_list_div.md
+---
+
+# Input
+
+````md
+```{r}
+before<-1
+```
+
+::: {.definition-list}
+
+* Result
+  - An R calculation:
+
+    ```{r}
+    inside<-c(1,2)
+    ```
+
+:::
+
+```{r}
+after<-2
+```
+````
+
+
+# Output
+
+````md
+```{r}
+before <- 1
+```
+
+::: {.definition-list}
+
+* Result
+  - An R calculation:
+
+    ```{r}
+    inside <- c(1, 2)
+    ```
+
+:::
+
+```{r}
+after <- 2
+```
+````

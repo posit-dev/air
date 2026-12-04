@@ -2,12 +2,14 @@ mod default_exclude_patterns;
 mod default_include_patterns;
 mod default_table;
 mod exclude_patterns;
+mod include_patterns;
 mod line_ending;
 
 pub use default_exclude_patterns::DefaultExcludePatterns;
 pub use default_include_patterns::DefaultIncludePatterns;
 pub use default_table::*;
 pub use exclude_patterns::ExcludePatterns;
+pub use include_patterns::IncludePatterns;
 pub(crate) use line_ending::LineEnding;
 
 use air_r_formatter::context::RFormatOptions;
@@ -39,6 +41,7 @@ pub struct FormatSettings {
     pub assignment_style: AssignmentStyle,
     pub exclude: Option<ExcludePatterns>,
     pub default_exclude: Option<DefaultExcludePatterns>,
+    pub include: Option<IncludePatterns>,
     pub default_include: Option<DefaultIncludePatterns>,
     pub skip: Option<Skip>,
     pub table: Option<Table>,
@@ -47,8 +50,12 @@ pub struct FormatSettings {
 impl Default for FormatSettings {
     /// [Default] handler for [FormatSettings]
     ///
-    /// Notably:
-    /// - `default_exclude` and `default_include` are `Some(<default>)` rather than `None`
+    /// Used anywhere [Settings::default()] is called, such as the CLI with
+    /// `--no-configuration` or when no `air.toml` is found, and the LSP when no
+    /// `air.toml` is found.
+    ///
+    /// Notably `default_exclude` and `default_include` have non-`None`
+    /// defaults.
     fn default() -> Self {
         Self {
             indent_style: Default::default(),
@@ -58,8 +65,9 @@ impl Default for FormatSettings {
             persistent_line_breaks: Default::default(),
             assignment_style: Default::default(),
             exclude: Default::default(),
-            default_exclude: Some(Default::default()),
-            default_include: Some(Default::default()),
+            default_exclude: Some(DefaultExcludePatterns::default()),
+            include: Default::default(),
+            default_include: Some(DefaultIncludePatterns::default()),
             skip: Default::default(),
             table: Some(DEFAULT_TABLE.clone()),
         }
@@ -68,6 +76,8 @@ impl Default for FormatSettings {
 
 impl FormatSettings {
     /// Finalize `RFormatOptions` in preparation for a formatting operation on `source`
+    ///
+    /// Currently intended to work with any `source`, R or Markdown
     pub fn to_format_options(&self, source: &str) -> RFormatOptions {
         RFormatOptions::new()
             .with_indent_style(self.indent_style)

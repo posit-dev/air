@@ -1,0 +1,19 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: preservation/no_line_endings.md
+---
+
+# Input
+
+```md
+no endings
+```
+\ No newline at end of file
+
+
+# Output
+
+```md
+no endings
+```
+\ No newline at end of file

@@ -1,0 +1,40 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: skip/callout.md
+---
+# Input
+
+````md
+::: {.callout-note}
+<!-- fmt: skip -->
+```{r}
+inside<-1
+```
+:::
+
+<!-- fmt: skip -->
+::: {.callout-note}
+```{r}
+outside<-1
+```
+:::
+````
+
+
+# Output
+
+````md
+::: {.callout-note}
+<!-- fmt: skip -->
+```{r}
+inside<-1
+```
+:::
+
+<!-- fmt: skip -->
+::: {.callout-note}
+```{r}
+outside <- 1
+```
+:::
+````

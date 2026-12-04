@@ -13,6 +13,7 @@ publish = false
 
 [dependencies]
 aether_lsp_utils.workspace = true
+air_markdown.workspace = true
 air_r_factory.workspace = true
 air_r_formatter.workspace = true
 air_r_parser.workspace = true

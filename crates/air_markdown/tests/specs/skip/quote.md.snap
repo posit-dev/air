@@ -1,0 +1,48 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: skip/quote.md
+---
+# Input
+
+````md
+> <!-- fmt: skip -->
+> ```{r}
+> one_line<-1
+> ```
+
+> <!--
+> fmt: skip
+> -->
+> ```{r}
+> multiline<-1
+> ```
+
+> A quote
+>
+> ```{r}
+> neighbor<-1
+> ```
+````
+
+
+# Output
+
+````md
+> <!-- fmt: skip -->
+> ```{r}
+> one_line<-1
+> ```
+
+> <!--
+> fmt: skip
+> -->
+> ```{r}
+> multiline<-1
+> ```
+
+> A quote
+>
+> ```{r}
+> neighbor <- 1
+> ```
+````

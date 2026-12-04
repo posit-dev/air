@@ -1,0 +1,50 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: skip/basic.md
+---
+# Input
+
+````md
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+neighbor<-1
+```
+
+<!-- fmt: skip -->
+```r
+y<-list(a=1,
+        b=2)
+```
+
+```r
+neighbor<-2
+```
+````
+
+
+# Output
+
+````md
+<!-- fmt: skip -->
+```{r}
+x<-c(1,2,  3)
+```
+
+```{r}
+neighbor <- 1
+```
+
+<!-- fmt: skip -->
+```r
+y<-list(a=1,
+        b=2)
+```
+
+```r
+neighbor <- 2
+```
+````

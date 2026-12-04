@@ -1,0 +1,48 @@
+---
+source: crates/air_formatter_test/src/snapshot_builder.rs
+info: skip/list.md
+---
+# Input
+
+````md
+- A list item
+
+  <!-- fmt: skip -->
+  ```{r}
+  in_item<-1
+  ```
+
+- <!-- fmt: skip -->
+  ```{r}
+  on_marker_line<-1
+  ```
+
+- A list item
+
+  ```{r}
+  neighbor<-1
+  ```
+````
+
+
+# Output
+
+````md
+- A list item
+
+  <!-- fmt: skip -->
+  ```{r}
+  in_item<-1
+  ```
+
+- <!-- fmt: skip -->
+  ```{r}
+  on_marker_line<-1
+  ```
+
+- A list item
+
+  ```{r}
+  neighbor <- 1
+  ```
+````
