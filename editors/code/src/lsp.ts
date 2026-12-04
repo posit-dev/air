@@ -96,11 +96,11 @@ export class Lsp {
 		return this.binaryPath;
 	}
 
-	public waitForSettingsNotification(): Promise<void> {
+	public waitForSettingsNotification(): Promise<SyncFileSettingsParams> {
 		return new Promise((resolve, _) => {
-			const disposable = this.onSettingsNotification(() => {
+			const disposable = this.onSettingsNotification((settings) => {
 				disposable.dispose();
-				resolve();
+				resolve(settings);
 			});
 		});
 	}

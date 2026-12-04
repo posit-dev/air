@@ -57,6 +57,9 @@ export async function withToml(
 		await createdToml;
 		await run();
 	} finally {
+		// Wait for the deletion to sync so it can't leak into the next test
+		const deletedToml = internalApi().ctx.lsp.waitForSettingsNotification();
 		fs.unlinkSync(tomlPath);
+		await deletedToml;
 	}
 }

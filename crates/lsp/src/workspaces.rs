@@ -203,6 +203,7 @@ impl WorkspaceSettingsResolver {
             // Done in a tight scope to avoid simultaneous mutable and immutable borrows.
             {
                 let workspace_settings_resolver = workspace_match.value_mut();
+                changed |= !workspace_settings_resolver.items().is_empty();
                 workspace_settings_resolver.clear();
             }
 
