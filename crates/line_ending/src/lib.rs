@@ -1,7 +1,3 @@
-//! We maintain the invariant that all internal strings use `\n` as line separator.
-//! This module does line ending conversion and detection (so that we can
-//! convert back to `\r\n` on the way out as needed).
-
 use std::borrow::Cow;
 use std::sync::LazyLock;
 

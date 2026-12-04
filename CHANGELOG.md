@@ -23,6 +23,17 @@
 
 - `testthat/_snaps/` has been added to `default-exclude`s.
 
+- Fixed a number of language server issues with `line-ending`:
+
+  - Explicit `line-ending = "crlf"` no longer inserts extra newlines into
+    documents with Unix line endings (#314), or `\r\r\n` line endings into
+    documents that already use Windows line endings.
+
+  - Explicit `line-ending = "lf"` now converts documents with Windows line
+    endings rather than silently leaving them as is.
+
+  - Range formatting always keeps the document's existing line endings.
+
 # 0.13.0
 
 - Air no longer utilizes [tree-sitter-r](https://github.com/r-lib/tree-sitter-r)
