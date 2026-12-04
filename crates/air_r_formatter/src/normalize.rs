@@ -1,3 +1,4 @@
+use air_r_syntax::RSyntaxKind::IDENT;
 use air_r_syntax::RSyntaxKind::R_DOUBLE_QUOTED_STRING_LITERAL;
 use air_r_syntax::RSyntaxKind::R_RAW_STRING_LITERAL;
 use air_r_syntax::RSyntaxKind::R_SINGLE_QUOTED_STRING_LITERAL;
@@ -11,27 +12,50 @@ use crate::RFormatter;
 use crate::context::RFormatContext;
 use crate::trivia::format_replaced;
 
-/// Helper utility for formatting a string literal token
-///
-/// The main job of this utility is to normalize the string literal and handle the
-/// complicated way we have to call [format_replaced] with that normalized result.
-pub(crate) struct FormatStringLiteralToken<'token> {
-    /// The string literal token to format
+/// Helper utility for formatting a normalized string literal token
+pub(crate) struct FormatNormalizedStringLiteralToken<'token> {
+    /// The string literal token to normalize and format
     token: &'token RSyntaxToken,
 }
 
-impl<'token> FormatStringLiteralToken<'token> {
+impl<'token> FormatNormalizedStringLiteralToken<'token> {
     pub(crate) fn new(token: &'token RSyntaxToken) -> Self {
         Self { token }
     }
 }
 
-impl Format<RFormatContext> for FormatStringLiteralToken<'_> {
+impl Format<RFormatContext> for FormatNormalizedStringLiteralToken<'_> {
     fn fmt(&self, f: &mut RFormatter) -> FormatResult<()> {
         format_replaced(
             self.token,
             &syntax_token_cow_slice(
                 normalize_string_literal_token(self.token),
+                self.token,
+                self.token.text_trimmed_range().start(),
+            ),
+        )
+        .fmt(f)
+    }
+}
+
+/// Helper utility for formatting a normalized identifier token
+pub(crate) struct FormatNormalizedIdentifierToken<'token> {
+    /// The identifier token to normalize and format
+    token: &'token RSyntaxToken,
+}
+
+impl<'token> FormatNormalizedIdentifierToken<'token> {
+    pub(crate) fn new(token: &'token RSyntaxToken) -> Self {
+        Self { token }
+    }
+}
+
+impl Format<RFormatContext> for FormatNormalizedIdentifierToken<'_> {
+    fn fmt(&self, f: &mut RFormatter) -> FormatResult<()> {
+        format_replaced(
+            self.token,
+            &syntax_token_cow_slice(
+                normalize_identifier_token(self.token),
                 self.token,
                 self.token.text_trimmed_range().start(),
             ),
@@ -61,6 +85,27 @@ fn normalize_string_literal_token(token: &RSyntaxToken) -> Cow<'_, str> {
             token.kind(),
             R_SINGLE_QUOTED_STRING_LITERAL | R_DOUBLE_QUOTED_STRING_LITERAL | R_RAW_STRING_LITERAL
         ),
+        "Found kind {:?}",
+        token.kind()
+    );
+    line_ending::normalize_ref(token.text_trimmed())
+}
+
+/// Normalize identifier text, returning a [`Cow::Borrowed`] if the text was already
+/// normalized
+///
+/// The only normalization this will ever do is to convert `\r\n` to `\n`. This
+/// is necessary for the same reasons described above for
+/// [normalize_string_literal_token()].
+///
+/// It is extremely rare for an identifier to ever need normalization, but
+/// backticked identifiers can span multiple lines, and if the file has CRLF
+/// line endings then those need to be normalized.
+///
+/// https://github.com/posit-dev/air/pull/633
+fn normalize_identifier_token(token: &RSyntaxToken) -> Cow<'_, str> {
+    debug_assert!(
+        matches!(token.kind(), IDENT),
         "Found kind {:?}",
         token.kind()
     );

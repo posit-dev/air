@@ -1654,6 +1654,40 @@ indent-width = 8
     }
 
     #[tokio::test]
+    async fn test_format_crlf_document_with_multiline_backtick_identifier() {
+        let mut client = new_test_client().await;
+
+        // Formatter internally normalizes `a\r\nb` to `a\nb`, then the printer
+        // adds `\r\n` back
+        let doc = Document::doodle("x<-`a\r\nb`\r\n");
+        let edits = format_in_workspace(&mut client, "test.R", None, &doc, None)
+            .await
+            .unwrap();
+
+        assert_eq!(edits, vec![line_edit(0, 1, "x <- `a\r\n")]);
+    }
+
+    #[tokio::test]
+    async fn test_format_lf_setting_in_crlf_document_with_multiline_backtick_identifier() {
+        let mut client = new_test_client().await;
+
+        // Formatter internally normalizes `a\r\nb` to `a\nb`, then the printer
+        // keeps the `\n`
+        let doc = Document::doodle("x<-`a\r\nb`\r\n");
+        let edits = format_in_workspace(
+            &mut client,
+            "test.R",
+            Some(AIR_TOML_LINE_ENDING_LF),
+            &doc,
+            None,
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(edits, vec![line_edit(0, 2, "x <- `a\nb`\n")]);
+    }
+
+    #[tokio::test]
     async fn test_format_crlf_setting_in_crlf_document() {
         // Used to corrupt the document with `\r\r\n` line endings
         let mut client = new_test_client().await;

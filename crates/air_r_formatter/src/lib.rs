@@ -31,10 +31,10 @@ pub mod either;
 pub mod formatter_ext;
 pub mod joiner_ext;
 pub mod loop_body;
+mod normalize;
 mod prelude;
 mod r;
 pub(crate) mod separated;
-mod string_literal;
 mod trivia;
 mod verbatim;
 
