@@ -151,9 +151,5 @@ fn should_force_braced_statements(node: &AnyRExpression) -> SyntaxResult<bool> {
     // function()
     //   a
     // ```
-    if node.syntax().has_leading_newline() {
-        return Ok(true);
-    }
-
-    Ok(false)
+    Ok(node.syntax().has_leading_newline())
 }
