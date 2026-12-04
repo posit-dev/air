@@ -323,7 +323,7 @@ impl GlobalState {
                             handlers::handle_initialized(&self.lsp_state).await?;
                         },
                         LspNotification::DidChangeWorkspaceFolders(params) => {
-                            handlers_state::did_change_workspace_folders(params, &mut self.lsp_state)?;
+                            handlers_state::did_change_workspace_folders(params, &mut self.lsp_state, &self.world).await?;
                         },
                         LspNotification::DidChangeConfiguration(params) => {
                             handlers_state::did_change_configuration(params, &mut self.lsp_state, &mut self.world).await?;
@@ -341,7 +341,7 @@ impl GlobalState {
                             // Currently ignored
                         },
                         LspNotification::DidCloseTextDocument(params) => {
-                            handlers_state::did_close(params, &mut self.world)?;
+                            handlers_state::did_close(params, &self.lsp_state, &mut self.world).await?;
                         },
                     }
                 },

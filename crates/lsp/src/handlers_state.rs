@@ -33,6 +33,7 @@ use crate::language::LanguageId;
 use crate::logging;
 use crate::logging::LogMessageSender;
 use crate::main_loop::LspState;
+use crate::notifications::sync_file_settings::SyncFileSettingsAction;
 use crate::settings::DocumentSettings;
 use crate::settings::InitializationOptions;
 use crate::settings_vsc::VscDiagnosticsSettings;
@@ -151,12 +152,16 @@ pub(crate) async fn did_open(
     state.documents.insert(uri.clone(), document);
 
     // Propagate client settings to Air
-    update_config(vec![uri.clone()], lsp_state, state)
+    update_config(vec![uri], lsp_state, state)
         .instrument(tracing::info_span!("did_change_configuration"))
         .await?;
 
-    // Backpropagate Air settings to client
-    lsp_state.sync_file_settings(vec![uri]).await;
+    if lsp_state.settings.sync_file_settings_with_client {
+        // Backpropagate Air settings to client
+        lsp_state
+            .sync_file_settings(SyncFileSettingsAction::Update(state))
+            .await;
+    }
 
     Ok(())
 }
@@ -174,8 +179,9 @@ pub(crate) fn did_change(
 }
 
 #[tracing::instrument(level = "info", skip_all)]
-pub(crate) fn did_close(
+pub(crate) async fn did_close(
     params: DidCloseTextDocumentParams,
+    lsp_state: &LspState,
     state: &mut WorldState,
 ) -> anyhow::Result<()> {
     let uri = params.text_document.uri;
@@ -187,6 +193,13 @@ pub(crate) fn did_close(
         .documents
         .remove(&uri)
         .ok_or(anyhow!("Failed to remove document for URI: {uri}"))?;
+
+    if lsp_state.settings.sync_file_settings_with_client {
+        // Backpropagate Air settings to client
+        lsp_state
+            .sync_file_settings(SyncFileSettingsAction::Update(state))
+            .await;
+    }
 
     Ok(())
 }
@@ -206,15 +219,23 @@ pub(crate) async fn did_change_configuration(
         .await
 }
 
-pub(crate) fn did_change_workspace_folders(
+pub(crate) async fn did_change_workspace_folders(
     params: DidChangeWorkspaceFoldersParams,
     lsp_state: &mut LspState,
+    state: &WorldState,
 ) -> anyhow::Result<()> {
     for lsp_types::WorkspaceFolder { uri, .. } in params.event.added {
         lsp_state.open_workspace_folder(&uri);
     }
     for lsp_types::WorkspaceFolder { uri, .. } in params.event.removed {
         lsp_state.close_workspace_folder(&uri);
+    }
+    if lsp_state.settings.sync_file_settings_with_client {
+        // Backpropagate Air settings to client.
+        // Opening a workspace could cause an `air.toml` to be recognized.
+        lsp_state
+            .sync_file_settings(SyncFileSettingsAction::Update(state))
+            .await;
     }
     Ok(())
 }
@@ -235,9 +256,12 @@ pub(crate) async fn did_change_watched_files(
         }
     }
 
-    // Backpropagate settings for all opened files if an `air.toml` file changed
-    if changed_settings {
-        lsp_state.sync_file_settings(state.workspace_uris()).await;
+    if changed_settings && lsp_state.settings.sync_file_settings_with_client {
+        // Backpropagate Air settings to client.
+        // An `air.toml` file changed.
+        lsp_state
+            .sync_file_settings(SyncFileSettingsAction::Update(state))
+            .await;
     }
 
     Ok(())
@@ -430,9 +454,17 @@ async fn update_global_config(
     // Convert and set the global LSP settings
     lsp_state.settings = settings.into();
 
-    // If the client just enabled file settings synchronisation, sync them
-    if !old_sync_file_settings_with_client && lsp_state.settings.sync_file_settings_with_client {
-        lsp_state.sync_file_settings(state.workspace_uris()).await
+    if old_sync_file_settings_with_client != lsp_state.settings.sync_file_settings_with_client {
+        // Backpropagate Air settings to client.
+        // The client has changed the synchronisation setting.
+        let action = if lsp_state.settings.sync_file_settings_with_client {
+            // Client enabled, send current set of settings.
+            SyncFileSettingsAction::Update(state)
+        } else {
+            // Client disabled, clear all settings.
+            SyncFileSettingsAction::Clear
+        };
+        lsp_state.sync_file_settings(action).await;
     }
 
     Ok(())
