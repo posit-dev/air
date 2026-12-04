@@ -5,7 +5,6 @@ authors.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 description = "The markdown tests and the harness that runs them"
-homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 keywords.workspace = true

@@ -5,8 +5,7 @@ members = ["crates/*", "editors/zed", "xtask/accept", "xtask/codegen", "xtask/js
 [workspace.package]
 authors = ["Posit Software, PBC"]
 edition = "2024"
-rust-version = "1.95"
-homepage = "https://github.com/posit-dev/air"
+rust-version = "1.100"
 repository = "https://github.com/posit-dev/air"
 license = "MIT"
 keywords = ["formatter", "parser"]
@@ -24,17 +23,17 @@ air_r_syntax = { path = "./crates/air_r_syntax" }
 air_r_test_macros = { path = "./crates/air_r_test_macros" }
 anyhow = "1.0.104"
 assert_matches = "1.5.0"
-biome_console = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_diagnostics = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_formatter = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_line_index = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_markdown_parser = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_markdown_syntax = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_parser = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_rowan = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_string_case = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_suppression = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
-biome_text_size = { git = "https://github.com/biomejs/biome", rev = "8c43bc0b620e0db4ec841ae20756acedcead9599" }
+biome_console = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_diagnostics = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_formatter = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_line_index = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_markdown_parser = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_markdown_syntax = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_parser = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_rowan = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_string_case = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_suppression = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_text_size = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
 biome_ungrammar = { path = "./crates/biome_ungrammar" }
 bpaf = { version = "0.9.15", features = ["derive"] }
 bytes = "1.12.1"
@@ -93,7 +92,6 @@ cloned_instead_of_copied = "warn"
 copy_iterator = "warn"
 dbg_macro = "warn"
 empty_drop = "warn"
-empty_enums = "warn"
 empty_enum_variants_with_brackets = "warn"
 expl_impl_clone_on_copy = "warn"
 explicit_into_iter_loop = "warn"
@@ -101,7 +99,6 @@ filter_map_next = "warn"
 flat_map_option = "warn"
 float_cmp_const = "warn"
 fn_params_excessive_bools = "warn"
-from_iter_instead_of_collect = "warn"
 get_unwrap = "warn"
 implicit_clone = "warn"
 implicit_hasher = "warn"

@@ -8,6 +8,6 @@ pub(crate) struct FormatRComplexValue;
 impl FormatNodeRule<RComplexValue> for FormatRComplexValue {
     fn fmt_fields(&self, node: &RComplexValue, f: &mut RFormatter) -> FormatResult<()> {
         let RComplexValueFields { value_token } = node.as_fields();
-        write![f, [value_token.format()]]
+        write!(f, [value_token.format()])
     }
 }

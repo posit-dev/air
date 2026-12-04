@@ -4,7 +4,6 @@ version = "0.0.0"
 authors.workspace = true
 edition.workspace = true
 description = "Source of truth for Air settings"
-homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 keywords.workspace = true

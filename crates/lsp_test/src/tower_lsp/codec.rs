@@ -251,9 +251,7 @@ mod tests {
     }
 
     fn encode_message(content_type: Option<&str>, message: &str) -> String {
-        let content_type = content_type
-            .map(|ty| format!("\r\nContent-Type: {ty}"))
-            .unwrap_or_default();
+        let content_type = content_type.map_or_default(|ty| format!("\r\nContent-Type: {ty}"));
 
         format!(
             "Content-Length: {}{}\r\n\r\n{}",
