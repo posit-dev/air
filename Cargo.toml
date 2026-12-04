@@ -23,17 +23,17 @@ air_r_syntax = { path = "./crates/air_r_syntax" }
 air_r_test_macros = { path = "./crates/air_r_test_macros" }
 anyhow = "1.0.104"
 assert_matches = "1.5.0"
-biome_console = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_diagnostics = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_formatter = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_line_index = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_markdown_parser = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_markdown_syntax = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_parser = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_rowan = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_string_case = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_suppression = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
-biome_text_size = { git = "https://github.com/biomejs/biome", rev = "ece0ec5d6448a35314cd52e4a031515ece61ad29" }
+biome_console = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_diagnostics = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_formatter = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_line_index = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_markdown_parser = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_markdown_syntax = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_parser = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_rowan = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_string_case = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_suppression = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
+biome_text_size = { git = "https://github.com/biomejs/biome", rev = "9d3f750b8931f697f5839bdc2a033bfd8cccfe97" }
 biome_ungrammar = { path = "./crates/biome_ungrammar" }
 bpaf = { version = "0.9.15", features = ["derive"] }
 bytes = "1.12.1"

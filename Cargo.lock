@@ -274,8 +274,8 @@ dependencies = [
 
 [[package]]
 name = "biome_console"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_markup",
  "biome_text_size",
@@ -287,8 +287,8 @@ dependencies = [
 
 [[package]]
 name = "biome_db"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "camino",
  "salsa",
@@ -296,8 +296,8 @@ dependencies = [
 
 [[package]]
 name = "biome_deserialize"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -309,20 +309,20 @@ dependencies = [
 
 [[package]]
 name = "biome_deserialize_macros"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_string_case",
  "proc-macro-error3",
  "proc-macro2",
  "quote",
- "syn 1.0.109",
+ "syn 3.0.10",
 ]
 
 [[package]]
 name = "biome_diagnostics"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "backtrace",
  "biome_console",
@@ -341,8 +341,8 @@ dependencies = [
 
 [[package]]
 name = "biome_diagnostics_categories"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "quote",
  "serde",
@@ -350,19 +350,19 @@ dependencies = [
 
 [[package]]
 name = "biome_diagnostics_macros"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "proc-macro-error3",
  "proc-macro2",
  "quote",
- "syn 1.0.109",
+ "syn 3.0.10",
 ]
 
 [[package]]
 name = "biome_formatter"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_console",
  "biome_deserialize",
@@ -381,8 +381,8 @@ dependencies = [
 
 [[package]]
 name = "biome_fs"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_diagnostics",
  "camino",
@@ -390,8 +390,7 @@ dependencies = [
  "directories",
  "enumflags2",
  "papaya",
- "parking_lot",
- "path-absolutize",
+ "parking_lot 0.13.0",
  "rayon",
  "rustc-hash",
  "serde",
@@ -401,8 +400,8 @@ dependencies = [
 
 [[package]]
 name = "biome_json_factory"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_json_syntax",
  "biome_rowan",
@@ -410,8 +409,8 @@ dependencies = [
 
 [[package]]
 name = "biome_json_parser"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -427,8 +426,8 @@ dependencies = [
 
 [[package]]
 name = "biome_json_syntax"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_rowan",
  "serde",
@@ -436,8 +435,8 @@ dependencies = [
 
 [[package]]
 name = "biome_languages"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_console",
  "biome_db",
@@ -454,8 +453,8 @@ dependencies = [
 
 [[package]]
 name = "biome_line_index"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_text_size",
  "rustc-hash",
@@ -463,8 +462,8 @@ dependencies = [
 
 [[package]]
 name = "biome_markdown_factory"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_markdown_syntax",
  "biome_rowan",
@@ -472,8 +471,8 @@ dependencies = [
 
 [[package]]
 name = "biome_markdown_parser"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -489,8 +488,8 @@ dependencies = [
 
 [[package]]
 name = "biome_markdown_syntax"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_rowan",
  "htmlize",
@@ -499,8 +498,8 @@ dependencies = [
 
 [[package]]
 name = "biome_markup"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "proc-macro-error3",
  "proc-macro2",
@@ -509,8 +508,8 @@ dependencies = [
 
 [[package]]
 name = "biome_parser"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_console",
  "biome_db",
@@ -525,8 +524,8 @@ dependencies = [
 
 [[package]]
 name = "biome_rowan"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_text_edit",
  "biome_text_size",
@@ -537,16 +536,16 @@ dependencies = [
 
 [[package]]
 name = "biome_string_case"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "caseless",
 ]
 
 [[package]]
 name = "biome_suppression"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -555,18 +554,18 @@ dependencies = [
 
 [[package]]
 name = "biome_text_edit"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "biome_text_size",
  "serde",
- "similar 2.7.0",
+ "similar 3.2.1",
 ]
 
 [[package]]
 name = "biome_text_size"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 dependencies = [
  "serde",
 ]
@@ -577,8 +576,8 @@ version = "0.3.1"
 
 [[package]]
 name = "biome_unicode_table"
-version = "0.7.0"
-source = "git+https://github.com/biomejs/biome?rev=ece0ec5d6448a35314cd52e4a031515ece61ad29#ece0ec5d6448a35314cd52e4a031515ece61ad29"
+version = "0.7.3"
+source = "git+https://github.com/biomejs/biome?rev=9d3f750b8931f697f5839bdc2a033bfd8cccfe97#9d3f750b8931f697f5839bdc2a033bfd8cccfe97"
 
 [[package]]
 name = "bitflags"
@@ -748,7 +747,7 @@ dependencies = [
  "heck 0.5.0",
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -850,9 +849,9 @@ checksum = "978747c1d849a7d2ee5e8adc0159961c48fb7e5db2f06af6723b80123bb53856"
 dependencies = [
  "cfg-if",
  "hashbrown 0.14.5",
- "lock_api",
+ "lock_api 0.4.14",
  "once_cell",
- "parking_lot_core",
+ "parking_lot_core 0.9.12",
 ]
 
 [[package]]
@@ -1054,7 +1053,7 @@ checksum = "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1188,9 +1187,9 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "htmlize"
-version = "1.0.6"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d347c0de239be20ba0982e4822de3124404281e119ae3e11f5d7425a414e1935"
+checksum = "2e815d50d9e411ba2690d730e6ec139c08260dddb756df315dbd16d01a587226"
 dependencies = [
  "memchr",
  "pastey",
@@ -1529,6 +1528,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lock_api"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65d91b22da179613dcf4d6ec8349563f52a363f6849e03b00dd0a185ec4a59af"
+dependencies = [
+ "scopeguard",
+]
+
+[[package]]
 name = "log"
 version = "0.4.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1689,8 +1697,18 @@ version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"
 dependencies = [
- "lock_api",
- "parking_lot_core",
+ "lock_api 0.4.14",
+ "parking_lot_core 0.9.12",
+]
+
+[[package]]
+name = "parking_lot"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a9cf937ca4e1d0b7578784559063422fc39ae7c5a00f02471f2614d5486fd226"
+dependencies = [
+ "lock_api 0.5.0",
+ "parking_lot_core 0.10.0",
 ]
 
 [[package]]
@@ -1701,7 +1719,19 @@ checksum = "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1"
 dependencies = [
  "cfg-if",
  "libc",
- "redox_syscall",
+ "redox_syscall 0.5.7",
+ "smallvec",
+ "windows-link",
+]
+
+[[package]]
+name = "parking_lot_core"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9cfff060068cc18aa7815010fcaf80c68c7fb9e85fc7f5c0f9bf142c21d19826"
+dependencies = [
+ "libc",
+ "redox_syscall 0.9.5",
  "smallvec",
  "windows-link",
 ]
@@ -1738,18 +1768,18 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "phf"
-version = "0.11.3"
+version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fd6780a80ae0c52cc120a26a1a42c1ae51b247a253e4e06113d23d2c2edd078"
+checksum = "c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf"
 dependencies = [
  "phf_shared",
 ]
 
 [[package]]
 name = "phf_codegen"
-version = "0.11.3"
+version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aef8048c789fa5e851558d709946d6d79a8ff88c0440c587967f8e94bfb1216a"
+checksum = "49aa7f9d80421bca176ca8dbfebe668cc7a2684708594ec9f3c0db0805d5d6e1"
 dependencies = [
  "phf_generator",
  "phf_shared",
@@ -1757,19 +1787,19 @@ dependencies = [
 
 [[package]]
 name = "phf_generator"
-version = "0.11.3"
+version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c80231409c20246a13fddb31776fb942c38553c51e871f8cbd687a4cfb5843d"
+checksum = "135ace3a761e564ec88c03a77317a7c6b80bb7f7135ef2544dbe054243b89737"
 dependencies = [
+ "fastrand",
  "phf_shared",
- "rand",
 ]
 
 [[package]]
 name = "phf_shared"
-version = "0.11.3"
+version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67eabc2ef2a60eb7faa00097bd1ffdb5bd28e62bf39990626a582201b7a754e5"
+checksum = "e57fef6bc5981e38c2ce2d63bfa546861309f875b8a75f092d1d54ae2d64f266"
 dependencies = [
  "siphasher",
 ]
@@ -1864,21 +1894,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
-name = "rand"
-version = "0.8.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c"
-dependencies = [
- "rand_core",
-]
-
-[[package]]
-name = "rand_core"
-version = "0.6.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
-
-[[package]]
 name = "rayon"
 version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1903,6 +1918,15 @@ name = "redox_syscall"
 version = "0.5.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9b6dfecf2c74bce2466cabf93f6664d6998a69eb21e39f4207930065b27b771f"
+dependencies = [
+ "bitflags 2.13.2",
+]
+
+[[package]]
+name = "redox_syscall"
+version = "0.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "580c875845b41ecb1564ad1ae4703044cef774145e3d7a94dc2b3fa7c97868fd"
 dependencies = [
  "bitflags 2.13.2",
 ]
@@ -1999,7 +2023,7 @@ dependencies = [
  "indexmap",
  "intrusive-collections",
  "inventory",
- "parking_lot",
+ "parking_lot 0.12.5",
  "portable-atomic",
  "rayon",
  "rustc-hash",
@@ -2025,7 +2049,7 @@ checksum = "69dd77f86ec10e72e314f4ddf7c44c8d349e73cdff1aad524ba9668603fb0549"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2059,7 +2083,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "serde_derive_internals",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2115,7 +2139,7 @@ checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2126,7 +2150,7 @@ checksum = "f852137cce035d6a4df67ccce505ff6b3e9fd3a10e3e52b24dc71e650bb1a9bd"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2204,10 +2228,6 @@ name = "similar"
 version = "2.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bbbb5d9659141646ae647b42fe094daf6c6192d1620870b449d9557f748b2daa"
-dependencies = [
- "bstr",
- "unicode-segmentation",
-]
 
 [[package]]
 name = "similar"
@@ -2246,9 +2266,9 @@ dependencies = [
 
 [[package]]
 name = "smallvec"
-version = "1.16.5"
+version = "1.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "149309498a5f7334b12ddae0cad8aba81ce785fe91755068867e017cf98fee46"
+checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 dependencies = [
  "serde",
 ]
@@ -2327,17 +2347,6 @@ dependencies = [
 
 [[package]]
 name = "syn"
-version = "1.0.109"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237"
-dependencies = [
- "proc-macro2",
- "quote",
- "unicode-ident",
-]
-
-[[package]]
-name = "syn"
 version = "2.0.119"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
@@ -2349,9 +2358,9 @@ dependencies = [
 
 [[package]]
 name = "syn"
-version = "3.0.9"
+version = "3.0.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d78c8dee4c7bf0e14673097256fed6142ce9d3b85a408189d07482442145823b"
+checksum = "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2410,7 +2419,7 @@ dependencies = [
  "globwalk",
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2436,7 +2445,7 @@ checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2506,7 +2515,7 @@ dependencies = [
  "bytes",
  "libc",
  "mio",
- "parking_lot",
+ "parking_lot 0.12.5",
  "pin-project-lite",
  "signal-hook-registry",
  "socket2",
@@ -2522,7 +2531,7 @@ checksum = "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2841,7 +2850,7 @@ dependencies = [
  "bumpalo",
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
  "wasm-bindgen-shared",
 ]
 
