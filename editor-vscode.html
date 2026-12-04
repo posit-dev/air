@@ -73,7 +73,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-018089954d508eae8a473f0b7f0491f0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-63c5db6461b90d545a0d9a8c973dc460.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3a3526627d6c1c63cff54701ae783802.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -156,6 +156,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./formatter.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Formatter</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./markdown.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markdown</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -267,10 +273,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#editor-vs-code-format-on-save" id="toc-editor-vs-code-format-on-save" class="nav-link" data-scroll-target="#editor-vs-code-format-on-save">Format on save</a></li>
   <li><a href="#format-selection" id="toc-format-selection" class="nav-link" data-scroll-target="#format-selection">Format selection</a></li>
   <li><a href="#format-workspace-folder" id="toc-format-workspace-folder" class="nav-link" data-scroll-target="#format-workspace-folder">Format workspace folder</a></li>
-  <li><a href="#quarto" id="toc-quarto" class="nav-link" data-scroll-target="#quarto">Quarto</a>
+  <li><a href="#editor-vscode-quarto-and-rmarkdown" id="toc-editor-vscode-quarto-and-rmarkdown" class="nav-link" data-scroll-target="#editor-vscode-quarto-and-rmarkdown">Quarto and R Markdown</a>
   <ul class="collapse">
   <li><a href="#format-on-save" id="toc-format-on-save" class="nav-link" data-scroll-target="#format-on-save">Format on save</a></li>
-  <li><a href="#format-cell" id="toc-format-cell" class="nav-link" data-scroll-target="#format-cell">Format cell</a></li>
+  <li><a href="#quarto-extension" id="toc-quarto-extension" class="nav-link" data-scroll-target="#quarto-extension">Quarto extension</a></li>
   </ul></li>
   <li><a href="#configuration-autocompletion-and-validation" id="toc-configuration-autocompletion-and-validation" class="nav-link" data-scroll-target="#configuration-autocompletion-and-validation">Configuration autocompletion and validation</a></li>
   </ul></li>
@@ -345,29 +351,53 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Air ships with a special <code>Air: Format Workspace Folder</code> command to format all R files within a workspace folder. This is particularly useful when transitioning an existing project over to Air, where you need to perform a project-wide format before utilizing the per-file format on save feature.</p>
 <p>Note that if you don’t have an <code>air.toml</code> in your project, then this command will use Air’s default settings rather than the IDE <a href="./configuration.html#configuration-settings-synchronization">settings synchronization mechanism</a>. We recommend using the command <code>Air: Initialize Workspace Folder</code> to set up an <code>air.toml</code> (among other things) before running this command.</p>
 </section>
-<section id="quarto" class="level2">
-<h2 class="anchored" data-anchor-id="quarto">Quarto</h2>
-<p>Quarto can automatically invoke Air on R code cells when the <a href="https://marketplace.visualstudio.com/items?itemName=quarto.quarto">Quarto extension</a> is active.</p>
+<section id="editor-vscode-quarto-and-rmarkdown" class="level2">
+<h2 class="anchored" data-anchor-id="editor-vscode-quarto-and-rmarkdown">Quarto and R Markdown</h2>
+<p>Air has native support for formatting R code cells within Quarto, R Markdown, and (if you opt-in) Markdown documents. See our <a href="./markdown.html">markdown guide</a> for full details.</p>
 <section id="format-on-save" class="level3">
 <h3 class="anchored" data-anchor-id="format-on-save">Format on save</h3>
-<p>To format all R code cells on save, set this in your <code>settings.json</code>:</p>
+<section id="quarto-and-r-markdown" class="level4">
+<h4 class="anchored" data-anchor-id="quarto-and-r-markdown">Quarto and R Markdown</h4>
+<p>To format R code cells on save in Quarto and R Markdown documents, set this in your <code>settings.json</code>:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"[r]"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"[quarto]"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.formatOnSave"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.defaultFormatter"</span><span class="fu">:</span> <span class="st">"Posit.air-vscode"</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"[quarto]"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.formatOnSave"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.defaultFormatter"</span><span class="fu">:</span> <span class="st">"quarto.quarto"</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Because Air recognizes Quarto and R Markdown documents by default, this is all that is required for Air to start formatting them on save.</p>
 <p>Note that running the command <code>Air: Initialize Workspace Folder</code> will add this to your <code>settings.json</code> for you.</p>
-<!--# Come back and add video -->
 </section>
-<section id="format-cell" class="level3">
-<h3 class="anchored" data-anchor-id="format-cell">Format cell</h3>
-<p>When inside an R cell in a Quarto document, use the chorded key combination <code>Cmd+K Cmd+F</code> or the command <code>Quarto: Format Cell</code> to format a single cell.</p>
-<!--# Come back and add video -->
+<section id="markdown" class="level4">
+<h4 class="anchored" data-anchor-id="markdown">Markdown</h4>
+<p>To format R code cells on save in Markdown documents, there are two steps.</p>
+<p>First, in <code>settings.json</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"[markdown]"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.formatOnSave"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.defaultFormatter"</span><span class="fu">:</span> <span class="st">"Posit.air-vscode"</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Second, in <code>air.toml</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[format]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">include</span> <span class="op">=</span> <span class="op">[</span><span class="st">"*.md"</span><span class="op">]</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Air does not recognize Markdown files by default, so this second step is required to opt-in to Markdown formatting. You may also choose to use a more focused pattern, such as <code>docs/*.md</code>, to limit the search to a particular folder of Markdown files.</p>
+</section>
+</section>
+<section id="quarto-extension" class="level3">
+<h3 class="anchored" data-anchor-id="quarto-extension">Quarto extension</h3>
+<p>As an alternative to letting Air handle Quarto documents natively, the <a href="https://marketplace.visualstudio.com/items?itemName=quarto.quarto">Quarto extension</a> can indirectly call Air on R code cells. This may be useful if you include both R and Python code chunks within the same document and want both Air and Ruff (a Python formatter) to run on their respective code chunks. To set this up, ensure that Air is set as the R formatter, and then set Quarto’s extension name as the Quarto formatter:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"[r]"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.formatOnSave"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.defaultFormatter"</span><span class="fu">:</span> <span class="st">"Posit.air-vscode"</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"[quarto]"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.formatOnSave"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"editor.defaultFormatter"</span><span class="fu">:</span> <span class="st">"quarto.quarto"</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Note that there may be some differences from letting Air format Quarto natively. Notably, Air’s <code>&lt;!-- fmt: skip --&gt;</code> comments won’t be recognized.</p>
 </section>
 </section>
 <section id="configuration-autocompletion-and-validation" class="level2">

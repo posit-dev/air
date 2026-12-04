@@ -73,7 +73,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-018089954d508eae8a473f0b7f0491f0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-63c5db6461b90d545a0d9a8c973dc460.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3a3526627d6c1c63cff54701ae783802.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -156,6 +156,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./formatter.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Formatter</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./markdown.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markdown</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -277,6 +283,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#assignment-style" id="toc-assignment-style" class="nav-link" data-scroll-target="#assignment-style">assignment-style</a></li>
   <li><a href="#exclude" id="toc-exclude" class="nav-link" data-scroll-target="#exclude">exclude</a></li>
   <li><a href="#default-exclude" id="toc-default-exclude" class="nav-link" data-scroll-target="#default-exclude">default-exclude</a></li>
+  <li><a href="#include" id="toc-include" class="nav-link" data-scroll-target="#include">include</a></li>
+  <li><a href="#configuration-default-include" id="toc-configuration-default-include" class="nav-link" data-scroll-target="#configuration-default-include">default-include</a></li>
   <li><a href="#configuration-skip" id="toc-configuration-skip" class="nav-link" data-scroll-target="#configuration-skip">skip</a></li>
   <li><a href="#configuration-table" id="toc-configuration-table" class="nav-link" data-scroll-target="#configuration-table">table</a></li>
   <li><a href="#default-table" id="toc-default-table" class="nav-link" data-scroll-target="#default-table">default-table</a></li>
@@ -319,9 +327,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">assignment-style</span> <span class="op">=</span> <span class="st">"arrow"</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">exclude</span> <span class="op">=</span> <span class="op">[]</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">default-exclude</span> <span class="op">=</span> <span class="cn">true</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="dt">skip</span> <span class="op">=</span> <span class="op">[]</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">table</span> <span class="op">=</span> <span class="op">[]</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">default-table</span> <span class="op">=</span> <span class="cn">true</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="dt">include</span> <span class="op">=</span> <span class="op">[]</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">default-include</span> <span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">skip</span> <span class="op">=</span> <span class="op">[]</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="dt">table</span> <span class="op">=</span> <span class="op">[]</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">default-table</span> <span class="op">=</span> <span class="cn">true</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section>
 <section id="configuration-recommendations" class="level2">
 <h2 class="anchored" data-anchor-id="configuration-recommendations">Configuration recommendations</h2>
@@ -359,7 +369,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A project level <code>air.toml</code> takes precedence over a user level <code>air.toml</code>. A user level <code>air.toml</code> takes precedence over IDE settings when <a href="#configuration-settings-synchronization">IDE settings synchronization</a> is supported.</p>
 <section id="configuration-unrooted-patterns" class="level4">
 <h4 class="anchored" data-anchor-id="configuration-unrooted-patterns">Unrooted patterns</h4>
-<p>Because user level <code>air.toml</code>s exist in a directory outside of your project’s tree, any <code>exclude</code> patterns you provide must be <em>unrooted</em>:</p>
+<p>Because user level <code>air.toml</code>s exist in a directory outside of your project’s tree, any <code>exclude</code> or <code>include</code> patterns you provide must be <em>unrooted</em>:</p>
 <ul>
 <li><p>An <em>unrooted</em> pattern is one that begins with <code>**/</code>, which matches the pattern at any depth. Additionally, for convenience, simple patterns such as <code>file.R</code> and <code>folder/</code> are internally treated as their explicitly unrooted equivalents of <code>**/file.R</code> and <code>**/folder/</code>.</p></li>
 <li><p>A <em>rooted</em> pattern is one that contains a leading or interior <code>/</code>, such as <code>/foo.R</code> or <code>R/foo.R</code>. These imply <code>{root}/foo.R</code> and <code>{root}/R/foo.R</code>, which can’t be resolved by a user level <code>air.toml</code>.</p></li>
@@ -498,11 +508,53 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>.git/</code></li>
 <li><code>renv/</code></li>
 <li><code>revdep/</code></li>
+<li><code>testthat/_snaps/</code></li>
 <li><code>cpp11.R</code></li>
 <li><code>RcppExports.R</code></li>
 <li><code>extendr-wrappers.R</code></li>
 <li><code>import-standalone-*.R</code></li>
 </ul>
+</section>
+<section id="include" class="level3">
+<h3 class="anchored" data-anchor-id="include">include</h3>
+<p>The set of additional files to include.</p>
+<p>By default, Air will format files matched by patterns listed in <code>default-include</code>. Use this option to supply an additional list of include patterns. See <code>exclude</code> for the format of the patterns you can provide.</p>
+<p>Importantly, an <code>include</code> is only allowed to match <em>files</em>, never <em>folders</em>. For example, use <code>R/*.R</code> or <code>tests/testthat/*.R</code>, not <code>R/</code> or <code>tests/testthat/</code>.</p>
+<p>Note that files matched by an <code>include</code> must still match a fixed set of file names and file extensions that Air knows how to handle, otherwise they will still be ignored. This list is:</p>
+<ul>
+<li>Treated like R:
+<ul>
+<li><code>*.[rR]</code></li>
+<li><code>.Rprofile</code></li>
+<li><code>Rprofile.site</code></li>
+</ul></li>
+<li>Treated like Markdown:
+<ul>
+<li><code>*.md</code></li>
+<li><code>*.[rR]md</code></li>
+<li><code>*.[qQ]md</code></li>
+</ul></li>
+</ul>
+<p>This option is rarely needed, but can be useful in a few cases:</p>
+<ul>
+<li><p>If you set <code>default-include = false</code>, then <code>include</code> can be used to fully customize the set of files that Air formats. Note that if you just want to avoid a file or two, <code>exclude</code> is a better option to use.</p></li>
+<li><p>If you’d like to format R code chunks within <code>.md</code> files in addition to the default of <code>.Rmd</code> and <code>.qmd</code>, then you can use <code>include = [ "*.md" ]</code>.</p></li>
+</ul>
+</section>
+<section id="configuration-default-include" class="level3">
+<h3 class="anchored" data-anchor-id="configuration-default-include">default-include</h3>
+<p>Whether or not the default file include patterns are used.</p>
+<p>Either <code>true</code> to use the default include patterns, or <code>false</code> to not use them, with a default of <code>true</code>.</p>
+<p>Air automatically includes a default set of files. If this option is set to <code>false</code>, these files will not be formatted, and only <code>include</code> will determine what is formatted.</p>
+<p>The default set of include patterns are:</p>
+<ul>
+<li><code>*.[rR]</code></li>
+<li><code>.Rprofile</code></li>
+<li><code>Rprofile.site</code></li>
+<li><code>*.[rR]md</code></li>
+<li><code>*.[qQ]md</code></li>
+</ul>
+<p>For <code>.Rmd</code> and <code>.qmd</code>, only R code chunks are formatted.</p>
 </section>
 <section id="configuration-skip" class="level3">
 <h3 class="anchored" data-anchor-id="configuration-skip">skip</h3>

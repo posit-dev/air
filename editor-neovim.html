@@ -73,7 +73,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-018089954d508eae8a473f0b7f0491f0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-63c5db6461b90d545a0d9a8c973dc460.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3a3526627d6c1c63cff54701ae783802.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -156,6 +156,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./formatter.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Formatter</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./markdown.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markdown</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -269,7 +275,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#features" id="toc-features" class="nav-link" data-scroll-target="#features">Features</a>
   <ul class="collapse">
   <li><a href="#format-on-save" id="toc-format-on-save" class="nav-link" data-scroll-target="#format-on-save">Format on save</a></li>
-  <li><a href="#quarto" id="toc-quarto" class="nav-link" data-scroll-target="#quarto">Quarto</a></li>
+  <li><a href="#quarto-and-r-markdown" id="toc-quarto-and-r-markdown" class="nav-link" data-scroll-target="#quarto-and-r-markdown">Quarto and R Markdown</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/posit-dev/air/blob/main/docs/editor-neovim.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/posit-dev/air/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -356,9 +362,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>With the <code>BufWritePre</code> hook recommended in the configuration step, Air will format your R files on every save.</p>
 <!--# Come back and add video -->
 </section>
-<section id="quarto" class="level2">
-<h2 class="anchored" data-anchor-id="quarto">Quarto</h2>
-<p>As an LSP, Air itself does not provide direct support for Quarto or RMarkdown documents. However, Air can additionally be configured as a formatter plugin for <a href="https://github.com/stevearc/conform.nvim">conform.nvim</a>, which supports <a href="https://github.com/stevearc/conform.nvim/blob/master/doc/advanced_topics.md#injected-language-formatting-code-blocks">“injected language formatting”</a> for code blocks in Markdown, Quarto, and RMarkdown. Conform can be configured by adding the following to your <code>nvim/lua/plugins/conform.lua</code>:</p>
+<section id="quarto-and-r-markdown" class="level2">
+<h2 class="anchored" data-anchor-id="quarto-and-r-markdown">Quarto and R Markdown</h2>
+<p>Air’s LSP provides native support for formatting R code cells within Quarto and R Markdown documents, but as far as we can tell, Air won’t be called on them because <a href="https://github.com/neovim/nvim-lspconfig/blob/master/lsp/air.lua">nvm-lspconfig only hands R files to Air</a>.</p>
+<p>Instead, Air can be configured as a formatter plugin for <a href="https://github.com/stevearc/conform.nvim">conform.nvim</a>, which supports <a href="https://github.com/stevearc/conform.nvim/blob/master/doc/advanced_topics.md#injected-language-formatting-code-blocks">“injected language formatting”</a> for code blocks in Markdown, Quarto, and R Markdown. Conform can be configured by adding the following to your <code>nvim/lua/plugins/conform.lua</code>:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode lua code-with-copy"><code class="sourceCode lua"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span><span class="op">(</span><span class="st">"conform"</span><span class="op">).</span>setup<span class="op">({</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">formatters_by_ft</span> <span class="op">=</span> <span class="op">{</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        <span class="va">quarto</span> <span class="op">=</span> <span class="op">{</span> <span class="st">"injected"</span> <span class="op">},</span></span>
