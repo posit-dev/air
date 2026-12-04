@@ -21,7 +21,6 @@ biome_parser = { workspace = true }
 biome_rowan = { workspace = true }
 comments = { workspace = true }
 settings = { workspace = true }
-tracing = { workspace = true }
 
 [dev-dependencies]
 air_formatter_test = { workspace = true }

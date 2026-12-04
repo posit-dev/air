@@ -89,7 +89,6 @@ dependencies = [
  "comments",
  "settings",
  "tests_macros",
- "tracing",
  "workspace",
 ]
 
