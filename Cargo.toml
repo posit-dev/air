@@ -6,7 +6,6 @@ members = ["crates/*", "editors/zed", "xtask/accept", "xtask/codegen", "xtask/js
 authors = ["Posit Software, PBC"]
 edition = "2024"
 rust-version = "1.100"
-homepage = "https://github.com/posit-dev/air"
 repository = "https://github.com/posit-dev/air"
 license = "MIT"
 keywords = ["formatter", "parser"]

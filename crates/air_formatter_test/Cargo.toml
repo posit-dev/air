@@ -5,7 +5,6 @@ authors.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 description = "Air's formatter test shared infrastructure"
-homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 keywords.workspace = true

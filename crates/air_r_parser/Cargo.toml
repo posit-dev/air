@@ -5,7 +5,6 @@ authors.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 description = "Air R parser"
-homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 keywords.workspace = true
