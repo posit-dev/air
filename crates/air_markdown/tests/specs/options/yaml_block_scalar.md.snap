@@ -28,7 +28,6 @@ plot( 1 )
 #|   several lines.
 #| fig-alt: >
 #|   Folded alt text.
-
 plot(1)
 ```
 ````

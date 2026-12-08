@@ -69,19 +69,25 @@ ggplot(airquality, aes(Temp, Ozone)) +
 ````
 
 Air's R formatter does not see these code cell options and will not format them.
-However, Air will enforce a single blank line between the code cell options and the code, rewriting the above to:
+However, Air will trim \>1 blank lines between the code cell options and the code down to 1 blank line.
+So while the above example will be left as is, the following:
 
 ```` markdown
 ```r
-#| label: fig-airquality
-#| fig-cap: "Temperature and ozone level."
-#| warning: false
+#| label: math
 
-library(ggplot2)
 
-ggplot(airquality, aes(Temp, Ozone)) +
-  geom_point() +
-  geom_smooth(method = "loess")
+1 + 1
+```
+````
+
+will be trimmed to:
+
+```` markdown
+```r
+#| label: math
+
+1 + 1
 ```
 ````
 

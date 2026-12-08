@@ -1,6 +1,5 @@
 ---
 source: crates/air_formatter_test/src/snapshot_builder.rs
-assertion_line: 171
 info: containers/task_list_options.md
 ---
 
@@ -25,7 +24,6 @@ info: containers/task_list_options.md
   ```{r}
   #| label: load
   #| echo: false
-
   x <- read.csv("data.csv")
   ```
 ````
