@@ -136,12 +136,14 @@ When using format on save in VS Code or Positron, Air will silently skip any R c
 
 ### CLI
 
-At the command line, `air format test.qmd` will format all valid R code cells even if some other R code cells have syntax errors.
+`air format test.qmd` and `air format --stdin-file-path test.qmd` will format all valid R code cells even if some other R code cells have syntax errors.
 If there are any R code cells with syntax errors, then these will be loudly reported as errors and will cause Air to exit with a non-zero exit code.
+Error locations will be reported relative to the formatted result.
 
-Additionally, `air format test.qmd --check` or `air format . --check` will fail with a non-zero exit code if there are any R code cells with syntax errors.
+`air format test.qmd --check` and `air format --stdin-file-path test.qmd --check` will fail with a non-zero exit code if there are any R code cells with syntax errors.
+Error locations will be reported relative to the original source.
 
-If you purposefully have code cells with syntax errors (such as ones marked with `eval: false`), then you'll also need to add a `<!-- fmt: skip -->` comment above them to force Air to skip them.
+If you purposefully have code cells with syntax errors (such as ones marked with `eval: false`), then you'll need to add a `<!-- fmt: skip -->` comment above them to force Air to skip them.
 
 ## Full Markdown formatter
 
