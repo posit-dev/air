@@ -46,7 +46,6 @@ neighbor<-2
 ````md
 ```{r}
 #| echo: false
-
 # fmt: skip file
 x=1
 ```

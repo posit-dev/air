@@ -98,21 +98,25 @@ fn format_source_block_body(
 ) -> Result<String, FormatSourceBlockBodyError> {
     let lines = block_body.lines();
 
+    // Leading Quarto `#|` code option lines
     let n_code_option_lines = lines
         .iter()
         .take_while(|line| line.starts_with("#|"))
         .count();
 
-    // Skip code option lines (`#|`) and all blank lines after that
-    let code_start_line = if n_code_option_lines > 0 {
-        n_code_option_lines
-            + lines[n_code_option_lines..]
-                .iter()
-                .take_while(|line| line.trim().is_empty())
-                .count()
+    // Blank lines between Quarto `#|` code option lines and the actual code
+    let n_blank_lines_between_code_options_and_code = if n_code_option_lines > 0 {
+        lines[n_code_option_lines..]
+            .iter()
+            .take_while(|line| line.trim().is_empty())
+            .count()
     } else {
+        // If there aren't any `#|` code option lines, this is left as 0
         0
     };
+
+    // Code starts after code option lines and any blank lines after that
+    let code_start_line = n_code_option_lines + n_blank_lines_between_code_options_and_code;
 
     let code = lines[code_start_line..].concat();
 
@@ -172,9 +176,10 @@ fn format_source_block_body(
         out.push_str(prefix);
         push_with_line_ending(&mut out, line, line_ending.into());
     }
-    if n_code_option_lines > 0 && !formatted.is_empty() {
-        // Push exactly 1 blank line between code options and code
-        // (but we must have both code options and code before we push this)
+    if n_blank_lines_between_code_options_and_code > 0 && !formatted.is_empty() {
+        // Allow 0 or 1 blank lines between code options and code, trimming >1
+        // blank lines back to 1 (but we must have both code options and code
+        // before we push this blank line!)
         out.push_str(prefix_empty_line);
         out.push_str(line_ending.as_str());
     }
