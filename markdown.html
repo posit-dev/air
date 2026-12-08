@@ -388,9 +388,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="cli" class="level3">
 <h3 class="anchored" data-anchor-id="cli">CLI</h3>
-<p>At the command line, <code>air format test.qmd</code> will format all valid R code cells even if some other R code cells have syntax errors. If there are any R code cells with syntax errors, then these will be loudly reported as errors and will cause Air to exit with a non-zero exit code.</p>
-<p>Additionally, <code>air format test.qmd --check</code> or <code>air format . --check</code> will fail with a non-zero exit code if there are any R code cells with syntax errors.</p>
-<p>If you purposefully have code cells with syntax errors (such as ones marked with <code>eval: false</code>), then you’ll also need to add a <code>&lt;!-- fmt: skip --&gt;</code> comment above them to force Air to skip them.</p>
+<p><code>air format test.qmd</code> and <code>air format --stdin-file-path test.qmd</code> will format all valid R code cells even if some other R code cells have syntax errors. If there are any R code cells with syntax errors, then these will be loudly reported as errors and will cause Air to exit with a non-zero exit code. Error locations will be reported relative to the formatted result.</p>
+<p><code>air format test.qmd --check</code> and <code>air format --stdin-file-path test.qmd --check</code> will fail with a non-zero exit code if there are any R code cells with syntax errors. Error locations will be reported relative to the original source.</p>
+<p>If you purposefully have code cells with syntax errors (such as ones marked with <code>eval: false</code>), then you’ll need to add a <code>&lt;!-- fmt: skip --&gt;</code> comment above them to force Air to skip them.</p>
 </section>
 </section>
 <section id="full-markdown-formatter" class="level2">
