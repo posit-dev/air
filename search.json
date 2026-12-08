@@ -142,7 +142,7 @@
     "href": "markdown.html#quarto-options",
     "title": "Markdown",
     "section": "Quarto options",
-    "text": "Quarto options\nQuarto has support for code cell options contained within a #| block at the start of the code cell, such as:\n```r\n#| label: fig-airquality\n#| fig-cap: \"Temperature and ozone level.\"\n#| warning: false\nlibrary(ggplot2)\n\nggplot(airquality, aes(Temp, Ozone)) +\n  geom_point() +\n  geom_smooth(method = \"loess\")\n```\nAir’s R formatter does not see these code cell options and will not format them. However, Air will enforce a single blank line between the code cell options and the code, rewriting the above to:\n```r\n#| label: fig-airquality\n#| fig-cap: \"Temperature and ozone level.\"\n#| warning: false\n\nlibrary(ggplot2)\n\nggplot(airquality, aes(Temp, Ozone)) +\n  geom_point() +\n  geom_smooth(method = \"loess\")\n```",
+    "text": "Quarto options\nQuarto has support for code cell options contained within a #| block at the start of the code cell, such as:\n```r\n#| label: fig-airquality\n#| fig-cap: \"Temperature and ozone level.\"\n#| warning: false\nlibrary(ggplot2)\n\nggplot(airquality, aes(Temp, Ozone)) +\n  geom_point() +\n  geom_smooth(method = \"loess\")\n```\nAir’s R formatter does not see these code cell options and will not format them. However, Air will trim &gt;1 blank lines between the code cell options and the code down to 1 blank line. So while the above example will be left as is, the following:\n```r\n#| label: math\n\n\n1 + 1\n```\nwill be trimmed to:\n```r\n#| label: math\n\n1 + 1\n```",
     "crumbs": [
       "Markdown"
     ]
