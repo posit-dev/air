@@ -12,15 +12,15 @@ use biome_parser::diagnostic::ParseDiagnostic;
 fn format(source: &str, options: RFormatOptions) -> (String, Vec<ParseDiagnostic>) {
     let (formatted, errors) = format_source(source, options.clone()).unwrap();
 
-    let output = match formatted {
-        FormattedSource::Changed(output) => output,
+    let formatted = match formatted {
+        FormattedSource::Changed(formatted) => formatted,
         FormattedSource::Unchanged => source.to_string(),
     };
 
     let diagnostics = errors
         .into_iter()
         .flat_map(|error| match error {
-            FormatSourceBlockError::Parse(diagnostics) => diagnostics,
+            FormatSourceBlockError::Parse(error) => error.into_formatted_parse_diagnostics(),
             FormatSourceBlockError::Format(error) => {
                 panic!("Failed to format a code cell: {error}")
             }
@@ -28,11 +28,11 @@ fn format(source: &str, options: RFormatOptions) -> (String, Vec<ParseDiagnostic
         })
         .collect();
 
-    if let (FormattedSource::Changed(output), _) = format_source(&output, options).unwrap() {
-        panic!("Formatting is not idempotent. Second pass produced:\n{output}");
+    if let (FormattedSource::Changed(formatted), _) = format_source(&formatted, options).unwrap() {
+        panic!("Formatting is not idempotent. Second pass produced:\n{formatted}");
     }
 
-    (output, diagnostics)
+    (formatted, diagnostics)
 }
 
 fn run(input_file: &str, _expected_file: &str, _directory: &str, _file_type: &str) {

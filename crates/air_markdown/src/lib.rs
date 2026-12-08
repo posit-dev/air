@@ -29,7 +29,7 @@ pub enum FormatSourceError {
 #[derive(Debug)]
 pub enum FormatSourceBlockError {
     /// Failed to parse the block body
-    Parse(Vec<ParseDiagnostic>),
+    Parse(FormatSourceBlockParseError),
 
     /// Failed to format the syntactically valid block body
     Format(biome_formatter::FormatError),
@@ -38,9 +38,27 @@ pub enum FormatSourceBlockError {
     Print(biome_formatter::PrintError),
 }
 
-struct Replacement {
-    range: Range<usize>,
-    text: String,
+#[derive(Debug)]
+pub struct FormatSourceBlockParseError {
+    /// Parse diagnostics offset relative to the original `source`
+    ///
+    /// Used by `air format . --check`
+    source: Vec<ParseDiagnostic>,
+
+    /// Parse diagnostics offset relative to the `formatted` result
+    ///
+    /// Used by `air format .`
+    formatted: Vec<ParseDiagnostic>,
+}
+
+impl FormatSourceBlockParseError {
+    pub fn into_source_parse_diagnostics(self) -> Vec<ParseDiagnostic> {
+        self.source
+    }
+
+    pub fn into_formatted_parse_diagnostics(self) -> Vec<ParseDiagnostic> {
+        self.formatted
+    }
 }
 
 pub fn format_source(
@@ -49,41 +67,35 @@ pub fn format_source(
 ) -> Result<(FormattedSource, Vec<FormatSourceBlockError>), FormatSourceError> {
     let block_bodies = parse::block_bodies(source)?;
 
-    let mut replacements = Vec::with_capacity(block_bodies.len());
-    let mut errors = Vec::new();
+    let replacements = block_bodies
+        .iter()
+        .map(|block_body| format_source_block_body(block_body, &options))
+        .collect();
 
-    for block_body in block_bodies {
-        match format_source_block(&block_body, &options) {
-            Ok(text) => replacements.push(Replacement {
-                range: block_body.range().clone(),
-                text,
-            }),
-            Err(FormatSourceBlockError::Parse(_)) => {
-                errors.push(FormatSourceBlockError::Parse(reparse_block_body(
-                    source,
-                    &block_body,
-                )));
-            }
-            Err(error @ FormatSourceBlockError::Format(_)) => errors.push(error),
-            Err(error @ FormatSourceBlockError::Print(_)) => errors.push(error),
-        }
-    }
-
-    let output = assemble(source, replacements, options.line_ending().into());
-
-    let content = if output == source {
-        FormattedSource::Unchanged
-    } else {
-        FormattedSource::Changed(output)
-    };
-
-    Ok((content, errors))
+    Ok(assemble(
+        source,
+        &block_bodies,
+        replacements,
+        options.line_ending().into(),
+    ))
 }
 
-fn format_source_block(
+#[derive(Debug)]
+enum FormatSourceBlockBodyError {
+    /// Failed to parse the block body, we don't track why yet!
+    Parse,
+
+    /// Failed to format the syntactically valid block body
+    Format(biome_formatter::FormatError),
+
+    /// Failed to print the block body's formatted result into code
+    Print(biome_formatter::PrintError),
+}
+
+fn format_source_block_body(
     block_body: &BlockBody,
     options: &RFormatOptions,
-) -> Result<String, FormatSourceBlockError> {
+) -> Result<String, FormatSourceBlockBodyError> {
     let lines = block_body.lines();
 
     let n_code_option_lines = lines
@@ -107,7 +119,9 @@ fn format_source_block(
     let parse = air_r_parser::parse(&code, RParserOptions::default());
 
     if parse.has_errors() {
-        return Err(FormatSourceBlockError::Parse(parse.into_diagnostics()));
+        // We will reparse relative to the original `source` and final
+        // `formatted` result later on to get informative parse diagnostics
+        return Err(FormatSourceBlockBodyError::Parse);
     }
 
     // Most lines get prepended with `prefix`. Empty lines get `prefix` without
@@ -135,8 +149,10 @@ fn format_source_block(
     // Format! Note that the code chunk comes out with the correct line ending
     // from here.
     let formatted = air_r_formatter::format_node(block_options, &parse.syntax())
-        .map_err(FormatSourceBlockError::Format)?;
-    let formatted = formatted.print().map_err(FormatSourceBlockError::Print)?;
+        .map_err(FormatSourceBlockBodyError::Format)?;
+    let formatted = formatted
+        .print()
+        .map_err(FormatSourceBlockBodyError::Print)?;
     let formatted = formatted.into_code();
 
     // In the most common case of:
@@ -175,14 +191,11 @@ fn format_source_block(
 }
 
 /// For parse errors, reparse with a block body that retains block indentation
-/// and replaces `>` with ` `, so parse errors can map into the original source
+/// and replaces `>` with ` `, so parse errors can map into the relevant `text`
 /// document
-fn reparse_block_body(source: &str, block_body: &BlockBody) -> Vec<ParseDiagnostic> {
-    let range = block_body.range();
-    let quote_depth = block_body.prefix().matches('>').count();
-
+fn reparse_block_body(text: &str, range: Range<usize>, quote_depth: usize) -> Vec<ParseDiagnostic> {
     let code = biome_markdown_syntax::html_comment_ext::normalize_quote_prefixes(
-        &source[range.clone()],
+        &text[range.clone()],
         quote_depth,
     );
 
@@ -208,13 +221,19 @@ fn reparse_block_body(source: &str, block_body: &BlockBody) -> Vec<ParseDiagnost
     diagnostics
 }
 
-fn assemble(source: &str, replacements: Vec<Replacement>, line_ending: LineEnding) -> String {
-    let mut output = String::with_capacity(source.len());
+fn assemble(
+    source: &str,
+    block_bodies: &[BlockBody],
+    replacements: Vec<Result<String, FormatSourceBlockBodyError>>,
+    line_ending: LineEnding,
+) -> (FormattedSource, Vec<FormatSourceBlockError>) {
+    let mut formatted = String::with_capacity(source.len());
+    let mut errors = Vec::new();
 
     let mut end = 0;
 
-    for replacement in replacements {
-        let range = replacement.range;
+    for (replacement, block_body) in replacements.into_iter().zip(block_bodies.iter()) {
+        let range = block_body.range().clone();
 
         assert!(
             end <= range.start && range.start <= range.end,
@@ -223,29 +242,68 @@ fn assemble(source: &str, replacements: Vec<Replacement>, line_ending: LineEndin
 
         // All non-code from the end of previous block to the start of this one
         let verbatim = &source[end..range.start];
-        push_with_line_ending(&mut output, verbatim, line_ending);
+        push_with_line_ending(&mut formatted, verbatim, line_ending);
 
-        // This replacement text (line endings are handled by the formatter)
-        output.push_str(&replacement.text);
+        match replacement {
+            Ok(text) => {
+                // This replacement text (line endings are handled by the formatter)
+                formatted.push_str(&text);
+            }
+            Err(error) => {
+                let start = formatted.len();
+
+                // The block body verbatim, since it had an error
+                let verbatim = &source[range.clone()];
+                push_with_line_ending(&mut formatted, verbatim, line_ending);
+
+                errors.push(match error {
+                    FormatSourceBlockBodyError::Parse => {
+                        // For parse errors, reparse the block under the original `source`
+                        // and the final `formatted` result (up to this point)
+                        let quote_depth = block_body.prefix().matches('>').count();
+                        FormatSourceBlockError::Parse(FormatSourceBlockParseError {
+                            source: reparse_block_body(source, range.clone(), quote_depth),
+                            formatted: reparse_block_body(
+                                &formatted,
+                                start..formatted.len(),
+                                quote_depth,
+                            ),
+                        })
+                    }
+                    FormatSourceBlockBodyError::Format(error) => {
+                        FormatSourceBlockError::Format(error)
+                    }
+                    FormatSourceBlockBodyError::Print(error) => {
+                        FormatSourceBlockError::Print(error)
+                    }
+                });
+            }
+        }
 
         end = range.end;
     }
 
     // All non-code from the end of the final block to the end of the document
     let verbatim = &source[end..];
-    push_with_line_ending(&mut output, verbatim, line_ending);
+    push_with_line_ending(&mut formatted, verbatim, line_ending);
 
-    output
+    let formatted = if formatted == source {
+        FormattedSource::Unchanged
+    } else {
+        FormattedSource::Changed(formatted)
+    };
+
+    (formatted, errors)
 }
 
-fn push_with_line_ending(output: &mut String, text: &str, line_ending: LineEnding) {
+fn push_with_line_ending(formatted: &mut String, text: &str, line_ending: LineEnding) {
     for line in text.split_inclusive('\n') {
         // Pop `\n`
         let Some(line) = line.strip_suffix('\n') else {
             // If we don't have a `\n`, this could be the final line in a
             // markdown document that is missing a trailing newline. We retain
             // that since we don't own that content!
-            output.push_str(line);
+            formatted.push_str(line);
             continue;
         };
 
@@ -253,10 +311,10 @@ fn push_with_line_ending(output: &mut String, text: &str, line_ending: LineEndin
         let line = line.strip_suffix('\r').unwrap_or(line);
 
         // Push line without line endings
-        output.push_str(line);
+        formatted.push_str(line);
 
         // Push preferred line ending
-        output.push_str(match line_ending {
+        formatted.push_str(match line_ending {
             LineEnding::Lf => "\n",
             LineEnding::Crlf => "\r\n",
         });

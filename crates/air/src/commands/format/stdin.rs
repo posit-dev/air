@@ -20,6 +20,7 @@ use crate::commands::format::source;
 use crate::commands::format::source::FormatSourceError;
 use crate::commands::format::source::FormattedSource;
 use crate::diagnostics::FormatDiagnostic;
+use crate::diagnostics::ParseDiagnosticsText;
 use crate::diagnostics::StdinReadDiagnostic;
 use crate::diagnostics::StdoutWriteDiagnostic;
 use crate::diagnostics::from_discover_settings_error;
@@ -110,7 +111,8 @@ fn format_stdin_write<P: AsRef<Path>>(
             // Cell level format errors still result in stdout, which contains
             // the formatted valid R code cells, and then we emit cell level
             // errors on stderr. This is consistent with path formatting.
-            let (formatted, errors) = format_markdown_stdin(&path, &settings.format)?;
+            let (formatted, errors) =
+                format_markdown_stdin(&path, FormatMode::Write, &settings.format)?;
             write_stdout(formatted)?;
             if errors.is_empty() {
                 Ok(())
@@ -145,7 +147,8 @@ fn format_stdin_check<P: AsRef<Path>>(
         SourceLanguage::Markdown => {
             // Document level format errors result in `ExitStatus::Error`.
             // Cell level format errors result in `ExitStatus::Error`.
-            let (formatted, errors) = format_markdown_stdin(&path, &settings.format)?;
+            let (formatted, errors) =
+                format_markdown_stdin(&path, FormatMode::Check, &settings.format)?;
             if !errors.is_empty() {
                 return Err(errors);
             }
@@ -188,6 +191,7 @@ fn format_r_stdin<P: AsRef<Path>>(
 
 fn format_markdown_stdin<P: AsRef<Path>>(
     path: P,
+    mode: FormatMode,
     settings: &FormatSettings,
 ) -> Result<(FormattedStdin, Vec<Error>), Vec<Error>> {
     tracing::trace!("Formatting stdin");
@@ -200,8 +204,17 @@ fn format_markdown_stdin<P: AsRef<Path>>(
 
     match source::format_markdown_source(&source, options) {
         Ok((formatted, errors)) => {
+            let text = match mode {
+                FormatMode::Write => match &formatted {
+                    FormattedSource::Changed(formatted) => {
+                        ParseDiagnosticsText::Formatted(formatted)
+                    }
+                    FormattedSource::Unchanged => ParseDiagnosticsText::Source(&source),
+                },
+                FormatMode::Check => ParseDiagnosticsText::Source(&source),
+            };
             // If any individual blocks failed, convert their errors
-            let errors = from_format_source_block_errors(path, &source, errors);
+            let errors = from_format_source_block_errors(path, text, errors);
             let formatted = match formatted {
                 FormattedSource::Changed(formatted) => FormattedStdin::Changed(formatted),
                 FormattedSource::Unchanged => FormattedStdin::Unchanged(source),
