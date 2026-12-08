@@ -9,6 +9,8 @@ use crate::helpers::binary_path;
 use crate::helpers::path_root;
 use crate::helpers::relative_path_fixtures;
 
+mod error_location;
+
 #[test]
 fn test_default_options() -> anyhow::Result<()> {
     let directory = TempDir::new()?;

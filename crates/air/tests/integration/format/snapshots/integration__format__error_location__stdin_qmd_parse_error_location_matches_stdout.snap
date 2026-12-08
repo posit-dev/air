@@ -1,0 +1,48 @@
+---
+source: crates/air/tests/integration/format/error_location.rs
+expression: "Command::new(binary_path()).current_dir(directory).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).arg(\"format\").arg(\"--stdin-file-path\").arg(test_path).arg(\"--no-color\").run_with_stdin(test_contents.to_string())"
+---
+
+success: false
+exit_code: 255
+----- stdout -----
+# Title
+
+```{r}
+f <- function() {
+  1
+}
+```
+
+```{r}
+1 2
+```
+
+----- stderr -----
+test.qmd:10:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a newline or a `;` between two expressions.
+  
+     9 │ ```{r}
+  > 10 │ 1 2
+       │   ^
+    11 │ ```
+    12 │ 
+  
+  i The first expression ends here.
+  
+     9 │ ```{r}
+  > 10 │ 1 2
+       │ ^
+    11 │ ```
+    12 │ 
+  
+
+format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Found 1 error.
+  
+
+
+----- args -----
+format --stdin-file-path test.qmd --no-color

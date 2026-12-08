@@ -77,18 +77,37 @@ pub(crate) fn from_parse_diagnostics(
         .collect()
 }
 
+/// The text that block parse diagnostics are offset relative to
+///
+/// Dependent on whether we are writing to files / stdout (offset relative to
+/// formatted result) or are in read-only `--check` mode (offset relative to
+/// original source)
+#[derive(Copy, Clone, Debug)]
+pub(crate) enum ParseDiagnosticsText<'a> {
+    /// The original source
+    Source(&'a str),
+
+    /// The formatted result
+    Formatted(&'a str),
+}
+
 /// Converts markdown block errors into printable errors
 pub(crate) fn from_format_source_block_errors(
     path: &Path,
-    source: &str,
+    text: ParseDiagnosticsText<'_>,
     errors: Vec<air_markdown::FormatSourceBlockError>,
 ) -> Vec<Error> {
     errors
         .into_iter()
         .flat_map(|error| match error {
-            air_markdown::FormatSourceBlockError::Parse(diagnostics) => {
-                from_parse_diagnostics(path, source, diagnostics)
-            }
+            air_markdown::FormatSourceBlockError::Parse(error) => match text {
+                ParseDiagnosticsText::Source(text) => {
+                    from_parse_diagnostics(path, text, error.into_source_parse_diagnostics())
+                }
+                ParseDiagnosticsText::Formatted(text) => {
+                    from_parse_diagnostics(path, text, error.into_formatted_parse_diagnostics())
+                }
+            },
             air_markdown::FormatSourceBlockError::Format(error) => {
                 vec![FormatDiagnostic::new(path, error).into()]
             }
