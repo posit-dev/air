@@ -656,11 +656,22 @@
     ]
   },
   {
+    "objectID": "editor-zed.html#custom-binary-path",
+    "href": "editor-zed.html#custom-binary-path",
+    "title": "Zed",
+    "section": "Custom binary path",
+    "text": "Custom binary path\nTo point Zed at a local install of the Air binary, also set the following:\n{\n  \"lsp\": {\n    \"air\": {\n      \"binary\": {\n        \"path\": \"/path/to/air\",\n        \"arguments\": [\"language-server\"]\n      }\n    }\n  }\n}\nNote that if you set binary.path, then you also need to set binary.arguments to [\"language-server\"], otherwise Zed will immediately invoke air with no arguments.",
+    "crumbs": [
+      "Editors",
+      "Zed"
+    ]
+  },
+  {
     "objectID": "editor-zed.html#format-on-save",
     "href": "editor-zed.html#format-on-save",
     "title": "Zed",
     "section": "Format on save",
-    "text": "Format on save\nThe Zed setting format_on_save is \"on\" by default, so there is no additional configuration required to get Zed to format your R files on save using Air.",
+    "text": "Format on save\nThe Zed setting format_on_save is \"off\" by default for R, so make sure to set \"format_on_save\": \"on\" as shown above to get Zed to format your R files on save using Air.\n\n\nQuarto and R Markdown\nZed currently does not recognize .rmd, .Rmd, or .qmd files, so there is currently not any way to hook them up to Air’s language server.\n\n\nMarkdown\nTo format R code cells on save in Markdown documents, there are two steps.\nFirst, in settings.json:\n{\n  \"languages\": {\n    \"Markdown\": {\n      \"format_on_save\": \"on\",\n      \"language_servers\": [\"air\", \"...\"],\n      \"formatter\": \"language_server\"\n    }\n  }\n}\nSecond, in air.toml:\n[format]\ninclude = [\"*.md\"]\nBy default, Zed uses Prettier for Markdown files, and must be explicitly told to use the listed language server instead via \"formatter\": \"language_server\".\nAdditionally, Air does not recognize Markdown files by default, so this second step is required to opt-in to Markdown formatting. You may also choose to use a more focused pattern, such as docs/*.md, to limit the search to a particular folder of Markdown files.",
     "crumbs": [
       "Editors",
       "Zed"
