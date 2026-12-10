@@ -34,20 +34,37 @@ impl AirExtension {
         language_server_id: &LanguageServerId,
         worktree: &zed::Worktree,
     ) -> Result<AirBinary> {
-        // Pull `BinarySettings`, if they exist. This includes user specified path to the
-        // binary and any user specified arguments for the binary.
+        // Pull `BinarySettings`, if they exist
         let binary_settings = LspSettings::for_worktree(language_server_id.as_ref(), worktree)
             .ok()
             .and_then(|lsp_settings| lsp_settings.binary);
 
-        // We pass through user specified binary arguments no matter what method is
-        // used to get the binary. If no arguments are supplied we eventually fall back to
-        // just `language-server` as the sole argument.
+        // We pass through user specified binary `arguments` no matter what
+        // method is used to get the binary. If no `arguments` are supplied we
+        // eventually fall back to just `language-server` as the sole argument.
         let binary_args = binary_settings
             .as_ref()
             .and_then(|binary_settings| binary_settings.arguments.clone());
 
         // Use user specified path to the `air` binary, if it is specified
+        //
+        // We are fairly certain this path never gets called! If `binary.path`
+        // is set, then Zed takes over instead and will directly start the
+        // language server with `binary.arguments` without actually calling our
+        // [zed::Extension::language_server_command()] method. Practically, this
+        // means that if you explicitly set `binary.path`, then you must also
+        // set `binary.arguments` to `["language-server"]`, because our fall
+        // through default in `language_server_command()` isn't going to get to
+        // run and otherwise it'll start with no arguments and fail.
+        //
+        // We keep this path around just in case something changes, because it
+        // seems like it would have been reasonable behavior for a user to set
+        // `binary.path` and have Zed still invoke our
+        // `language_server_command()` so we can layer in default `arguments` on
+        // top of that. It's certainly how we thought it worked!
+        //
+        // https://github.com/zed-industries/zed/blob/f556ceff869b3b4b21a36eb2732c4ca189b999a3/crates/project/src/lsp_store.rs#L787-L825
+        // https://github.com/zed-industries/zed/blob/f556ceff869b3b4b21a36eb2732c4ca189b999a3/crates/project/src/lsp_store.rs#L904
         if let Some(path) = binary_settings.and_then(|binary_settings| binary_settings.path) {
             return Ok(AirBinary {
                 path,

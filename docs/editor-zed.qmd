@@ -34,6 +34,7 @@ To configure Zed to use the Air language server to format R files, add the follo
 {
   "languages": {
     "R": {
+      "format_on_save": "on",
       "language_servers": ["air"]
     }
   }
@@ -46,6 +47,7 @@ If you'd like to also use [`languageserver`](https://github.com/REditorSupport/l
 {
   "languages": {
     "R": {
+      "format_on_save": "on",
       "language_servers": ["air", "r_language_server"]
     }
   }
@@ -71,13 +73,66 @@ If you don't want this and would like Air to be fully in charge of formatting, t
 }
 ```
 
+## Custom binary path
+
+To point Zed at a local install of the Air binary, also set the following:
+
+``` json
+{
+  "lsp": {
+    "air": {
+      "binary": {
+        "path": "/path/to/air",
+        "arguments": ["language-server"]
+      }
+    }
+  }
+}
+```
+
+Note that if you set `binary.path`, then you also need to set `binary.arguments` to `["language-server"]`, otherwise Zed will immediately invoke `air` with no arguments.
+
 # Features
 
 ## Format on save
 
-The Zed setting `format_on_save` is `"on"` by default, so there is no additional configuration required to get Zed to format your R files on save using Air.
+The Zed setting `format_on_save` is `"off"` by default for R, so make sure to set `"format_on_save": "on"` as shown above to get Zed to format your R files on save using Air.
 
 <!--# Come back and add video -->
+
+### Quarto and R Markdown
+
+Zed currently does not recognize `.rmd`, `.Rmd`, or `.qmd` files, so there is currently not any way to hook them up to Air's language server.
+
+### Markdown
+
+To format R code cells on save in Markdown documents, there are two steps.
+
+First, in `settings.json`:
+
+``` json
+{
+  "languages": {
+    "Markdown": {
+      "format_on_save": "on",
+      "language_servers": ["air", "..."],
+      "formatter": "language_server"
+    }
+  }
+}
+```
+
+Second, in `air.toml`:
+
+``` toml
+[format]
+include = ["*.md"]
+```
+
+By default, Zed uses Prettier for Markdown files, and must be explicitly told to use the listed language server instead via `"formatter": "language_server"`.
+
+Additionally, Air does not recognize Markdown files by default, so this second step is required to opt-in to Markdown formatting.
+You may also choose to use a more focused pattern, such as `docs/*.md`, to limit the search to a particular folder of Markdown files.
 
 ## Configuration autocompletion and validation
 

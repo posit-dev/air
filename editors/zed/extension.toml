@@ -1,11 +1,25 @@
 id = "air"
 name = "Air"
 description = "Air, the R formatter"
-version = "0.1.0"
+version = "0.2.0"
 schema_version = 1
 authors = ["Posit Software, PBC"]
 repository = "https://github.com/posit-dev/air"
 
+# Notes on the settings below
+#
+# `R` is a language provided by the zed-r extension and covers `.r` and `.R`
+#
+# `Markdown` is a language provided by Zed itself and covers `.md`. Like with
+# Air itself, we want this to be opt-in, so we set it under `opt_in_languages`
+# to prevent Air from auto activating in every Markdown file.
+#
+# `RMarkdown` was recently added by zed-r, which covers `.Rmd`, `.rmd`, and
+# `.qmd`, but the release never actually made it to the Zed extension store, so
+# there is nothing we can do for now.
+# https://github.com/ocsmit/zed-r/blob/main/languages/rmarkdown/config.toml
+# https://github.com/ocsmit/zed-r/issues/53
 [language_servers.air]
 name = "Air Language Server"
-languages = ["R"]
+languages = ["R", "Markdown"]
+opt_in_languages = ["Markdown"]
