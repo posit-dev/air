@@ -99,6 +99,10 @@ jobs:
     name: "Publish (Code Marketplace)"
     needs: ["build"]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # OIDC trusted publishing to the Visual Studio Marketplace (no PAT)
+      id-token: write
     steps:
       - name: Install Nodejs
         uses: actions/setup-node@v7
@@ -134,7 +138,7 @@ jobs:
 
       # Publish to the Code Marketplace.
       - name: Publish Extension (Code Marketplace, release)
-        run: npx @vscode/vsce publish --pat ${{ secrets.VSCE_PAT }} --packagePath ./dist/air-*.vsix
+        run: npx --yes "@vscode/vsce@^4.1.1" publish --oidc --packagePath ./dist/air-*.vsix
 
   # Publish the built extension to OpenVSX
   publish-openvsx:
