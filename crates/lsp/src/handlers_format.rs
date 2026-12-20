@@ -364,7 +364,14 @@ where
 /// top-level or in a braced list.
 fn find_deepest_enclosing_logical_lines(node: RSyntaxNode, range: TextRange) -> Vec<RSyntaxNode> {
     let start_lists = find_statement_lists(&node, range.start(), false);
-    let end_lists = find_statement_lists(&node, range.end(), true);
+    let mut end_lists = find_statement_lists(&node, range.end(), true);
+
+    // An end in top-level trivia (e.g. the final newline) has no trimmed
+    // statement to anchor it. Only the top-level list encloses that end.
+    let ends_in_trivia = end_lists.is_empty() && !range.is_empty();
+    if ends_in_trivia {
+        end_lists.extend(start_lists.first().cloned());
+    }
 
     // Both vectors of lists should have a common prefix, starting from the
     // program's statement list. As soon as the lists diverge we stop.
@@ -397,7 +404,14 @@ fn find_deepest_enclosing_logical_lines(node: RSyntaxNode, range: TextRange) -> 
     // ```
     let mut logical_lines: Vec<RSyntaxNode> = iter
         .map(|statement| statement.into_syntax())
-        .skip_while(|node| !node.text_range_with_trivia().contains(range.start()))
+        .skip_while(|node| {
+            if ends_in_trivia {
+                // Starting in a trailing comment doesn't select the preceding code.
+                node.text_trimmed_range().end() <= range.start()
+            } else {
+                !node.text_range_with_trivia().contains(range.start())
+            }
+        })
         .collect();
 
     let mut len = logical_lines
@@ -716,6 +730,37 @@ mod tests {
             .format_document_range(&doc, FileName::Random, range)
             .await;
         insta::assert_snapshot!(output);
+    }
+
+    #[tokio::test]
+    async fn test_format_range_ending_in_top_level_trivia() -> anyhow::Result<()> {
+        // #522: A selection can extend past the code into a comment or final newline.
+        let mut client = new_test_client().await;
+
+        for (marked, expected) in [
+            (
+                "<<f <- function(x) {\nx+1\n}\n>>",
+                "f <- function(x) {\n  x + 1\n}\n",
+            ),
+            ("<<1+1\r\n>>\r\n2+2", "1 + 1\r\n\r\n2+2"),
+            ("<<1+1\n# note>>\n2+2", "1 + 1\n# note\n2+2"),
+            ("1+1 <<# note\n2+2\n>>", "1+1 # note\n2 + 2\n"),
+        ] {
+            let (doc, range) = Document::doodle_and_range(marked);
+            let edits = client
+                .format_document_range_edits(&doc, FileName::Random, range)
+                .await
+                .unwrap();
+            assert_eq!(apply_edits_like_vs_code(&doc.contents, edits), expected);
+        }
+
+        let (doc, range) = Document::doodle_and_range("1+1 <<# note>>\n2+2");
+        let edits = client
+            .format_document_range_edits(&doc, FileName::Random, range)
+            .await;
+        assert!(edits.is_none());
+
+        Ok(())
     }
 
     #[tokio::test]
