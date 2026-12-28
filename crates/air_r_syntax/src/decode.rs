@@ -8,6 +8,15 @@ use biome_rowan::TokenText;
 use crate::REscapeKind;
 use crate::REscapes;
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum DecodeStrategy {
+    /// Quoted strings and backticked names, where a backslash starts an escape
+    WithEscapes,
+    /// Raw strings, where a backslash is just a backslash, and bare names, which
+    /// can't contain one
+    WithoutEscapes,
+}
+
 /// The bytes R stores for a string or name
 ///
 /// Usually UTF-8, but not always. `"\xff"` is legal R.
@@ -61,9 +70,9 @@ impl RDecodedBytes {
     }
 }
 
-pub(crate) fn decode_escaped(text: TokenText) -> RDecodedBytes {
+pub(crate) fn decode_with_escapes(text: TokenText) -> RDecodedBytes {
     if !text.contains('\\') {
-        return decode_verbatim(text);
+        return decode_without_escapes(text);
     }
 
     let mut bytes = Vec::with_capacity(text.len().into());
@@ -89,7 +98,7 @@ pub(crate) fn decode_escaped(text: TokenText) -> RDecodedBytes {
     RDecodedBytes::owned(bytes)
 }
 
-pub(crate) fn decode_verbatim(text: TokenText) -> RDecodedBytes {
+pub(crate) fn decode_without_escapes(text: TokenText) -> RDecodedBytes {
     if !text.contains('\r') {
         return RDecodedBytes::shared(text);
     }
@@ -124,7 +133,10 @@ mod tests {
     fn unchanged_text_shares_the_original_storage() {
         for text in ["", "α\nβ", "plain"] {
             let text = token(text);
-            for decoded in [decode_escaped(text.clone()), decode_verbatim(text.clone())] {
+            for decoded in [
+                decode_with_escapes(text.clone()),
+                decode_without_escapes(text.clone()),
+            ] {
                 assert_eq!(decoded.to_str(), Ok(text.text()));
                 assert_eq!(decoded.as_bytes().as_ptr(), text.as_ptr());
                 assert_eq!(decoded.into_text().unwrap().as_ptr(), text.as_ptr());
@@ -132,7 +144,7 @@ mod tests {
         }
 
         let text = token(r"\n\q");
-        let decoded = decode_verbatim(text.clone());
+        let decoded = decode_without_escapes(text.clone());
         assert_eq!(decoded.as_bytes(), text.as_bytes());
         assert_eq!(decoded.as_bytes().as_ptr(), text.as_ptr());
     }
@@ -140,21 +152,24 @@ mod tests {
     #[test]
     fn line_endings_become_lf() {
         for (text, expected) in [("α\rβ\r\n", "α\nβ\n"), ("\r\r\n", "\n\n")] {
-            for decoded in [decode_escaped(token(text)), decode_verbatim(token(text))] {
+            for decoded in [
+                decode_with_escapes(token(text)),
+                decode_without_escapes(token(text)),
+            ] {
                 assert_eq!(decoded.to_str(), Ok(expected), "{text:?}");
             }
         }
     }
 
     #[test]
-    fn verbatim_text_keeps_backslashes() {
+    fn text_without_escapes_keeps_backslashes() {
         for (text, expected) in [
             ("\\\r\n", "\\\n"),
             ("\\r\r\n", "\\r\n"),
             ("\\r\\n\r\n\\q", "\\r\\n\n\\q"),
         ] {
             assert_eq!(
-                decode_verbatim(token(text)).to_str(),
+                decode_without_escapes(token(text)).to_str(),
                 Ok(expected),
                 "{text:?}"
             );
@@ -162,7 +177,7 @@ mod tests {
     }
 
     #[test]
-    fn escaped_text() {
+    fn text_with_escapes() {
         for (text, expected) in [
             (r"^\\.Rbuildignore$", r"^\.Rbuildignore$"),
             (r"é\`𝄞\ \tα", "é`𝄞 \tα"),
@@ -182,7 +197,7 @@ mod tests {
             (r"π\u{d834}\U0000dd1Etail\n", "π𝄞tail\n"),
             ("\\uD834\\uDD1E\r\ntail", "𝄞\ntail"),
         ] {
-            let decoded = decode_escaped(token(text));
+            let decoded = decode_with_escapes(token(text));
             assert_eq!(decoded.to_str(), Ok(expected), "{text:?}");
             assert_eq!(decoded.as_bytes(), expected.as_bytes(), "{text:?}");
             assert_eq!(decoded.into_text().unwrap().text(), expected, "{text:?}");
@@ -191,7 +206,7 @@ mod tests {
 
     #[test]
     fn arbitrary_bytes_survive_decoding() {
-        let decoded = decode_escaped(token(r"a\xe9\377z"));
+        let decoded = decode_with_escapes(token(r"a\xe9\377z"));
         assert_eq!(decoded.as_bytes(), b"a\xe9\xffz");
         assert_eq!(decoded.to_str().unwrap_err().valid_up_to(), 1);
         assert_eq!(decoded.into_text().unwrap_err().valid_up_to(), 1);
@@ -200,6 +215,6 @@ mod tests {
     #[test]
     #[should_panic(expected = "Lexer should reject invalid escapes")]
     fn invalid_escapes_panic() {
-        decode_escaped(token(r"\q"));
+        decode_with_escapes(token(r"\q"));
     }
 }

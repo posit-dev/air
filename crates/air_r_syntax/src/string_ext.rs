@@ -4,7 +4,7 @@ use crate::RSyntaxKind::R_DOUBLE_QUOTED_STRING_LITERAL;
 use crate::RSyntaxKind::R_RAW_STRING_LITERAL;
 use crate::RSyntaxKind::R_SINGLE_QUOTED_STRING_LITERAL;
 use crate::RSyntaxToken;
-use crate::inner_text::RInnerTextKind;
+use crate::decode::DecodeStrategy;
 use biome_rowan::SyntaxResult;
 use biome_rowan::TextRange;
 use biome_rowan::TextSize;
@@ -15,10 +15,10 @@ impl RStringValue {
     /// `"foo"` and `r"---(foo)---"` both give `foo`
     pub fn inner_text(&self) -> SyntaxResult<RInnerText> {
         let token = self.value()?;
-        let (range, kind) = inner_string_range(&token);
+        let (range, decode_strategy) = inner_string_range(&token);
         Ok(RInnerText::new(
             token.token_text_trimmed().slice(range),
-            kind,
+            decode_strategy,
         ))
     }
 }
@@ -30,12 +30,12 @@ impl RStringValue {
 /// String literals always carry both of their delimiters. Broken strings are
 /// returned from the lexer as `ERROR_TOKEN`s, making this safe on any string we
 /// see.
-fn inner_string_range(token: &RSyntaxToken) -> (TextRange, RInnerTextKind) {
+fn inner_string_range(token: &RSyntaxToken) -> (TextRange, DecodeStrategy) {
     let text = token.text_trimmed();
 
-    let (open, close, kind) = match token.kind() {
+    let (open, close, decode_strategy) = match token.kind() {
         R_SINGLE_QUOTED_STRING_LITERAL | R_DOUBLE_QUOTED_STRING_LITERAL => {
-            (1, 1, RInnerTextKind::Escaped)
+            (1, 1, DecodeStrategy::WithEscapes)
         }
         // `r`, the quote, the hyphens, and the bracket
         R_RAW_STRING_LITERAL => {
@@ -43,7 +43,7 @@ fn inner_string_range(token: &RSyntaxToken) -> (TextRange, RInnerTextKind) {
                 .iter()
                 .take_while(|byte| **byte == b'-')
                 .count();
-            (3 + hyphens, 2 + hyphens, RInnerTextKind::Verbatim)
+            (3 + hyphens, 2 + hyphens, DecodeStrategy::WithoutEscapes)
         }
         kind => unreachable!("`{kind:?}` is not a string"),
     };
@@ -53,7 +53,7 @@ fn inner_string_range(token: &RSyntaxToken) -> (TextRange, RInnerTextKind) {
         TextSize::from((text.len() - close) as u32),
     );
 
-    (range, kind)
+    (range, decode_strategy)
 }
 
 #[cfg(test)]

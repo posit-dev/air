@@ -4,7 +4,7 @@ use biome_rowan::TextSize;
 
 use crate::RIdentifier;
 use crate::RInnerText;
-use crate::inner_text::RInnerTextKind;
+use crate::decode::DecodeStrategy;
 
 impl RIdentifier {
     /// The name without its backticks, if it has any
@@ -14,12 +14,15 @@ impl RIdentifier {
         let text = self.name_token()?.token_text_trimmed();
 
         if !text.starts_with('`') {
-            return Ok(RInnerText::new(text, RInnerTextKind::Verbatim));
+            return Ok(RInnerText::new(text, DecodeStrategy::WithoutEscapes));
         }
 
         let tick = TextSize::from(1);
         let range = TextRange::new(tick, text.len() - tick);
-        Ok(RInnerText::new(text.slice(range), RInnerTextKind::Escaped))
+        Ok(RInnerText::new(
+            text.slice(range),
+            DecodeStrategy::WithEscapes,
+        ))
     }
 }
 

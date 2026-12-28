@@ -1,27 +1,23 @@
 use biome_rowan::TokenText;
 
 use crate::RDecodedBytes;
-use crate::decode::decode_escaped;
-use crate::decode::decode_verbatim;
+use crate::decode::DecodeStrategy;
+use crate::decode::decode_with_escapes;
+use crate::decode::decode_without_escapes;
 
 /// The text between the delimiters of a string or name, as written in the source
 #[derive(Debug, Clone)]
 pub struct RInnerText {
     text: TokenText,
-    kind: RInnerTextKind,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub(crate) enum RInnerTextKind {
-    /// Quoted strings and backticked names, where a backslash starts an escape
-    Escaped,
-    /// Raw strings and bare names, where a backslash is just a backslash
-    Verbatim,
+    decode_strategy: DecodeStrategy,
 }
 
 impl RInnerText {
-    pub(crate) fn new(text: TokenText, kind: RInnerTextKind) -> Self {
-        Self { text, kind }
+    pub(crate) fn new(text: TokenText, decode_strategy: DecodeStrategy) -> Self {
+        Self {
+            text,
+            decode_strategy,
+        }
     }
 
     pub fn as_str(&self) -> &str {
@@ -35,9 +31,9 @@ impl RInnerText {
     /// If the text contains an invalid escape. The lexer never puts one in a
     /// string or name, so this only happens for a node built by hand.
     pub fn decode(self) -> RDecodedBytes {
-        match self.kind {
-            RInnerTextKind::Escaped => decode_escaped(self.text),
-            RInnerTextKind::Verbatim => decode_verbatim(self.text),
+        match self.decode_strategy {
+            DecodeStrategy::WithEscapes => decode_with_escapes(self.text),
+            DecodeStrategy::WithoutEscapes => decode_without_escapes(self.text),
         }
     }
 }
