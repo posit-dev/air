@@ -1218,6 +1218,245 @@ test.R:13:5 parse ━━━━━━━━━━━━━━━━━━━━�
     14 │
 ```
 
+## Namespace with an invalid string or identifier [error]
+
+The lexer already reports these, so the parser takes them as a bogus selector
+without reporting anything else.
+
+```r
+a::`\q`
+a::"\q"
+a:::`\q`
+a:::"\q"
+
+`\q`::b
+"\q"::b
+`\q`:::b
+"\q":::b
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RNamespaceExpression {
+                left: RIdentifier {
+                    name_token: IDENT@0..1 "a" [] [],
+                },
+                operator: COLON2@1..3 "::" [] [],
+                right: RBogusSelector {
+                    items: [
+                        ERROR_TOKEN@3..7 "`\\q`" [] [],
+                    ],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RNamespaceExpression {
+                left: RIdentifier {
+                    name_token: IDENT@7..9 "a" [Newline("\n")] [],
+                },
+                operator: COLON2@9..11 "::" [] [],
+                right: RBogusSelector {
+                    items: [
+                        ERROR_TOKEN@11..15 "\"\\q\"" [] [],
+                    ],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RNamespaceExpression {
+                left: RIdentifier {
+                    name_token: IDENT@15..17 "a" [Newline("\n")] [],
+                },
+                operator: COLON3@17..20 ":::" [] [],
+                right: RBogusSelector {
+                    items: [
+                        ERROR_TOKEN@20..24 "`\\q`" [] [],
+                    ],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RNamespaceExpression {
+                left: RIdentifier {
+                    name_token: IDENT@24..26 "a" [Newline("\n")] [],
+                },
+                operator: COLON3@26..29 ":::" [] [],
+                right: RBogusSelector {
+                    items: [
+                        ERROR_TOKEN@29..33 "\"\\q\"" [] [],
+                    ],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RNamespaceExpression {
+                left: RBogusSelector {
+                    items: [
+                        RBogusExpression {
+                            items: [
+                                ERROR_TOKEN@33..39 "`\\q`" [Newline("\n"), Newline("\n")] [],
+                            ],
+                        },
+                    ],
+                },
+                operator: COLON2@39..41 "::" [] [],
+                right: RIdentifier {
+                    name_token: IDENT@41..42 "b" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RNamespaceExpression {
+                left: RBogusSelector {
+                    items: [
+                        RBogusExpression {
+                            items: [
+                                ERROR_TOKEN@42..47 "\"\\q\"" [Newline("\n")] [],
+                            ],
+                        },
+                    ],
+                },
+                operator: COLON2@47..49 "::" [] [],
+                right: RIdentifier {
+                    name_token: IDENT@49..50 "b" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RNamespaceExpression {
+                left: RBogusSelector {
+                    items: [
+                        RBogusExpression {
+                            items: [
+                                ERROR_TOKEN@50..55 "`\\q`" [Newline("\n")] [],
+                            ],
+                        },
+                    ],
+                },
+                operator: COLON3@55..58 ":::" [] [],
+                right: RIdentifier {
+                    name_token: IDENT@58..59 "b" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RNamespaceExpression {
+                left: RBogusSelector {
+                    items: [
+                        RBogusExpression {
+                            items: [
+                                ERROR_TOKEN@59..64 "\"\\q\"" [Newline("\n")] [],
+                            ],
+                        },
+                    ],
+                },
+                operator: COLON3@64..67 ":::" [] [],
+                right: RIdentifier {
+                    name_token: IDENT@67..68 "b" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@68..69 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+  > 1 │ a::`\q`
+      │     ^^
+    2 │ a::"\q"
+    3 │ a:::`\q`
+
+test.R:2:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+    1 │ a::`\q`
+  > 2 │ a::"\q"
+      │     ^^
+    3 │ a:::`\q`
+    4 │ a:::"\q"
+
+test.R:3:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+    1 │ a::`\q`
+    2 │ a::"\q"
+  > 3 │ a:::`\q`
+      │      ^^
+    4 │ a:::"\q"
+    5 │
+
+test.R:4:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+    2 │ a::"\q"
+    3 │ a:::`\q`
+  > 4 │ a:::"\q"
+      │      ^^
+    5 │
+    6 │ `\q`::b
+
+test.R:6:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+    4 │ a:::"\q"
+    5 │
+  > 6 │ `\q`::b
+      │  ^^
+    7 │ "\q"::b
+    8 │ `\q`:::b
+
+test.R:7:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+    6 │ `\q`::b
+  > 7 │ "\q"::b
+      │  ^^
+    8 │ `\q`:::b
+    9 │ "\q":::b
+
+test.R:8:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+     6 │ `\q`::b
+     7 │ "\q"::b
+   > 8 │ `\q`:::b
+       │  ^^
+     9 │ "\q":::b
+    10 │
+
+test.R:9:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+     7 │ "\q"::b
+     8 │ `\q`:::b
+   > 9 │ "\q":::b
+       │  ^^
+    10 │
+```
+
 ## Chained `::` [error]
 
 ```r

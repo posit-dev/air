@@ -2,7 +2,9 @@ use crate::parser::RParser;
 use crate::syntax::literal::parse_literal_expression;
 use air_r_syntax::RSyntaxKind::DOTDOTI;
 use air_r_syntax::RSyntaxKind::DOTS;
+use air_r_syntax::RSyntaxKind::ERROR_TOKEN;
 use air_r_syntax::RSyntaxKind::IDENT;
+use air_r_syntax::RSyntaxKind::R_BOGUS_SELECTOR;
 use air_r_syntax::RSyntaxKind::R_DOT_DOT_I;
 use air_r_syntax::RSyntaxKind::R_DOTS;
 use air_r_syntax::RSyntaxKind::R_DOUBLE_QUOTED_STRING_LITERAL;
@@ -27,6 +29,7 @@ pub(crate) fn parse_selector(p: &mut RParser) -> ParsedSyntax {
         kind @ (R_SINGLE_QUOTED_STRING_LITERAL
         | R_DOUBLE_QUOTED_STRING_LITERAL
         | R_RAW_STRING_LITERAL) => Present(parse_literal_expression(p, kind, R_STRING_VALUE)),
+        ERROR_TOKEN => Present(parse_literal_expression(p, ERROR_TOKEN, R_BOGUS_SELECTOR)),
         _ => Absent,
     }
 }

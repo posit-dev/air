@@ -805,6 +805,180 @@ test.R:4:10 parse ━━━━━━━━━━━━━━━━━━━━�
     5 │
 ```
 
+## A parameter with an invalid escape [error]
+
+The lexer already reports these, so the parser takes them as a bogus parameter
+name without reporting anything else.
+
+```r
+function(`\q`) x
+function(`\q` = 1) x
+function(a, `\q`, b) x
+function("\q") x
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RFunctionDefinition {
+                name: FUNCTION_KW@0..8 "function" [] [],
+                parameters: RParameters {
+                    l_paren_token: L_PAREN@8..9 "(" [] [],
+                    items: RParameterList [
+                        RParameter {
+                            name: RBogusParameterName {
+                                items: [
+                                    ERROR_TOKEN@9..13 "`\\q`" [] [],
+                                ],
+                            },
+                            default: missing (optional),
+                        },
+                    ],
+                    r_paren_token: R_PAREN@13..15 ")" [] [Whitespace(" ")],
+                },
+                body: RIdentifier {
+                    name_token: IDENT@15..16 "x" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RFunctionDefinition {
+                name: FUNCTION_KW@16..25 "function" [Newline("\n")] [],
+                parameters: RParameters {
+                    l_paren_token: L_PAREN@25..26 "(" [] [],
+                    items: RParameterList [
+                        RParameter {
+                            name: RBogusParameterName {
+                                items: [
+                                    ERROR_TOKEN@26..31 "`\\q`" [] [Whitespace(" ")],
+                                ],
+                            },
+                            default: RParameterDefault {
+                                eq_token: EQUAL@31..33 "=" [] [Whitespace(" ")],
+                                value: RDoubleValue {
+                                    value_token: R_DOUBLE_LITERAL@33..34 "1" [] [],
+                                },
+                            },
+                        },
+                    ],
+                    r_paren_token: R_PAREN@34..36 ")" [] [Whitespace(" ")],
+                },
+                body: RIdentifier {
+                    name_token: IDENT@36..37 "x" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RFunctionDefinition {
+                name: FUNCTION_KW@37..46 "function" [Newline("\n")] [],
+                parameters: RParameters {
+                    l_paren_token: L_PAREN@46..47 "(" [] [],
+                    items: RParameterList [
+                        RParameter {
+                            name: RIdentifier {
+                                name_token: IDENT@47..48 "a" [] [],
+                            },
+                            default: missing (optional),
+                        },
+                        COMMA@48..50 "," [] [Whitespace(" ")],
+                        RParameter {
+                            name: RBogusParameterName {
+                                items: [
+                                    ERROR_TOKEN@50..54 "`\\q`" [] [],
+                                ],
+                            },
+                            default: missing (optional),
+                        },
+                        COMMA@54..56 "," [] [Whitespace(" ")],
+                        RParameter {
+                            name: RIdentifier {
+                                name_token: IDENT@56..57 "b" [] [],
+                            },
+                            default: missing (optional),
+                        },
+                    ],
+                    r_paren_token: R_PAREN@57..59 ")" [] [Whitespace(" ")],
+                },
+                body: RIdentifier {
+                    name_token: IDENT@59..60 "x" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RFunctionDefinition {
+                name: FUNCTION_KW@60..69 "function" [Newline("\n")] [],
+                parameters: RParameters {
+                    l_paren_token: L_PAREN@69..70 "(" [] [],
+                    items: RParameterList [
+                        RParameter {
+                            name: RBogusParameterName {
+                                items: [
+                                    ERROR_TOKEN@70..74 "\"\\q\"" [] [],
+                                ],
+                            },
+                            default: missing (optional),
+                        },
+                    ],
+                    r_paren_token: R_PAREN@74..76 ")" [] [Whitespace(" ")],
+                },
+                body: RIdentifier {
+                    name_token: IDENT@76..77 "x" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@77..78 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:11 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+  > 1 │ function(`\q`) x
+      │           ^^
+    2 │ function(`\q` = 1) x
+    3 │ function(a, `\q`, b) x
+
+test.R:2:11 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+    1 │ function(`\q`) x
+  > 2 │ function(`\q` = 1) x
+      │           ^^
+    3 │ function(a, `\q`, b) x
+    4 │ function("\q") x
+
+test.R:3:14 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+    1 │ function(`\q`) x
+    2 │ function(`\q` = 1) x
+  > 3 │ function(a, `\q`, b) x
+      │              ^^
+    4 │ function("\q") x
+    5 │
+
+test.R:4:11 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+    2 │ function(`\q` = 1) x
+    3 │ function(a, `\q`, b) x
+  > 4 │ function("\q") x
+      │           ^^
+    5 │
+```
+
 ## A missing comma between parameters [error]
 
 A name is a single token, so the token after one may well be another parameter.

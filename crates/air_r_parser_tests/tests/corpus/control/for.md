@@ -56,6 +56,16 @@ for (..1 in 1:2) print(get("..1"))
 for (1 in x) y
 ```
 
+## A `for` variable with an invalid escape [error]
+
+The lexer already reports these, so the parser takes them as a bogus variable
+without reporting anything else.
+
+```r
+for (`\q` in x) y
+for ("\q" in x) y
+```
+
 ## A `for` with no variable [error]
 
 ```r

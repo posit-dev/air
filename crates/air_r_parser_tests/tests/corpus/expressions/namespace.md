@@ -102,6 +102,23 @@ a:::(b)
 a:::{ b }
 ```
 
+## Namespace with an invalid string or identifier [error]
+
+The lexer already reports these, so the parser takes them as a bogus selector
+without reporting anything else.
+
+```r
+a::`\q`
+a::"\q"
+a:::`\q`
+a:::"\q"
+
+`\q`::b
+"\q"::b
+`\q`:::b
+"\q":::b
+```
+
 ## Chained `::` [error]
 
 ```r

@@ -126,6 +126,31 @@ a@(b)
 a@{ b }
 ```
 
+## Extract with an invalid string or identifier RHS [error]
+
+The lexer already reports these, so the parser takes them as a bogus selector
+without reporting anything else.
+
+```r
+a$`\q`
+a$"\q"
+a@`\q`
+a@"\q"
+
+a$"\xg"
+a$"\0"
+a$"\uD834"
+a$"\u{41"
+a$"\x41\u0041"
+a$`\u0041`
+```
+
+## Extract with an unclosed string RHS [error]
+
+```r
+a$"b
+```
+
 ## Dollar tolerates a newline
 
 ```r
