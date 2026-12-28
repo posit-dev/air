@@ -115,7 +115,7 @@ impl<'a> REscapes<'a> {
         // Octal is special because we don't want to `bump()` past
         // the first character. It's part of the octal value!
         if let Some(octal) = self.read_octal() {
-            return octal;
+            return octal.map(REscapeKind::Byte);
         }
 
         let Some(ch) = self.bump() else {
@@ -124,7 +124,7 @@ impl<'a> REscapes<'a> {
 
         match ch {
             // Hex
-            'x' => self.read_hex(),
+            'x' => self.read_hex().map(REscapeKind::Byte),
 
             // Unicode
             'u' => self.read_unicode(4).map(REscapeKind::Unicode),
@@ -193,20 +193,20 @@ impl<'a> REscapes<'a> {
         if any_digits { Some(value) } else { None }
     }
 
-    fn read_octal(&mut self) -> Option<Result<REscapeKind, REscapeErrorKind>> {
+    fn read_octal(&mut self) -> Option<Result<u8, REscapeErrorKind>> {
         match self.read_digits(8, 3) {
             None => None,
             Some(0) => Some(Err(REscapeErrorKind::Nul)),
-            Some(value @ 1..=255) => Some(Ok(REscapeKind::Byte(value as u8))),
+            Some(value @ 1..=255) => Some(Ok(value as u8)),
             Some(_) => Some(Err(REscapeErrorKind::OctalOutOfRange)),
         }
     }
 
-    fn read_hex(&mut self) -> Result<REscapeKind, REscapeErrorKind> {
+    fn read_hex(&mut self) -> Result<u8, REscapeErrorKind> {
         match self.read_digits(16, 2) {
             None => Err(REscapeErrorKind::MissingHexDigits),
             Some(0) => Err(REscapeErrorKind::Nul),
-            Some(value) => Ok(REscapeKind::Byte(value as u8)),
+            Some(value) => Ok(value as u8),
         }
     }
 
