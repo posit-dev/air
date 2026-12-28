@@ -1,50 +1,59 @@
+use crate::RInnerText;
 use crate::RStringValue;
 use crate::RSyntaxKind::R_DOUBLE_QUOTED_STRING_LITERAL;
 use crate::RSyntaxKind::R_RAW_STRING_LITERAL;
 use crate::RSyntaxKind::R_SINGLE_QUOTED_STRING_LITERAL;
 use crate::RSyntaxToken;
+use crate::inner_text::RInnerTextKind;
 use biome_rowan::SyntaxResult;
 use biome_rowan::TextRange;
 use biome_rowan::TextSize;
-use biome_rowan::TokenText;
 
 impl RStringValue {
     /// The text between the delimiters
     ///
     /// `"foo"` and `r"---(foo)---"` both give `foo`
-    pub fn inner_string_text(&self) -> SyntaxResult<TokenText> {
+    pub fn inner_text(&self) -> SyntaxResult<RInnerText> {
         let token = self.value()?;
-        Ok(token.token_text_trimmed().slice(inner_string_range(&token)))
+        let (range, kind) = inner_string_range(&token);
+        Ok(RInnerText::new(
+            token.token_text_trimmed().slice(range),
+            kind,
+        ))
     }
 }
 
-/// Range of the inner text
+/// Range of the inner text, and whether it can contain escapes
 ///
 /// # Safety
 ///
 /// String literals always carry both of their delimiters. Broken strings are
 /// returned from the lexer as `ERROR_TOKEN`s, making this safe on any string we
 /// see.
-fn inner_string_range(token: &RSyntaxToken) -> TextRange {
+fn inner_string_range(token: &RSyntaxToken) -> (TextRange, RInnerTextKind) {
     let text = token.text_trimmed();
 
-    let (open, close) = match token.kind() {
-        R_SINGLE_QUOTED_STRING_LITERAL | R_DOUBLE_QUOTED_STRING_LITERAL => (1, 1),
+    let (open, close, kind) = match token.kind() {
+        R_SINGLE_QUOTED_STRING_LITERAL | R_DOUBLE_QUOTED_STRING_LITERAL => {
+            (1, 1, RInnerTextKind::Escaped)
+        }
         // `r`, the quote, the hyphens, and the bracket
         R_RAW_STRING_LITERAL => {
             let hyphens = text.as_bytes()[2..]
                 .iter()
                 .take_while(|byte| **byte == b'-')
                 .count();
-            (3 + hyphens, 2 + hyphens)
+            (3 + hyphens, 2 + hyphens, RInnerTextKind::Verbatim)
         }
         kind => unreachable!("`{kind:?}` is not a string"),
     };
 
-    TextRange::new(
+    let range = TextRange::new(
         TextSize::from(open as u32),
         TextSize::from((text.len() - close) as u32),
-    )
+    );
+
+    (range, kind)
 }
 
 #[cfg(test)]
@@ -70,8 +79,8 @@ mod tests {
     fn assert_inner(kind: RSyntaxKind, text: &str, expected: &str, range: TextRange) {
         let value = string_value(kind, text, 0);
 
-        assert_eq!(value.inner_string_text().unwrap().text(), expected);
-        assert_eq!(inner_string_range(&value.value().unwrap()), range);
+        assert_eq!(value.inner_text().unwrap().as_str(), expected);
+        assert_eq!(inner_string_range(&value.value().unwrap()).0, range);
         assert_eq!(&text[range], expected);
     }
 
@@ -140,6 +149,19 @@ mod tests {
         );
     }
 
+    #[test]
+    fn only_quoted_strings_decode_escapes() {
+        for (kind, text, expected) in [
+            (R_DOUBLE_QUOTED_STRING_LITERAL, r#""\n""#, "\n"),
+            (R_SINGLE_QUOTED_STRING_LITERAL, r"'\n'", "\n"),
+            (R_RAW_STRING_LITERAL, r#"r"---(\n)---""#, r"\n"),
+        ] {
+            let inner = string_value(kind, text, 0).inner_text().unwrap();
+            assert_eq!(inner.as_str(), r"\n");
+            assert_eq!(inner.decode().to_str(), Ok(expected));
+        }
+    }
+
     /// The range is off the trimmed token, so leading trivia does not shift it
     #[test]
     fn trivia_is_not_content() {
@@ -147,7 +169,7 @@ mod tests {
         let token = value.value().unwrap();
 
         assert_eq!(token.text_trimmed(), "\"foo\"");
-        assert_eq!(value.inner_string_text().unwrap().text(), "foo");
-        assert_eq!(inner_string_range(&token), range(1, 4));
+        assert_eq!(value.inner_text().unwrap().as_str(), "foo");
+        assert_eq!(inner_string_range(&token).0, range(1, 4));
     }
 }

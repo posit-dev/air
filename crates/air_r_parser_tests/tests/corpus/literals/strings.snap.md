@@ -123,7 +123,6 @@ RRoot {
 "\t"
 "\r"
 
-"\0"
 "\1"
 "\7"
 "\12"
@@ -163,6 +162,8 @@ RRoot {
 "\U0000001"
 "\U00000001"
 "\U000000011"
+
+"\uD834\uDD1E"
 
 "foo\"bar"
 "foo\ "
@@ -208,247 +209,826 @@ RRoot {
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@24..30 "\"\\0\"" [Newline("\n"), Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@24..30 "\"\\1\"" [Newline("\n"), Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@30..35 "\"\\1\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@30..35 "\"\\7\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@35..40 "\"\\7\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@35..41 "\"\\12\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@40..46 "\"\\12\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@41..48 "\"\\123\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@46..53 "\"\\123\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@48..56 "\"\\1234\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@53..61 "\"\\1234\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@56..63 "\"\\x1\"" [Newline("\n"), Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@61..68 "\"\\x1\"" [Newline("\n"), Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@63..70 "\"\\x01\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@68..75 "\"\\x01\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@70..78 "\"\\x012\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@75..83 "\"\\x012\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@78..85 "\"\\u1\"" [Newline("\n"), Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@83..90 "\"\\u1\"" [Newline("\n"), Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@85..92 "\"\\u01\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@90..97 "\"\\u01\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@92..100 "\"\\u001\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@97..105 "\"\\u001\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@100..109 "\"\\u0001\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@105..114 "\"\\u0001\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@109..119 "\"\\u00011\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@114..124 "\"\\u00011\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@119..128 "\"\\u{1}\"" [Newline("\n"), Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@124..133 "\"\\u{1}\"" [Newline("\n"), Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@128..137 "\"\\u{01}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@133..142 "\"\\u{01}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@137..147 "\"\\u{001}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@142..152 "\"\\u{001}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@147..158 "\"\\u{0001}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@152..163 "\"\\u{0001}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@158..167 "\"\\U{1}\"" [Newline("\n"), Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@163..172 "\"\\U{1}\"" [Newline("\n"), Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@167..176 "\"\\U{01}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@172..181 "\"\\U{01}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@176..186 "\"\\U{001}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@181..191 "\"\\U{001}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@186..197 "\"\\U{0001}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@191..202 "\"\\U{0001}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@197..209 "\"\\U{00001}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@202..214 "\"\\U{00001}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@209..222 "\"\\U{000001}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@214..227 "\"\\U{000001}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@222..236 "\"\\U{0000001}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@227..241 "\"\\U{0000001}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@236..251 "\"\\U{00000001}\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@241..256 "\"\\U{00000001}\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@251..258 "\"\\U1\"" [Newline("\n"), Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@256..263 "\"\\U1\"" [Newline("\n"), Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@258..265 "\"\\U01\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@263..270 "\"\\U01\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@265..273 "\"\\U001\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@270..278 "\"\\U001\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@273..282 "\"\\U0001\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@278..287 "\"\\U0001\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@282..292 "\"\\U00001\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@287..297 "\"\\U00001\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@292..303 "\"\\U000001\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@297..308 "\"\\U000001\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@303..315 "\"\\U0000001\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@308..320 "\"\\U0000001\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@315..328 "\"\\U00000001\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@320..333 "\"\\U00000001\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@328..342 "\"\\U000000011\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@333..347 "\"\\U000000011\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@342..358 "\"\\uD834\\uDD1E\"" [Newline("\n"), Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@347..359 "\"foo\\\"bar\"" [Newline("\n"), Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@358..370 "\"foo\\\"bar\"" [Newline("\n"), Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@359..367 "\"foo\\ \"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@370..378 "\"foo\\ \"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@367..375 "\"foo\\\n\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@378..386 "\"foo\\\n\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_DOUBLE_QUOTED_STRING_LITERAL@375..380 "\"\\\"\"" [Newline("\n")] [],
+                value: R_DOUBLE_QUOTED_STRING_LITERAL@386..391 "\"\\\"\"" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
         RExpressionStatement {
             expression: RStringValue {
-                value: R_SINGLE_QUOTED_STRING_LITERAL@380..385 "'\\''" [Newline("\n")] [],
+                value: R_SINGLE_QUOTED_STRING_LITERAL@391..396 "'\\''" [Newline("\n")] [],
             },
             semicolon_token: missing (optional),
         },
     ],
-    eof_token: EOF@385..386 "" [Newline("\n")] [],
+    eof_token: EOF@396..397 "" [Newline("\n")] [],
 }
+```
+
+## Unrecognized escape [error]
+
+```r
+"\q"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..4 "\"\\q\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@4..5 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+  > 1 │ "\q"
+      │  ^^
+    2 │
+```
+
+```r
+'\8'
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..4 "'\\8'" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@4..5 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+  > 1 │ '\8'
+      │  ^^
+    2 │
+```
+
+## Nul escape [error]
+
+```r
+"\0"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..4 "\"\\0\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@4..5 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nul characters are not allowed.
+
+  > 1 │ "\0"
+      │  ^^
+    2 │
+```
+
+```r
+"\x0"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..5 "\"\\x0\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@5..6 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nul characters are not allowed.
+
+  > 1 │ "\x0"
+      │  ^^^
+    2 │
+```
+
+```r
+"\u0"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..5 "\"\\u0\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@5..6 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nul characters are not allowed.
+
+  > 1 │ "\u0"
+      │  ^^^
+    2 │
+```
+
+## Octal escape out of range [error]
+
+```r
+"\400"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..6 "\"\\400\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@6..7 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Octal escape exceeds `\377`.
+
+  > 1 │ "\400"
+      │  ^^^^
+    2 │
+```
+
+## Escape without hexadecimal digits [error]
+
+```r
+"\x"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..4 "\"\\x\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@4..5 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected hexadecimal digits in escape.
+
+  > 1 │ "\x"
+      │  ^^
+    2 │
+```
+
+```r
+"\u"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..4 "\"\\u\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@4..5 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected hexadecimal digits in escape.
+
+  > 1 │ "\u"
+      │  ^^
+    2 │
+```
+
+```r
+"\u{}"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..6 "\"\\u{}\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@6..7 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected hexadecimal digits in escape.
+
+  > 1 │ "\u{}"
+      │  ^^^^
+    2 │
+```
+
+## Unicode escape without a closing brace [error]
+
+```r
+"\u{41"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..7 "\"\\u{41\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@7..8 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a closing `}` in Unicode escape.
+
+  > 1 │ "\u{41"
+      │  ^^^^^
+    2 │
+```
+
+## Unicode escape out of range [error]
+
+```r
+"\U110000"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..10 "\"\\U110000\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@10..11 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unicode escape exceeds `U+10FFFF`.
+
+  > 1 │ "\U110000"
+      │  ^^^^^^^^
+    2 │
+```
+
+## Unpaired surrogate [error]
+
+R only warns about these.
+
+```r
+"\uD834"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..8 "\"\\uD834\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@8..9 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unpaired surrogate in Unicode escape.
+
+  > 1 │ "\uD834"
+      │  ^^^^^^
+    2 │
+```
+
+```r
+"\uDD1E\uD834"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..14 "\"\\uDD1E\\uD834\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@14..15 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unpaired surrogate in Unicode escape.
+
+  > 1 │ "\uDD1E\uD834"
+      │  ^^^^^^
+    2 │
+```
+
+## Mixed byte and Unicode escapes [error]
+
+```r
+"\u0041\x41"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..12 "\"\\u0041\\x41\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@12..13 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:8 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Can't mix byte and Unicode escapes in a string.
+
+  > 1 │ "\u0041\x41"
+      │        ^^^^
+    2 │
+
+  i Octal and `\x` escapes are bytes, but `\u` and `\U` escapes are Unicode.
+```
+
+## Only the first invalid escape is reported [error]
+
+```r
+"\q \w"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..7 "\"\\q \\w\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@7..8 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+  > 1 │ "\q \w"
+      │  ^^
+    2 │
+```
+
+## Code after an invalid escape still parses [error]
+
+```r
+x <- "\q\"a"
+y <- 1
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBinaryExpression {
+                left: RIdentifier {
+                    name_token: IDENT@0..2 "x" [] [Whitespace(" ")],
+                },
+                operator: ASSIGN@2..5 "<-" [] [Whitespace(" ")],
+                right: RBogusExpression {
+                    items: [
+                        ERROR_TOKEN@5..12 "\"\\q\\\"a\"" [] [],
+                    ],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBinaryExpression {
+                left: RIdentifier {
+                    name_token: IDENT@12..15 "y" [Newline("\n")] [Whitespace(" ")],
+                },
+                operator: ASSIGN@15..18 "<-" [] [Whitespace(" ")],
+                right: RDoubleValue {
+                    value_token: R_DOUBLE_LITERAL@18..19 "1" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@19..20 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+  > 1 │ x <- "\q\"a"
+      │       ^^
+    2 │ y <- 1
+    3 │
+```
+
+## Trailing backslash at the end of the file [error]
+
+```r
+"abc\
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..6 "\"abc\\\n" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@6..6 "" [] [],
+}
+```
+
+```diagnostics
+test.R:1:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unterminated string.
+
+  > 1 │ "abc\
+      │ ^
+    2 │
+
+  i Reached the end of the file looking for a closing delimiter.
+
+    1 │ "abc\
+  > 2 │
+      │
 ```
 
 ## Raw strings

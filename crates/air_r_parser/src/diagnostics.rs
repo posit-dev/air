@@ -1,6 +1,7 @@
 //! Constructors for every diagnostic the parser emits
 
 use crate::parser::RParser;
+use air_r_syntax::REscapeError;
 use air_r_syntax::RSyntaxKind;
 use air_r_syntax::T;
 use biome_parser::EOF_STR;
@@ -9,6 +10,7 @@ use biome_parser::diagnostic::ParseDiagnostic;
 use biome_parser::token_source::TokenSource;
 use biome_rowan::TextLen;
 use biome_rowan::TextRange;
+use biome_rowan::TextSize;
 use std::borrow::Cow;
 
 /// A backtick-quoted name that runs to the end of the file
@@ -51,6 +53,27 @@ pub(crate) fn unterminated_string(open: TextRange, eof: TextRange) -> ParseDiagn
     ParseDiagnostic::new("Unterminated string.", open).with_detail(
         eof,
         "Reached the end of the file looking for a closing delimiter.",
+    )
+}
+
+/// An escape R rejects, as in `"\q"`
+///
+/// `offset` is where the text holding the escape starts in the file
+pub(crate) fn invalid_escape(error: REscapeError, offset: TextSize) -> ParseDiagnostic {
+    ParseDiagnostic::new(format!("{error}."), error.range() + offset)
+}
+
+/// A string with both kinds of escapes, as in `"\u0041\x41"`
+pub(crate) fn mixed_byte_and_unicode_escapes(range: TextRange) -> ParseDiagnostic {
+    ParseDiagnostic::new("Can't mix byte and Unicode escapes in a string.", range)
+        .with_hint("Octal and `\\x` escapes are bytes, but `\\u` and `\\U` escapes are Unicode.")
+}
+
+/// A Unicode escape in a name, as in `` `\u0041` ``
+pub(crate) fn unicode_escape_in_backtick_identifier(range: TextRange) -> ParseDiagnostic {
+    ParseDiagnostic::new(
+        "Unicode escapes are not allowed in backtick-quoted names.",
+        range,
     )
 }
 

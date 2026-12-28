@@ -47,3 +47,14 @@ fn unterminated_runs_to_the_end_of_the_file() {
 fn a_trailing_escape_does_not_run_past_the_end() {
     assert_lex_err!("`a\\", ERROR_TOKEN: 3 => "Unterminated backtick-quoted name");
 }
+
+#[test]
+fn invalid_escapes_are_error_tokens() {
+    assert_lex_err!(r"`\q`", ERROR_TOKEN: 4 => "Unrecognized escape");
+}
+
+#[test]
+fn unicode_escapes_are_error_tokens() {
+    assert_lex_err!(r"`\u0041`", ERROR_TOKEN: 8 => "Unicode escapes are not allowed");
+    assert_lex_err!(r"`\x41\u0041`", ERROR_TOKEN: 12 => "Unicode escapes are not allowed");
+}
