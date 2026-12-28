@@ -71,8 +71,7 @@ pub(crate) fn invalid_escape(error: REscapeError, offset: TextSize) -> ParseDiag
 /// lexer is in charge of tracking which types have been seen so far for a given
 /// string.
 pub(crate) fn mixed_byte_and_unicode_escapes(range: TextRange) -> ParseDiagnostic {
-    ParseDiagnostic::new("Can't mix byte and Unicode escapes in a string.", range)
-        .with_hint("Octal and `\\x` escapes are bytes, but `\\u` and `\\U` escapes are Unicode.")
+    ParseDiagnostic::new("Can't mix byte and Unicode escapes in one string.", range)
 }
 
 /// A Unicode escape in a name, as in `` `\u0041` ``

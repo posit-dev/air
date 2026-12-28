@@ -897,13 +897,11 @@ RRoot {
 ```diagnostics
 test.R:1:8 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  × Can't mix byte and Unicode escapes in a string.
+  × Can't mix byte and Unicode escapes in one string.
 
   > 1 │ "\u0041\x41"
       │        ^^^^
     2 │
-
-  i Octal and `\x` escapes are bytes, but `\u` and `\U` escapes are Unicode.
 ```
 
 ## Only the first invalid escape is reported [error]
