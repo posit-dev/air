@@ -564,6 +564,7 @@ impl<'src> RLexer<'src> {
 
         let content_start = self.text_position();
 
+        // Advance through content
         loop {
             match self.current_byte() {
                 None => {
