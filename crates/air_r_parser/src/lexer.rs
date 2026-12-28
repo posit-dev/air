@@ -558,7 +558,10 @@ impl<'src> RLexer<'src> {
     fn consume_backtick_identifier(&mut self) -> RSyntaxKind {
         self.assert_byte(b'`');
         let open = TextRange::at(self.text_position(), TextSize::from(1));
+
+        // Advance past opening backtick
         self.advance(1);
+
         let start = self.text_position();
 
         loop {
