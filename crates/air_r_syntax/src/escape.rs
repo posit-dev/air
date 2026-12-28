@@ -5,32 +5,115 @@ use std::iter::FusedIterator;
 
 use biome_rowan::TextRange;
 
+/// An escape and what it stands for
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct REscape {
+    range: TextRange,
+    kind: REscapeKind,
+}
+
+impl REscape {
+    /// The range within the text, including the backslash
+    pub fn range(&self) -> TextRange {
+        self.range
+    }
+
+    pub fn kind(&self) -> REscapeKind {
+        self.kind
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum REscapeKind {
+    /// `\n`, `\\`, `\"`, or an escaped line break
+    Simple(u8),
+    /// `\xff` or `\377`
+    Byte(u8),
+    /// `\u00e9`, `\U1D11E`, or a surrogate pair like `\uD834\uDD1E`
+    Unicode(char),
+}
+
+/// An invalid escape
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct REscapeError {
+    range: TextRange,
+    kind: REscapeErrorKind,
+}
+
+impl REscapeError {
+    /// The range within the text, including the backslash
+    pub fn range(&self) -> TextRange {
+        self.range
+    }
+
+    pub fn kind(&self) -> REscapeErrorKind {
+        self.kind
+    }
+}
+
+impl Display for REscapeError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self.kind {
+            REscapeErrorKind::TrailingBackslash => "Trailing backslash",
+            REscapeErrorKind::Unrecognized => "Unrecognized escape",
+            REscapeErrorKind::Nul => "Nul characters are not allowed",
+            REscapeErrorKind::OctalOutOfRange => "Octal escape exceeds `\\377`",
+            REscapeErrorKind::MissingHexDigits => "Expected hexadecimal digits in escape",
+            REscapeErrorKind::MissingClosingBrace => "Expected a closing `}` in Unicode escape",
+            REscapeErrorKind::UnicodeOutOfRange => "Unicode escape exceeds `U+10FFFF`",
+            REscapeErrorKind::UnpairedSurrogate => "Unpaired surrogate in Unicode escape",
+        })
+    }
+}
+
+impl Error for REscapeError {}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum REscapeErrorKind {
+    TrailingBackslash,
+    Unrecognized,
+    Nul,
+    OctalOutOfRange,
+    MissingHexDigits,
+    MissingClosingBrace,
+    UnicodeOutOfRange,
+    UnpairedSurrogate,
+}
+
 /// The escapes in a quoted string or backticked name, ending after the first invalid one
 #[derive(Debug)]
 pub struct REscapes<'a> {
     text: &'a str,
-    position: usize,
+    location: usize,
 }
 
 impl<'a> REscapes<'a> {
     /// `text` is the text between the delimiters
     pub fn new(text: &'a str) -> Self {
-        Self { text, position: 0 }
+        Self { text, location: 0 }
     }
 
-    fn rest(&self) -> &'a str {
-        &self.text[self.position..]
+    fn location(&self) -> usize {
+        self.location
+    }
+
+    fn advance(&mut self, n: usize) {
+        self.location += n;
+    }
+
+    fn advance_to_end(&mut self) {
+        self.advance(self.text.len() - self.location());
     }
 
     fn bump(&mut self) -> Option<char> {
-        let ch = self.rest().chars().next()?;
-        self.position += ch.len_utf8();
+        let ch = self.text[self.location()..].chars().next()?;
+        self.advance(ch.len_utf8());
         Some(ch)
     }
 
     fn eat(&mut self, byte: u8) -> bool {
-        if self.rest().as_bytes().first() == Some(&byte) {
-            self.position += 1;
+        if self.text.as_bytes().get(self.location()) == Some(&byte) {
+            self.advance(1);
             true
         } else {
             false
@@ -40,12 +123,8 @@ impl<'a> REscapes<'a> {
     fn read_escape(&mut self) -> Result<REscapeKind, REscapeErrorKind> {
         // Octal is special because we don't want to `bump()` past
         // the first character. It's part of the octal value!
-        if let Some(value) = self.read_digits(8, 3) {
-            return match value {
-                0 => Err(REscapeErrorKind::Nul),
-                1..=255 => Ok(REscapeKind::Byte(value as u8)),
-                _ => Err(REscapeErrorKind::OctalOutOfRange),
-            };
+        if let Some(octal) = self.read_octal() {
+            return octal;
         }
 
         let Some(ch) = self.bump() else {
@@ -54,11 +133,15 @@ impl<'a> REscapes<'a> {
 
         match ch {
             // Hex
-            'x' => self.read_hex().map(REscapeKind::Byte),
+            'x' => self.read_hex(),
 
             // Unicode
-            'u' => self.read_unicode(4).map(REscapeKind::Unicode),
-            'U' => self.read_unicode(8).map(REscapeKind::Unicode),
+            'u' => self
+                .read_unicode(4)
+                .and_then(|value| self.decode_unicode(value)),
+            'U' => self
+                .read_unicode(8)
+                .and_then(|value| self.decode_unicode(value)),
 
             // Old escapes R supports
             'a' => Ok(REscapeKind::Simple(0x07)),
@@ -108,72 +191,102 @@ impl<'a> REscapes<'a> {
     }
 
     fn read_digits(&mut self, radix: u32, max_digits: usize) -> Option<u32> {
-        let mut value = None;
+        let mut any_digits = false;
+        let mut value = 0;
 
-        for ch in self.rest().chars().take(max_digits) {
+        for ch in self.text[self.location()..].chars().take(max_digits) {
             let Some(digit) = ch.to_digit(radix) else {
                 break;
             };
-            value = Some(value.unwrap_or(0) * radix + digit);
-            self.position += 1;
+            any_digits = true;
+            value = value * radix + digit;
+            self.advance(ch.len_utf8());
         }
 
-        value
+        if any_digits { Some(value) } else { None }
     }
 
-    fn read_hex(&mut self) -> Result<u8, REscapeErrorKind> {
+    fn read_octal(&mut self) -> Option<Result<REscapeKind, REscapeErrorKind>> {
+        match self.read_digits(8, 3) {
+            None => None,
+            Some(0) => Some(Err(REscapeErrorKind::Nul)),
+            Some(value @ 1..=255) => Some(Ok(REscapeKind::Byte(value as u8))),
+            Some(_) => Some(Err(REscapeErrorKind::OctalOutOfRange)),
+        }
+    }
+
+    fn read_hex(&mut self) -> Result<REscapeKind, REscapeErrorKind> {
         match self.read_digits(16, 2) {
             None => Err(REscapeErrorKind::MissingHexDigits),
             Some(0) => Err(REscapeErrorKind::Nul),
-            Some(value) => Ok(value as u8),
+            Some(value) => Ok(REscapeKind::Byte(value as u8)),
         }
     }
 
-    fn read_unicode(&mut self, max_digits: usize) -> Result<char, REscapeErrorKind> {
-        let value = self.read_code_point(max_digits)?;
-
-        if let Some(ch) = char::from_u32(value) {
-            return Ok(ch);
-        }
-
-        let end = self.position;
-
-        if let Some(low) = self.read_adjacent_code_point()
-            && let Some(ch) = join_surrogates(value, low)
-        {
-            return Ok(ch);
-        }
-
-        self.position = end;
-        Err(REscapeErrorKind::UnpairedSurrogate)
-    }
-
-    fn read_code_point(&mut self, max_digits: usize) -> Result<u32, REscapeErrorKind> {
-        const MAX_CODE_POINT: u32 = char::MAX as u32;
+    fn read_unicode(&mut self, max_digits: usize) -> Result<u32, REscapeErrorKind> {
+        const MAX_UNICODE_CODE_POINT: u32 = char::MAX as u32;
 
         let braced = self.eat(b'{');
         let digits = self.read_digits(16, max_digits);
-        let closed = !braced || self.eat(b'}');
+        let closing = if braced { self.bump() } else { None };
 
-        match digits {
-            None => Err(REscapeErrorKind::MissingHexDigits),
-            Some(_) if !closed => Err(REscapeErrorKind::MissingClosingBrace),
-            Some(0) => Err(REscapeErrorKind::Nul),
-            Some(value @ 1..=MAX_CODE_POINT) => Ok(value),
-            Some(_) => Err(REscapeErrorKind::UnicodeOutOfRange),
+        let value = digits.ok_or(REscapeErrorKind::MissingHexDigits)?;
+        if braced && closing != Some('}') {
+            return Err(REscapeErrorKind::MissingClosingBrace);
+        }
+
+        match value {
+            0 => Err(REscapeErrorKind::Nul),
+            1..=MAX_UNICODE_CODE_POINT => Ok(value),
+            _ => Err(REscapeErrorKind::UnicodeOutOfRange),
         }
     }
 
-    fn read_adjacent_code_point(&mut self) -> Option<u32> {
+    fn read_next_unicode(&mut self) -> Option<u32> {
         if !self.eat(b'\\') {
             return None;
         }
 
         match self.bump()? {
-            'u' => self.read_code_point(4).ok(),
-            'U' => self.read_code_point(8).ok(),
+            'u' => self.read_unicode(4).ok(),
+            'U' => self.read_unicode(8).ok(),
             _ => None,
         }
+    }
+
+    fn decode_unicode(&mut self, value: u32) -> Result<REscapeKind, REscapeErrorKind> {
+        const MIN_HIGH_SURROGATE: u32 = 0xd800;
+        const MAX_HIGH_SURROGATE: u32 = 0xdbff;
+        const MIN_LOW_SURROGATE: u32 = 0xdc00;
+        const MAX_LOW_SURROGATE: u32 = 0xdfff;
+        const MIN_SUPPLEMENTARY_CODE_POINT: u32 = 0x10000;
+        const SURROGATE_PAYLOAD_BITS: u32 = 10;
+
+        if let Some(ch) = char::from_u32(value) {
+            // Valid Unicode on its own
+            return Ok(REscapeKind::Unicode(ch));
+        }
+
+        let mut next = Self {
+            text: self.text,
+            location: self.location(),
+        };
+
+        // If we've encountered a high surrogate, pair it with the
+        // following low surrogate to form a Unicode scalar value.
+        if let high @ MIN_HIGH_SURROGATE..=MAX_HIGH_SURROGATE = value
+            && let Some(low @ MIN_LOW_SURROGATE..=MAX_LOW_SURROGATE) = next.read_next_unicode()
+        {
+            let scalar = MIN_SUPPLEMENTARY_CODE_POINT
+                + ((high - MIN_HIGH_SURROGATE) << SURROGATE_PAYLOAD_BITS)
+                + (low - MIN_LOW_SURROGATE);
+
+            self.location = next.location();
+
+            return Ok(REscapeKind::Unicode(char::from_u32(scalar).unwrap()));
+        }
+
+        Err(REscapeErrorKind::UnpairedSurrogate)
     }
 }
 
@@ -181,111 +294,38 @@ impl Iterator for REscapes<'_> {
     type Item = Result<REscape, REscapeError>;
 
     fn next(&mut self) -> Option<Self::Item> {
-        let Some(offset) = self.rest().find('\\') else {
-            self.position = self.text.len();
+        // Find next `\`, or we are done!
+        let Some(offset) = self.text[self.location()..].find('\\') else {
+            self.advance_to_end();
             return None;
         };
 
-        let start = self.position + offset;
-        self.position = start + 1;
+        // Move forward to `\` so we can grab its location
+        self.advance(offset);
+        let start = self.location();
 
+        // Advance to the start of the escape text
+        self.advance(1);
+
+        // Okay, read it!
         let escape = self.read_escape();
 
-        let range = TextRange::try_from((start, self.position))
+        // Record range of full escape including `\`
+        // (or as much as we read if there is an error)
+        let range = TextRange::try_from((start, self.location()))
             .expect("Escape byte offsets must fit in a u32");
 
         match escape {
-            Ok(kind) => Some(Ok(REscape { kind, range })),
+            Ok(kind) => Some(Ok(REscape { range, kind })),
             Err(kind) => {
-                self.position = self.text.len();
-                Some(Err(REscapeError { kind, range }))
+                self.advance_to_end();
+                Some(Err(REscapeError { range, kind }))
             }
         }
     }
 }
 
 impl FusedIterator for REscapes<'_> {}
-
-fn join_surrogates(high: u32, low: u32) -> Option<char> {
-    let high = u16::try_from(high).ok()?;
-    let low = u16::try_from(low).ok()?;
-    char::decode_utf16([high, low]).next()?.ok()
-}
-
-/// An escape and what it stands for
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct REscape {
-    kind: REscapeKind,
-    range: TextRange,
-}
-
-impl REscape {
-    pub fn kind(&self) -> REscapeKind {
-        self.kind
-    }
-
-    /// The range within the text, including the backslash
-    pub fn range(&self) -> TextRange {
-        self.range
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum REscapeKind {
-    /// `\n`, `\\`, `\"`, or an escaped line break
-    Simple(u8),
-    /// `\xff` or `\377`
-    Byte(u8),
-    /// `\u00e9`, `\U1D11E`, or a surrogate pair like `\uD834\uDD1E`
-    Unicode(char),
-}
-
-/// An invalid escape
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct REscapeError {
-    kind: REscapeErrorKind,
-    range: TextRange,
-}
-
-impl REscapeError {
-    pub fn kind(&self) -> REscapeErrorKind {
-        self.kind
-    }
-
-    /// The range within the text, including the backslash
-    pub fn range(&self) -> TextRange {
-        self.range
-    }
-}
-
-impl Display for REscapeError {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self.kind {
-            REscapeErrorKind::TrailingBackslash => "Trailing backslash",
-            REscapeErrorKind::Unrecognized => "Unrecognized escape",
-            REscapeErrorKind::Nul => "Nul characters are not allowed",
-            REscapeErrorKind::OctalOutOfRange => "Octal escape exceeds `\\377`",
-            REscapeErrorKind::MissingHexDigits => "Expected hexadecimal digits in escape",
-            REscapeErrorKind::MissingClosingBrace => "Expected a closing `}` in Unicode escape",
-            REscapeErrorKind::UnicodeOutOfRange => "Unicode escape exceeds `U+10FFFF`",
-            REscapeErrorKind::UnpairedSurrogate => "Unpaired surrogate in Unicode escape",
-        })
-    }
-}
-
-impl Error for REscapeError {}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum REscapeErrorKind {
-    TrailingBackslash,
-    Unrecognized,
-    Nul,
-    OctalOutOfRange,
-    MissingHexDigits,
-    MissingClosingBrace,
-    UnicodeOutOfRange,
-    UnpairedSurrogate,
-}
 
 #[cfg(test)]
 mod tests {
@@ -430,12 +470,12 @@ mod tests {
             (r"\Ug", MissingHexDigits, range(0, 2)),
             (r"\u{", MissingHexDigits, range(0, 3)),
             (r"\U{}", MissingHexDigits, range(0, 4)),
-            (r"\u{é}", MissingHexDigits, range(0, 3)),
+            (r"\u{é}", MissingHexDigits, range(0, 5)),
             (r"\u{1", MissingClosingBrace, range(0, 4)),
-            (r"\u{12Z}tail", MissingClosingBrace, range(0, 5)),
-            (r"\U{0é}", MissingClosingBrace, range(0, 4)),
-            (r"\u{12345}", MissingClosingBrace, range(0, 7)),
-            (r"\U{000000001}", MissingClosingBrace, range(0, 11)),
+            (r"\u{12Z}tail", MissingClosingBrace, range(0, 6)),
+            (r"\U{0é}", MissingClosingBrace, range(0, 6)),
+            (r"\u{12345}", MissingClosingBrace, range(0, 8)),
+            (r"\U{000000001}", MissingClosingBrace, range(0, 12)),
             (r"\U00110000", UnicodeOutOfRange, range(0, 10)),
             (r"\U{FFFFFFFF}", UnicodeOutOfRange, range(0, 12)),
         ] {
