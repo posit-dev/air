@@ -10,10 +10,11 @@ use crate::REscapes;
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum DecodeStrategy {
-    /// Quoted strings and backticked names, where a backslash starts an escape
+    /// Quoted strings and backticked identifiers, where a backslash starts an
+    /// escape
     WithEscapes,
-    /// Raw strings, where a backslash is just a backslash, and bare names, which
-    /// can't contain one
+    /// Raw strings, where a backslash is just a backslash, and bare identifiers,
+    /// which can't contain one
     WithoutEscapes,
 }
 
