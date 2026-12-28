@@ -811,9 +811,13 @@ impl<'src> RLexer<'src> {
 
     fn consume_quoted_string(&mut self, delimiter: RStringDelimiter) -> RSyntaxKind {
         let open = TextRange::at(self.text_position(), TextSize::from(1));
-        self.advance(1);
-        let start = self.text_position();
 
+        // Advance past opening quote
+        self.advance(1);
+
+        let content_start = self.text_position();
+
+        // Advance through content
         loop {
             match self.current_byte() {
                 None => {
@@ -832,9 +836,13 @@ impl<'src> RLexer<'src> {
             }
         }
 
-        let content = TextRange::new(start, self.text_position());
+        let content_end = self.text_position();
+        let content = TextRange::new(content_start, content_end);
+
+        // Advance past closing quote
         self.advance(1);
 
+        // Now that we have the content range, validate any escapes
         let mut saw_byte = false;
         let mut saw_unicode = false;
 
@@ -842,7 +850,7 @@ impl<'src> RLexer<'src> {
             let escape = match escape {
                 Ok(escape) => escape,
                 Err(error) => {
-                    self.push_diagnostic(invalid_escape(error, start));
+                    self.push_diagnostic(invalid_escape(error, content_start));
                     return ERROR_TOKEN;
                 }
             };
@@ -854,7 +862,9 @@ impl<'src> RLexer<'src> {
             }
 
             if saw_byte && saw_unicode {
-                self.push_diagnostic(mixed_byte_and_unicode_escapes(escape.range() + start));
+                self.push_diagnostic(mixed_byte_and_unicode_escapes(
+                    escape.range() + content_start,
+                ));
                 return ERROR_TOKEN;
             }
         }
