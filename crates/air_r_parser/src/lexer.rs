@@ -562,7 +562,7 @@ impl<'src> RLexer<'src> {
         // Advance past opening backtick
         self.advance(1);
 
-        let start = self.text_position();
+        let content_start = self.text_position();
 
         loop {
             match self.current_byte() {
@@ -582,20 +582,20 @@ impl<'src> RLexer<'src> {
             }
         }
 
-        let content = TextRange::new(start, self.text_position());
+        let content = TextRange::new(content_start, self.text_position());
         self.advance(1);
 
         for escape in REscapes::new(&self.source()[content]) {
             let escape = match escape {
                 Ok(escape) => escape,
                 Err(error) => {
-                    self.push_diagnostic(invalid_escape(error, start));
+                    self.push_diagnostic(invalid_escape(error, content_start));
                     return ERROR_TOKEN;
                 }
             };
 
             if let REscapeKind::Unicode(_) = escape.kind() {
-                let range = escape.range() + start;
+                let range = escape.range() + content_start;
                 self.push_diagnostic(unicode_escape_in_identifier(range));
                 return ERROR_TOKEN;
             }
