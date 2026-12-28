@@ -7,9 +7,7 @@ use crate::RInnerText;
 use crate::decode::DecodeStrategy;
 
 impl RIdentifier {
-    /// The name without its backticks, if it has any
-    ///
-    /// `` `foo` `` and `foo` both give `foo`
+    /// Identifier text without backticks, if any
     pub fn inner_text(&self) -> SyntaxResult<RInnerText> {
         let text = self.name_token()?.token_text_trimmed();
 
