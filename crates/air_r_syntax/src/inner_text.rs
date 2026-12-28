@@ -29,7 +29,7 @@ impl RInnerText {
     /// # Panics
     ///
     /// If the text contains an invalid escape. The lexer never puts one in a
-    /// string or name, so this only happens for a node built by hand.
+    /// string or identifier, so this is only possible for a node built by hand.
     pub fn decode(self) -> RDecodedBytes {
         match self.decode_strategy {
             DecodeStrategy::WithEscapes => decode_with_escapes(self.text),
