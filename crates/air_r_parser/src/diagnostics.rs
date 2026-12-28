@@ -78,10 +78,7 @@ pub(crate) fn mixed_byte_and_unicode_escapes(range: TextRange) -> ParseDiagnosti
 ///
 /// R allows Unicode escapes in strings but not identifiers
 pub(crate) fn unicode_escape_in_identifier(range: TextRange) -> ParseDiagnostic {
-    ParseDiagnostic::new(
-        "Unicode escapes are not allowed in backtick-quoted names.",
-        range,
-    )
+    ParseDiagnostic::new("Unicode escapes are not allowed in identifiers.", range)
 }
 
 /// An unterminated `(`, `[`, `[[`, or `{`

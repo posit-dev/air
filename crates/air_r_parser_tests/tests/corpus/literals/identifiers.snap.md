@@ -363,7 +363,7 @@ RRoot {
 ```diagnostics
 test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  × Unicode escapes are not allowed in backtick-quoted names.
+  × Unicode escapes are not allowed in identifiers.
 
   > 1 │ `\u0041`
       │  ^^^^^^
@@ -394,7 +394,7 @@ RRoot {
 ```diagnostics
 test.R:1:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  × Unicode escapes are not allowed in backtick-quoted names.
+  × Unicode escapes are not allowed in identifiers.
 
   > 1 │ `\x41\u0041`
       │      ^^^^^^
