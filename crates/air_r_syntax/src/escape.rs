@@ -73,7 +73,7 @@ pub enum REscapeErrorKind {
     UnpairedSurrogate,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct REscapes<'a> {
     text: &'a str,
     location: usize,
@@ -127,12 +127,8 @@ impl<'a> REscapes<'a> {
             'x' => self.read_hex(),
 
             // Unicode
-            'u' => self
-                .read_unicode(4)
-                .and_then(|value| self.decode_unicode(value)),
-            'U' => self
-                .read_unicode(8)
-                .and_then(|value| self.decode_unicode(value)),
+            'u' => self.read_unicode(4),
+            'U' => self.read_unicode(8),
 
             // Old escapes R supports
             'a' => Ok(REscapeKind::Simple(0x07)),
@@ -214,7 +210,41 @@ impl<'a> REscapes<'a> {
         }
     }
 
-    fn read_unicode(&mut self, max_digits: usize) -> Result<u32, REscapeErrorKind> {
+    fn read_unicode(&mut self, max_digits: usize) -> Result<REscapeKind, REscapeErrorKind> {
+        let value = self.read_code_point(max_digits)?;
+
+        if let Some(ch) = char::from_u32(value) {
+            // Valid Unicode on its own
+            return Ok(REscapeKind::Unicode(ch));
+        }
+
+        // If we've encountered a high surrogate, pair it with the
+        // following low surrogate to form a Unicode scalar value.
+        let mut lookahead = self.clone();
+
+        if let Some(low) = lookahead.read_next_code_point()
+            && let Some(ch) = join_surrogates(value, low)
+        {
+            *self = lookahead;
+            return Ok(REscapeKind::Unicode(ch));
+        }
+
+        Err(REscapeErrorKind::UnpairedSurrogate)
+    }
+
+    fn read_next_code_point(&mut self) -> Option<u32> {
+        if !self.eat(b'\\') {
+            return None;
+        }
+
+        match self.bump()? {
+            'u' => self.read_code_point(4).ok(),
+            'U' => self.read_code_point(8).ok(),
+            _ => None,
+        }
+    }
+
+    fn read_code_point(&mut self, max_digits: usize) -> Result<u32, REscapeErrorKind> {
         const MAX_UNICODE_CODE_POINT: u32 = char::MAX as u32;
 
         let braced = self.eat(b'{');
@@ -231,53 +261,6 @@ impl<'a> REscapes<'a> {
             1..=MAX_UNICODE_CODE_POINT => Ok(value),
             _ => Err(REscapeErrorKind::UnicodeOutOfRange),
         }
-    }
-
-    fn read_next_unicode(&mut self) -> Option<u32> {
-        if !self.eat(b'\\') {
-            return None;
-        }
-
-        match self.bump()? {
-            'u' => self.read_unicode(4).ok(),
-            'U' => self.read_unicode(8).ok(),
-            _ => None,
-        }
-    }
-
-    fn decode_unicode(&mut self, value: u32) -> Result<REscapeKind, REscapeErrorKind> {
-        const MIN_HIGH_SURROGATE: u32 = 0xd800;
-        const MAX_HIGH_SURROGATE: u32 = 0xdbff;
-        const MIN_LOW_SURROGATE: u32 = 0xdc00;
-        const MAX_LOW_SURROGATE: u32 = 0xdfff;
-        const MIN_SUPPLEMENTARY_CODE_POINT: u32 = 0x10000;
-        const SURROGATE_PAYLOAD_BITS: u32 = 10;
-
-        if let Some(ch) = char::from_u32(value) {
-            // Valid Unicode on its own
-            return Ok(REscapeKind::Unicode(ch));
-        }
-
-        let mut next = Self {
-            text: self.text,
-            location: self.location(),
-        };
-
-        // If we've encountered a high surrogate, pair it with the
-        // following low surrogate to form a Unicode scalar value.
-        if let high @ MIN_HIGH_SURROGATE..=MAX_HIGH_SURROGATE = value
-            && let Some(low @ MIN_LOW_SURROGATE..=MAX_LOW_SURROGATE) = next.read_next_unicode()
-        {
-            let scalar = MIN_SUPPLEMENTARY_CODE_POINT
-                + ((high - MIN_HIGH_SURROGATE) << SURROGATE_PAYLOAD_BITS)
-                + (low - MIN_LOW_SURROGATE);
-
-            self.location = next.location();
-
-            return Ok(REscapeKind::Unicode(char::from_u32(scalar).unwrap()));
-        }
-
-        Err(REscapeErrorKind::UnpairedSurrogate)
     }
 }
 
@@ -317,6 +300,12 @@ impl Iterator for REscapes<'_> {
 }
 
 impl FusedIterator for REscapes<'_> {}
+
+fn join_surrogates(high: u32, low: u32) -> Option<char> {
+    let high = u16::try_from(high).ok()?;
+    let low = u16::try_from(low).ok()?;
+    char::decode_utf16([high, low]).next()?.ok()
+}
 
 #[cfg(test)]
 mod tests {
