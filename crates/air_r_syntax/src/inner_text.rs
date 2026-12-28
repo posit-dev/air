@@ -5,7 +5,7 @@ use crate::decode::DecodeStrategy;
 use crate::decode::decode_with_escapes;
 use crate::decode::decode_without_escapes;
 
-/// The text between the delimiters of a string or name, as written in the source
+/// The text between the delimiters of a string or identifier
 #[derive(Debug, Clone)]
 pub struct RInnerText {
     text: TokenText,
