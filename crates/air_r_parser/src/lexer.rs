@@ -4,7 +4,7 @@ mod tests;
 use crate::diagnostics::invalid_escape;
 use crate::diagnostics::mixed_byte_and_unicode_escapes;
 use crate::diagnostics::unexpected_character;
-use crate::diagnostics::unicode_escape_in_backtick_identifier;
+use crate::diagnostics::unicode_escape_in_identifier;
 use crate::diagnostics::unterminated_backtick_identifier;
 use crate::diagnostics::unterminated_exponent;
 use crate::diagnostics::unterminated_hexadecimal;
@@ -593,7 +593,7 @@ impl<'src> RLexer<'src> {
 
             if let REscapeKind::Unicode(_) = escape.kind() {
                 let range = escape.range() + start;
-                self.push_diagnostic(unicode_escape_in_backtick_identifier(range));
+                self.push_diagnostic(unicode_escape_in_identifier(range));
                 return ERROR_TOKEN;
             }
         }
