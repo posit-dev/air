@@ -58,12 +58,15 @@ for (1 in x) y
 
 ## A `for` variable with an invalid escape [error]
 
-The lexer already reports these, so the parser takes them as a bogus variable
-without reporting anything else.
-
 ```r
 for (`\q` in x) y
 for ("\q" in x) y
+```
+
+## A `for` variable with an unexpected character [error]
+
+```r
+for (€i in x) 1
 ```
 
 ## A `for` with no variable [error]

@@ -128,9 +128,6 @@ a@{ b }
 
 ## Extract with an invalid string or identifier RHS [error]
 
-The lexer already reports these, so the parser takes them as a bogus selector
-without reporting anything else.
-
 ```r
 a$`\q`
 a$"\q"

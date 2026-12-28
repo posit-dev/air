@@ -1220,9 +1220,6 @@ test.R:13:5 parse ━━━━━━━━━━━━━━━━━━━━�
 
 ## Namespace with an invalid string or identifier [error]
 
-The lexer already reports these, so the parser takes them as a bogus selector
-without reporting anything else.
-
 ```r
 a::`\q`
 a::"\q"
@@ -1245,11 +1242,15 @@ RRoot {
                     name_token: IDENT@0..1 "a" [] [],
                 },
                 operator: COLON2@1..3 "::" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@3..7 "`\\q`" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@3..7 "`\\q`" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1259,11 +1260,15 @@ RRoot {
                     name_token: IDENT@7..9 "a" [Newline("\n")] [],
                 },
                 operator: COLON2@9..11 "::" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@11..15 "\"\\q\"" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@11..15 "\"\\q\"" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1273,11 +1278,15 @@ RRoot {
                     name_token: IDENT@15..17 "a" [Newline("\n")] [],
                 },
                 operator: COLON3@17..20 ":::" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@20..24 "`\\q`" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@20..24 "`\\q`" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1287,11 +1296,15 @@ RRoot {
                     name_token: IDENT@24..26 "a" [Newline("\n")] [],
                 },
                 operator: COLON3@26..29 ":::" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@29..33 "\"\\q\"" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@29..33 "\"\\q\"" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1373,6 +1386,22 @@ RRoot {
 ```
 
 ```diagnostics
+test.R:1:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+  > 1 │ a::`\q`
+      │    ^^^^
+    2 │ a::"\q"
+    3 │ a:::`\q`
+
+  i `::` requires a name on the right.
+
+  > 1 │ a::`\q`
+      │  ^^
+    2 │ a::"\q"
+    3 │ a:::`\q`
+
 test.R:1:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Unrecognized escape.
@@ -1381,6 +1410,24 @@ test.R:1:5 parse ━━━━━━━━━━━━━━━━━━━━━
       │     ^^
     2 │ a::"\q"
     3 │ a:::`\q`
+
+test.R:2:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    1 │ a::`\q`
+  > 2 │ a::"\q"
+      │    ^^^^
+    3 │ a:::`\q`
+    4 │ a:::"\q"
+
+  i `::` requires a name on the right.
+
+    1 │ a::`\q`
+  > 2 │ a::"\q"
+      │  ^^
+    3 │ a:::`\q`
+    4 │ a:::"\q"
 
 test.R:2:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -1391,6 +1438,26 @@ test.R:2:5 parse ━━━━━━━━━━━━━━━━━━━━━
       │     ^^
     3 │ a:::`\q`
     4 │ a:::"\q"
+
+test.R:3:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    1 │ a::`\q`
+    2 │ a::"\q"
+  > 3 │ a:::`\q`
+      │     ^^^^
+    4 │ a:::"\q"
+    5 │
+
+  i `:::` requires a name on the right.
+
+    1 │ a::`\q`
+    2 │ a::"\q"
+  > 3 │ a:::`\q`
+      │  ^^^
+    4 │ a:::"\q"
+    5 │
 
 test.R:3:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -1403,6 +1470,26 @@ test.R:3:6 parse ━━━━━━━━━━━━━━━━━━━━━
     4 │ a:::"\q"
     5 │
 
+test.R:4:5 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    2 │ a::"\q"
+    3 │ a:::`\q`
+  > 4 │ a:::"\q"
+      │     ^^^^
+    5 │
+    6 │ `\q`::b
+
+  i `:::` requires a name on the right.
+
+    2 │ a::"\q"
+    3 │ a:::`\q`
+  > 4 │ a:::"\q"
+      │  ^^^
+    5 │
+    6 │ `\q`::b
+
 test.R:4:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Unrecognized escape.
@@ -1413,6 +1500,26 @@ test.R:4:6 parse ━━━━━━━━━━━━━━━━━━━━━
       │      ^^
     5 │
     6 │ `\q`::b
+
+test.R:6:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    4 │ a:::"\q"
+    5 │
+  > 6 │ `\q`::b
+      │ ^^^^
+    7 │ "\q"::b
+    8 │ `\q`:::b
+
+  i `::` requires a name on the left.
+
+    4 │ a:::"\q"
+    5 │
+  > 6 │ `\q`::b
+      │     ^^
+    7 │ "\q"::b
+    8 │ `\q`:::b
 
 test.R:6:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -1425,6 +1532,24 @@ test.R:6:2 parse ━━━━━━━━━━━━━━━━━━━━━
     7 │ "\q"::b
     8 │ `\q`:::b
 
+test.R:7:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    6 │ `\q`::b
+  > 7 │ "\q"::b
+      │ ^^^^
+    8 │ `\q`:::b
+    9 │ "\q":::b
+
+  i `::` requires a name on the left.
+
+    6 │ `\q`::b
+  > 7 │ "\q"::b
+      │     ^^
+    8 │ `\q`:::b
+    9 │ "\q":::b
+
 test.R:7:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Unrecognized escape.
@@ -1435,6 +1560,26 @@ test.R:7:2 parse ━━━━━━━━━━━━━━━━━━━━━
     8 │ `\q`:::b
     9 │ "\q":::b
 
+test.R:8:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+     6 │ `\q`::b
+     7 │ "\q"::b
+   > 8 │ `\q`:::b
+       │ ^^^^
+     9 │ "\q":::b
+    10 │
+
+  i `:::` requires a name on the left.
+
+     6 │ `\q`::b
+     7 │ "\q"::b
+   > 8 │ `\q`:::b
+       │     ^^^
+     9 │ "\q":::b
+    10 │
+
 test.R:8:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Unrecognized escape.
@@ -1444,6 +1589,24 @@ test.R:8:2 parse ━━━━━━━━━━━━━━━━━━━━━
    > 8 │ `\q`:::b
        │  ^^
      9 │ "\q":::b
+    10 │
+
+test.R:9:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+     7 │ "\q"::b
+     8 │ `\q`:::b
+   > 9 │ "\q":::b
+       │ ^^^^
+    10 │
+
+  i `:::` requires a name on the left.
+
+     7 │ "\q"::b
+     8 │ `\q`:::b
+   > 9 │ "\q":::b
+       │     ^^^
     10 │
 
 test.R:9:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

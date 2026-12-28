@@ -807,9 +807,6 @@ test.R:4:10 parse ━━━━━━━━━━━━━━━━━━━━�
 
 ## A parameter with an invalid escape [error]
 
-The lexer already reports these, so the parser takes them as a bogus parameter
-name without reporting anything else.
-
 ```r
 function(`\q`) x
 function(`\q` = 1) x
@@ -938,6 +935,15 @@ RRoot {
 ```
 
 ```diagnostics
+test.R:1:10 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a parameter name but instead found '`\q`'.
+
+  > 1 │ function(`\q`) x
+      │          ^^^^
+    2 │ function(`\q` = 1) x
+    3 │ function(a, `\q`, b) x
+
 test.R:1:11 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Unrecognized escape.
@@ -946,6 +952,16 @@ test.R:1:11 parse ━━━━━━━━━━━━━━━━━━━━�
       │           ^^
     2 │ function(`\q` = 1) x
     3 │ function(a, `\q`, b) x
+
+test.R:2:10 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a parameter name but instead found '`\q`'.
+
+    1 │ function(`\q`) x
+  > 2 │ function(`\q` = 1) x
+      │          ^^^^
+    3 │ function(a, `\q`, b) x
+    4 │ function("\q") x
 
 test.R:2:11 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -956,6 +972,17 @@ test.R:2:11 parse ━━━━━━━━━━━━━━━━━━━━�
       │           ^^
     3 │ function(a, `\q`, b) x
     4 │ function("\q") x
+
+test.R:3:13 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a parameter name but instead found '`\q`'.
+
+    1 │ function(`\q`) x
+    2 │ function(`\q` = 1) x
+  > 3 │ function(a, `\q`, b) x
+      │             ^^^^
+    4 │ function("\q") x
+    5 │
 
 test.R:3:14 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -968,6 +995,16 @@ test.R:3:14 parse ━━━━━━━━━━━━━━━━━━━━�
     4 │ function("\q") x
     5 │
 
+test.R:4:10 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a parameter name but instead found '"\q"'.
+
+    2 │ function(`\q` = 1) x
+    3 │ function(a, `\q`, b) x
+  > 4 │ function("\q") x
+      │          ^^^^
+    5 │
+
 test.R:4:11 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Unrecognized escape.
@@ -977,6 +1014,55 @@ test.R:4:11 parse ━━━━━━━━━━━━━━━━━━━━�
   > 4 │ function("\q") x
       │           ^^
     5 │
+```
+
+## A parameter with an unexpected character [error]
+
+```r
+function(€a) 1
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RFunctionDefinition {
+                name: FUNCTION_KW@0..8 "function" [] [],
+                parameters: RParameters {
+                    l_paren_token: L_PAREN@8..9 "(" [] [],
+                    items: RParameterList [
+                        RParameter {
+                            name: RBogusParameterName {
+                                items: [
+                                    ERROR_TOKEN@9..12 "€" [] [],
+                                    IDENT@12..13 "a" [] [],
+                                ],
+                            },
+                            default: missing (optional),
+                        },
+                    ],
+                    r_paren_token: R_PAREN@13..15 ")" [] [Whitespace(" ")],
+                },
+                body: RDoubleValue {
+                    value_token: R_DOUBLE_LITERAL@15..16 "1" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@16..17 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:10 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected character `€`.
+
+  > 1 │ function(€a) 1
+      │          ^
+    2 │
 ```
 
 ## A missing comma between parameters [error]

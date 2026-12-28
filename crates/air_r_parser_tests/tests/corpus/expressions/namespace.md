@@ -104,9 +104,6 @@ a:::{ b }
 
 ## Namespace with an invalid string or identifier [error]
 
-The lexer already reports these, so the parser takes them as a bogus selector
-without reporting anything else.
-
 ```r
 a::`\q`
 a::"\q"

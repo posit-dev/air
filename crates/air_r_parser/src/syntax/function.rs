@@ -9,7 +9,6 @@ use crate::syntax::restrictions::BinaryEqualsAssign;
 use air_r_syntax::RSyntaxKind;
 use air_r_syntax::RSyntaxKind::DOTDOTI;
 use air_r_syntax::RSyntaxKind::DOTS;
-use air_r_syntax::RSyntaxKind::ERROR_TOKEN;
 use air_r_syntax::RSyntaxKind::IDENT;
 use air_r_syntax::RSyntaxKind::R_BOGUS_PARAMETER_NAME;
 use air_r_syntax::RSyntaxKind::R_DOT_DOT_I;
@@ -132,11 +131,6 @@ fn parse_parameter_name(p: &mut RParser) -> ParsedSyntax {
         IDENT => Present(parse_literal_expression(p, IDENT, R_IDENTIFIER)),
         DOTS => Present(parse_literal_expression(p, DOTS, R_DOTS)),
         DOTDOTI => Present(parse_literal_expression(p, DOTDOTI, R_DOT_DOT_I)),
-        ERROR_TOKEN => Present(parse_literal_expression(
-            p,
-            ERROR_TOKEN,
-            R_BOGUS_PARAMETER_NAME,
-        )),
         _ => Absent,
     }
 }

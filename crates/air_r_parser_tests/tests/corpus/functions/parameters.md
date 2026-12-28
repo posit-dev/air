@@ -55,14 +55,17 @@ function(= 1) x
 
 ## A parameter with an invalid escape [error]
 
-The lexer already reports these, so the parser takes them as a bogus parameter
-name without reporting anything else.
-
 ```r
 function(`\q`) x
 function(`\q` = 1) x
 function(a, `\q`, b) x
 function("\q") x
+```
+
+## A parameter with an unexpected character [error]
+
+```r
+function(€a) 1
 ```
 
 ## A missing comma between parameters [error]

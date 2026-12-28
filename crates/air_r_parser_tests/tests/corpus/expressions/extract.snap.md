@@ -1673,9 +1673,6 @@ test.R:13:3 parse ━━━━━━━━━━━━━━━━━━━━�
 
 ## Extract with an invalid string or identifier RHS [error]
 
-The lexer already reports these, so the parser takes them as a bogus selector
-without reporting anything else.
-
 ```r
 a$`\q`
 a$"\q"
@@ -1700,11 +1697,15 @@ RRoot {
                     name_token: IDENT@0..1 "a" [] [],
                 },
                 operator: DOLLAR@1..2 "$" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@2..6 "`\\q`" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@2..6 "`\\q`" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1714,11 +1715,15 @@ RRoot {
                     name_token: IDENT@6..8 "a" [Newline("\n")] [],
                 },
                 operator: DOLLAR@8..9 "$" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@9..13 "\"\\q\"" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@9..13 "\"\\q\"" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1728,11 +1733,15 @@ RRoot {
                     name_token: IDENT@13..15 "a" [Newline("\n")] [],
                 },
                 operator: AT@15..16 "@" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@16..20 "`\\q`" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@16..20 "`\\q`" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1742,11 +1751,15 @@ RRoot {
                     name_token: IDENT@20..22 "a" [Newline("\n")] [],
                 },
                 operator: AT@22..23 "@" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@23..27 "\"\\q\"" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@23..27 "\"\\q\"" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1756,11 +1769,15 @@ RRoot {
                     name_token: IDENT@27..30 "a" [Newline("\n"), Newline("\n")] [],
                 },
                 operator: DOLLAR@30..31 "$" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@31..36 "\"\\xg\"" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@31..36 "\"\\xg\"" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1770,11 +1787,15 @@ RRoot {
                     name_token: IDENT@36..38 "a" [Newline("\n")] [],
                 },
                 operator: DOLLAR@38..39 "$" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@39..43 "\"\\0\"" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@39..43 "\"\\0\"" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1784,11 +1805,15 @@ RRoot {
                     name_token: IDENT@43..45 "a" [Newline("\n")] [],
                 },
                 operator: DOLLAR@45..46 "$" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@46..54 "\"\\uD834\"" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@46..54 "\"\\uD834\"" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1798,11 +1823,15 @@ RRoot {
                     name_token: IDENT@54..56 "a" [Newline("\n")] [],
                 },
                 operator: DOLLAR@56..57 "$" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@57..64 "\"\\u{41\"" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@57..64 "\"\\u{41\"" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1812,11 +1841,15 @@ RRoot {
                     name_token: IDENT@64..66 "a" [Newline("\n")] [],
                 },
                 operator: DOLLAR@66..67 "$" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@67..79 "\"\\x41\\u0041\"" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@67..79 "\"\\x41\\u0041\"" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1826,11 +1859,15 @@ RRoot {
                     name_token: IDENT@79..81 "a" [Newline("\n")] [],
                 },
                 operator: DOLLAR@81..82 "$" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@82..90 "`\\u0041`" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@82..90 "`\\u0041`" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
@@ -1840,6 +1877,22 @@ RRoot {
 ```
 
 ```diagnostics
+test.R:1:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+  > 1 │ a$`\q`
+      │   ^^^^
+    2 │ a$"\q"
+    3 │ a@`\q`
+
+  i `$` requires a name on the right.
+
+  > 1 │ a$`\q`
+      │  ^
+    2 │ a$"\q"
+    3 │ a@`\q`
+
 test.R:1:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Unrecognized escape.
@@ -1848,6 +1901,24 @@ test.R:1:4 parse ━━━━━━━━━━━━━━━━━━━━━
       │    ^^
     2 │ a$"\q"
     3 │ a@`\q`
+
+test.R:2:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    1 │ a$`\q`
+  > 2 │ a$"\q"
+      │   ^^^^
+    3 │ a@`\q`
+    4 │ a@"\q"
+
+  i `$` requires a name on the right.
+
+    1 │ a$`\q`
+  > 2 │ a$"\q"
+      │  ^
+    3 │ a@`\q`
+    4 │ a@"\q"
 
 test.R:2:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -1858,6 +1929,26 @@ test.R:2:4 parse ━━━━━━━━━━━━━━━━━━━━━
       │    ^^
     3 │ a@`\q`
     4 │ a@"\q"
+
+test.R:3:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    1 │ a$`\q`
+    2 │ a$"\q"
+  > 3 │ a@`\q`
+      │   ^^^^
+    4 │ a@"\q"
+    5 │
+
+  i `@` requires a name on the right.
+
+    1 │ a$`\q`
+    2 │ a$"\q"
+  > 3 │ a@`\q`
+      │  ^
+    4 │ a@"\q"
+    5 │
 
 test.R:3:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -1870,6 +1961,26 @@ test.R:3:4 parse ━━━━━━━━━━━━━━━━━━━━━
     4 │ a@"\q"
     5 │
 
+test.R:4:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    2 │ a$"\q"
+    3 │ a@`\q`
+  > 4 │ a@"\q"
+      │   ^^^^
+    5 │
+    6 │ a$"\xg"
+
+  i `@` requires a name on the right.
+
+    2 │ a$"\q"
+    3 │ a@`\q`
+  > 4 │ a@"\q"
+      │  ^
+    5 │
+    6 │ a$"\xg"
+
 test.R:4:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Unrecognized escape.
@@ -1880,6 +1991,26 @@ test.R:4:4 parse ━━━━━━━━━━━━━━━━━━━━━
       │    ^^
     5 │
     6 │ a$"\xg"
+
+test.R:6:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    4 │ a@"\q"
+    5 │
+  > 6 │ a$"\xg"
+      │   ^^^^^
+    7 │ a$"\0"
+    8 │ a$"\uD834"
+
+  i `$` requires a name on the right.
+
+    4 │ a@"\q"
+    5 │
+  > 6 │ a$"\xg"
+      │  ^
+    7 │ a$"\0"
+    8 │ a$"\uD834"
 
 test.R:6:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -1892,6 +2023,24 @@ test.R:6:4 parse ━━━━━━━━━━━━━━━━━━━━━
     7 │ a$"\0"
     8 │ a$"\uD834"
 
+test.R:7:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+    6 │ a$"\xg"
+  > 7 │ a$"\0"
+      │   ^^^^
+    8 │ a$"\uD834"
+    9 │ a$"\u{41"
+
+  i `$` requires a name on the right.
+
+    6 │ a$"\xg"
+  > 7 │ a$"\0"
+      │  ^
+    8 │ a$"\uD834"
+    9 │ a$"\u{41"
+
 test.R:7:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Nul characters are not allowed.
@@ -1901,6 +2050,26 @@ test.R:7:4 parse ━━━━━━━━━━━━━━━━━━━━━
       │    ^^
     8 │ a$"\uD834"
     9 │ a$"\u{41"
+
+test.R:8:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+     6 │ a$"\xg"
+     7 │ a$"\0"
+   > 8 │ a$"\uD834"
+       │   ^^^^^^^^
+     9 │ a$"\u{41"
+    10 │ a$"\x41\u0041"
+
+  i `$` requires a name on the right.
+
+     6 │ a$"\xg"
+     7 │ a$"\0"
+   > 8 │ a$"\uD834"
+       │  ^
+     9 │ a$"\u{41"
+    10 │ a$"\x41\u0041"
 
 test.R:8:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -1913,6 +2082,26 @@ test.R:8:4 parse ━━━━━━━━━━━━━━━━━━━━━
      9 │ a$"\u{41"
     10 │ a$"\x41\u0041"
 
+test.R:9:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+     7 │ a$"\0"
+     8 │ a$"\uD834"
+   > 9 │ a$"\u{41"
+       │   ^^^^^^^
+    10 │ a$"\x41\u0041"
+    11 │ a$`\u0041`
+
+  i `$` requires a name on the right.
+
+     7 │ a$"\0"
+     8 │ a$"\uD834"
+   > 9 │ a$"\u{41"
+       │  ^
+    10 │ a$"\x41\u0041"
+    11 │ a$`\u0041`
+
 test.R:9:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Expected a closing `}` in Unicode escape.
@@ -1924,6 +2113,26 @@ test.R:9:4 parse ━━━━━━━━━━━━━━━━━━━━━
     10 │ a$"\x41\u0041"
     11 │ a$`\u0041`
 
+test.R:10:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+     8 │ a$"\uD834"
+     9 │ a$"\u{41"
+  > 10 │ a$"\x41\u0041"
+       │   ^^^^^^^^^^^^
+    11 │ a$`\u0041`
+    12 │
+
+  i `$` requires a name on the right.
+
+     8 │ a$"\uD834"
+     9 │ a$"\u{41"
+  > 10 │ a$"\x41\u0041"
+       │  ^
+    11 │ a$`\u0041`
+    12 │
+
 test.R:10:8 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × Can't mix byte and Unicode escapes in one string.
@@ -1933,6 +2142,24 @@ test.R:10:8 parse ━━━━━━━━━━━━━━━━━━━━�
   > 10 │ a$"\x41\u0041"
        │        ^^^^^^
     11 │ a$`\u0041`
+    12 │
+
+test.R:11:3 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a name.
+
+     9 │ a$"\u{41"
+    10 │ a$"\x41\u0041"
+  > 11 │ a$`\u0041`
+       │   ^^^^^^^^
+    12 │
+
+  i `$` requires a name on the right.
+
+     9 │ a$"\u{41"
+    10 │ a$"\x41\u0041"
+  > 11 │ a$`\u0041`
+       │  ^
     12 │
 
 test.R:11:4 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1962,11 +2189,15 @@ RRoot {
                     name_token: IDENT@0..1 "a" [] [],
                 },
                 operator: DOLLAR@1..2 "$" [] [],
-                right: RBogusSelector {
-                    items: [
-                        ERROR_TOKEN@2..5 "\"b\n" [] [],
-                    ],
-                },
+                right: missing (required),
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@2..5 "\"b\n" [] [],
+                ],
             },
             semicolon_token: missing (optional),
         },
