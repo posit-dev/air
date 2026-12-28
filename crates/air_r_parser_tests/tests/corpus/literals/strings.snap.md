@@ -550,6 +550,68 @@ test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━
 ```
 
 ```r
+"\00"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..5 "\"\\00\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@5..6 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nul characters are not allowed.
+
+  > 1 │ "\00"
+      │  ^^^
+    2 │
+```
+
+```r
+"\000"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..6 "\"\\000\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@6..7 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nul characters are not allowed.
+
+  > 1 │ "\000"
+      │  ^^^^
+    2 │
+```
+
+```r
 "\x0"
 ```
 
@@ -581,6 +643,37 @@ test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━
 ```
 
 ```r
+"\x00"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..6 "\"\\x00\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@6..7 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nul characters are not allowed.
+
+  > 1 │ "\x00"
+      │  ^^^^
+    2 │
+```
+
+```r
 "\u0"
 ```
 
@@ -608,6 +701,99 @@ test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━
 
   > 1 │ "\u0"
       │  ^^^
+    2 │
+```
+
+```r
+"\u0000"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..8 "\"\\u0000\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@8..9 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nul characters are not allowed.
+
+  > 1 │ "\u0000"
+      │  ^^^^^^
+    2 │
+```
+
+```r
+"\u{0000}"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..10 "\"\\u{0000}\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@10..11 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nul characters are not allowed.
+
+  > 1 │ "\u{0000}"
+      │  ^^^^^^^^
+    2 │
+```
+
+```r
+"\U00000000"
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..12 "\"\\U00000000\"" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@12..13 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Nul characters are not allowed.
+
+  > 1 │ "\U00000000"
+      │  ^^^^^^^^^^
     2 │
 ```
 
