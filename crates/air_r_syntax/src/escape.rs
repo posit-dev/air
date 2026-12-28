@@ -5,7 +5,6 @@ use std::iter::FusedIterator;
 
 use biome_rowan::TextRange;
 
-/// An escape and what it stands for
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct REscape {
     range: TextRange,
@@ -13,7 +12,6 @@ pub struct REscape {
 }
 
 impl REscape {
-    /// The range within the text, including the backslash
     pub fn range(&self) -> TextRange {
         self.range
     }
@@ -25,15 +23,11 @@ impl REscape {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum REscapeKind {
-    /// `\n`, `\\`, `\"`, or an escaped line break
     Simple(u8),
-    /// `\xff` or `\377`
     Byte(u8),
-    /// `\u00e9`, `\U1D11E`, or a surrogate pair like `\uD834\uDD1E`
     Unicode(char),
 }
 
-/// An invalid escape
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct REscapeError {
     range: TextRange,
@@ -41,7 +35,6 @@ pub struct REscapeError {
 }
 
 impl REscapeError {
-    /// The range within the text, including the backslash
     pub fn range(&self) -> TextRange {
         self.range
     }
@@ -80,7 +73,6 @@ pub enum REscapeErrorKind {
     UnpairedSurrogate,
 }
 
-/// The escapes in a quoted string or backticked name, ending after the first invalid one
 #[derive(Debug)]
 pub struct REscapes<'a> {
     text: &'a str,
@@ -88,7 +80,6 @@ pub struct REscapes<'a> {
 }
 
 impl<'a> REscapes<'a> {
-    /// `text` is the text between the delimiters
     pub fn new(text: &'a str) -> Self {
         Self { text, location: 0 }
     }
