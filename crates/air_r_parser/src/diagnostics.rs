@@ -56,9 +56,10 @@ pub(crate) fn unterminated_string(open: TextRange, eof: TextRange) -> ParseDiagn
     )
 }
 
-/// An escape R rejects, as in `"\q"`
+/// An invalid escape, like `"\q"`
 ///
-/// `offset` is where the text holding the escape starts in the file
+/// `offset` is where the text starts in the file, since the escape error range
+/// is only relative to the string/identifier text
 pub(crate) fn invalid_escape(error: REscapeError, offset: TextSize) -> ParseDiagnostic {
     ParseDiagnostic::new(format!("{error}."), error.range() + offset)
 }
