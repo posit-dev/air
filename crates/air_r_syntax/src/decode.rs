@@ -28,9 +28,7 @@ pub struct RDecodedBytes {
 
 #[derive(Debug, Clone)]
 enum RDecodedBytesInner {
-    /// Nothing changed, so this shares the token's text
     Shared(TokenText),
-    /// Something changed, so this owns the new bytes
     Owned(Vec<u8>),
 }
 
