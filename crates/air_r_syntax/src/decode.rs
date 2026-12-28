@@ -18,7 +18,7 @@ pub(crate) enum DecodeStrategy {
     WithoutEscapes,
 }
 
-/// The bytes R stores for a string or name
+/// The bytes R stores for a string or identifier
 ///
 /// Usually UTF-8, but not always. `"\xff"` is legal R.
 #[derive(Debug, Clone)]
