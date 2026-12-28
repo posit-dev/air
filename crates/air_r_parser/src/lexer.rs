@@ -583,7 +583,8 @@ impl<'src> RLexer<'src> {
             }
         }
 
-        let content = TextRange::new(content_start, self.text_position());
+        let content_end = self.text_position();
+        let content = TextRange::new(content_start, content_end);
         self.advance(1);
 
         for escape in REscapes::new(&self.source()[content]) {
