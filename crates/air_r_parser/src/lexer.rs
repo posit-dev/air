@@ -589,6 +589,7 @@ impl<'src> RLexer<'src> {
         // Advance past closing backtick
         self.advance(1);
 
+        // Now that we have the content range, validate any escapes
         for escape in REscapes::new(&self.source()[content]) {
             let escape = match escape {
                 Ok(escape) => escape,
