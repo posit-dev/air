@@ -64,7 +64,12 @@ pub(crate) fn invalid_escape(error: REscapeError, offset: TextSize) -> ParseDiag
     ParseDiagnostic::new(format!("{error}."), error.range() + offset)
 }
 
-/// A string with both kinds of escapes, as in `"\u0041\x41"`
+/// A string with multiple kinds of escapes, as in `"\u0041\x41"`, which R
+/// doesn't allow
+///
+/// Not reported by `REscapeError` because on their own each escape is valid. The
+/// lexer is in charge of tracking which types have been seen so far for a given
+/// string.
 pub(crate) fn mixed_byte_and_unicode_escapes(range: TextRange) -> ParseDiagnostic {
     ParseDiagnostic::new("Can't mix byte and Unicode escapes in a string.", range)
         .with_hint("Octal and `\\x` escapes are bytes, but `\\u` and `\\U` escapes are Unicode.")
