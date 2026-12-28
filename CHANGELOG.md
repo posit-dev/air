@@ -24,8 +24,7 @@
 - `testthat/_snaps/` has been added to `default-exclude`s.
 
 - Air now reports invalid escapes in strings and backtick-quoted names as syntax
-  errors, like `"\q"`, `"\0"`, and `"\u0041\x41"`. R refuses to parse these too.
-  Air also rejects unpaired surrogates like `"\uD834"`, which R only warns about.
+  errors, like `"\q"`, `"\0"`, and `"\u0041\x41"`.
 
 - Fixed a number of language server issues with `line-ending`:
 
