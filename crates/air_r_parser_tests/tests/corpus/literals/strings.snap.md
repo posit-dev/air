@@ -993,7 +993,9 @@ test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━
 
 ## Unpaired surrogate [error]
 
-R only warns about these.
+R only warns about these. We deliberately error because it is almost certainly a
+user mistake and R should probably really error. It also makes our life easier on
+the decoding side of things to disallow these up front.
 
 ```r
 "\uD834"
