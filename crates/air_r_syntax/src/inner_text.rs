@@ -24,7 +24,7 @@ impl RInnerText {
         self.text.text()
     }
 
-    /// The bytes R stores for this string or name
+    /// The bytes R interprets this string or identifier as
     ///
     /// # Panics
     ///
