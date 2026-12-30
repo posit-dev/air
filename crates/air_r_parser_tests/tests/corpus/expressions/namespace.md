@@ -102,6 +102,20 @@ a:::(b)
 a:::{ b }
 ```
 
+## Namespace with an invalid string or identifier [error]
+
+```r
+a::`\q`
+a::"\q"
+a:::`\q`
+a:::"\q"
+
+`\q`::b
+"\q"::b
+`\q`:::b
+"\q":::b
+```
+
 ## Chained `::` [error]
 
 ```r

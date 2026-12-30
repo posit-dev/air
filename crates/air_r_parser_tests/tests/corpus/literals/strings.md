@@ -31,7 +31,6 @@ bar'
 "\t"
 "\r"
 
-"\0"
 "\1"
 "\7"
 "\12"
@@ -72,12 +71,133 @@ bar'
 "\U00000001"
 "\U000000011"
 
+"\uD834\uDD1E"
+
 "foo\"bar"
 "foo\ "
 "foo\
 "
 "\""
 '\''
+```
+
+## Unrecognized escape [error]
+
+```r
+"\q"
+```
+
+```r
+'\8'
+```
+
+## Nul escape [error]
+
+```r
+"\0"
+```
+
+```r
+"\00"
+```
+
+```r
+"\000"
+```
+
+```r
+"\x0"
+```
+
+```r
+"\x00"
+```
+
+```r
+"\u0"
+```
+
+```r
+"\u0000"
+```
+
+```r
+"\u{0000}"
+```
+
+```r
+"\U00000000"
+```
+
+## Octal escape out of range [error]
+
+```r
+"\400"
+```
+
+## Escape without hexadecimal digits [error]
+
+```r
+"\x"
+```
+
+```r
+"\u"
+```
+
+```r
+"\u{}"
+```
+
+## Unicode escape without a closing brace [error]
+
+```r
+"\u{41"
+```
+
+## Unicode escape out of range [error]
+
+```r
+"\U110000"
+```
+
+## Unpaired surrogate [error]
+
+R only warns about these. We deliberately error because it is almost certainly a
+user mistake and R should probably really error. It also makes our life easier on
+the decoding side of things to disallow these up front.
+
+```r
+"\uD834"
+```
+
+```r
+"\uDD1E\uD834"
+```
+
+## Mixed byte and Unicode escapes [error]
+
+```r
+"\u0041\x41"
+```
+
+## Only the first invalid escape is reported [error]
+
+```r
+"\q \w"
+```
+
+## Code after an invalid escape still parses [error]
+
+```r
+x <- "\q\"a"
+y <- 1
+```
+
+## Trailing backslash at the end of the file [error]
+
+```r
+"abc\
 ```
 
 ## Raw strings

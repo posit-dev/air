@@ -455,6 +455,146 @@ test.R:1:6 parse ━━━━━━━━━━━━━━━━━━━━━
     2 │
 ```
 
+## A `for` variable with an invalid escape [error]
+
+```r
+for (`\q` in x) y
+for ("\q" in x) y
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RForStatement {
+                for_token: FOR_KW@0..4 "for" [] [Whitespace(" ")],
+                l_paren_token: L_PAREN@4..5 "(" [] [],
+                variable: RBogusForVariable {
+                    items: [
+                        ERROR_TOKEN@5..10 "`\\q`" [] [Whitespace(" ")],
+                    ],
+                },
+                in_token: IN_KW@10..13 "in" [] [Whitespace(" ")],
+                sequence: RIdentifier {
+                    name_token: IDENT@13..14 "x" [] [],
+                },
+                r_paren_token: R_PAREN@14..16 ")" [] [Whitespace(" ")],
+                body: RIdentifier {
+                    name_token: IDENT@16..17 "y" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+        RExpressionStatement {
+            expression: RForStatement {
+                for_token: FOR_KW@17..22 "for" [Newline("\n")] [Whitespace(" ")],
+                l_paren_token: L_PAREN@22..23 "(" [] [],
+                variable: RBogusForVariable {
+                    items: [
+                        ERROR_TOKEN@23..28 "\"\\q\"" [] [Whitespace(" ")],
+                    ],
+                },
+                in_token: IN_KW@28..31 "in" [] [Whitespace(" ")],
+                sequence: RIdentifier {
+                    name_token: IDENT@31..32 "x" [] [],
+                },
+                r_paren_token: R_PAREN@32..34 ")" [] [Whitespace(" ")],
+                body: RIdentifier {
+                    name_token: IDENT@34..35 "y" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@35..36 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a loop variable but instead found '`\q`'.
+
+  > 1 │ for (`\q` in x) y
+      │      ^^^^
+    2 │ for ("\q" in x) y
+    3 │
+
+test.R:1:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+  > 1 │ for (`\q` in x) y
+      │       ^^
+    2 │ for ("\q" in x) y
+    3 │
+
+test.R:2:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a loop variable but instead found '"\q"'.
+
+    1 │ for (`\q` in x) y
+  > 2 │ for ("\q" in x) y
+      │      ^^^^
+    3 │
+
+test.R:2:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+    1 │ for (`\q` in x) y
+  > 2 │ for ("\q" in x) y
+      │       ^^
+    3 │
+```
+
+## A `for` variable with an unexpected character [error]
+
+```r
+for (€i in x) 1
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RForStatement {
+                for_token: FOR_KW@0..4 "for" [] [Whitespace(" ")],
+                l_paren_token: L_PAREN@4..5 "(" [] [],
+                variable: RBogusForVariable {
+                    items: [
+                        ERROR_TOKEN@5..8 "€" [] [],
+                        IDENT@8..10 "i" [] [Whitespace(" ")],
+                    ],
+                },
+                in_token: IN_KW@10..13 "in" [] [Whitespace(" ")],
+                sequence: RIdentifier {
+                    name_token: IDENT@13..14 "x" [] [],
+                },
+                r_paren_token: R_PAREN@14..16 ")" [] [Whitespace(" ")],
+                body: RDoubleValue {
+                    value_token: R_DOUBLE_LITERAL@16..17 "1" [] [],
+                },
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@17..18 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected character `€`.
+
+  > 1 │ for (€i in x) 1
+      │      ^
+    2 │
+```
+
 ## A `for` with no variable [error]
 
 ```r

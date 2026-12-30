@@ -1,13 +1,8 @@
 #[cfg(test)]
 mod tests;
 
-use crate::diagnostics::unexpected_character;
-use crate::diagnostics::unterminated_backtick_identifier;
-use crate::diagnostics::unterminated_exponent;
-use crate::diagnostics::unterminated_hexadecimal;
-use crate::diagnostics::unterminated_hexadecimal_binary_exponent;
-use crate::diagnostics::unterminated_special;
-use crate::diagnostics::unterminated_string;
+use air_r_syntax::REscapeKind;
+use air_r_syntax::REscapes;
 use air_r_syntax::RSyntaxKind;
 use air_r_syntax::RSyntaxKind::*;
 use air_r_syntax::T;
@@ -23,6 +18,17 @@ use biome_rowan::TextRange;
 use biome_rowan::TextSize;
 use unicode_ident::is_xid_continue;
 use unicode_ident::is_xid_start;
+
+use crate::diagnostics::invalid_escape;
+use crate::diagnostics::mixed_byte_and_unicode_escapes;
+use crate::diagnostics::unexpected_character;
+use crate::diagnostics::unicode_escape_in_identifier;
+use crate::diagnostics::unterminated_backtick_identifier;
+use crate::diagnostics::unterminated_exponent;
+use crate::diagnostics::unterminated_hexadecimal;
+use crate::diagnostics::unterminated_hexadecimal_binary_exponent;
+use crate::diagnostics::unterminated_special;
+use crate::diagnostics::unterminated_string;
 
 /// Lex context for R
 ///
@@ -98,24 +104,6 @@ impl RStringDelimiter {
             Self::Single => b'\'',
             Self::Double => b'"',
             Self::Raw { quote, .. } => quote,
-        }
-    }
-
-    /// The byte length of the opening delimiter
-    fn open_length(self) -> usize {
-        match self {
-            Self::Single | Self::Double => 1,
-            // `r`, the quote, the hyphens, and the bracket
-            Self::Raw { hyphens, .. } => 3 + usize::from(hyphens),
-        }
-    }
-
-    /// The byte length of the closing delimiter
-    fn close_length(self) -> usize {
-        match self {
-            Self::Single | Self::Double => 1,
-            // The bracket, the hyphens, and the quote
-            Self::Raw { hyphens, .. } => 2 + usize::from(hyphens),
         }
     }
 }
@@ -571,27 +559,55 @@ impl<'src> RLexer<'src> {
     fn consume_backtick_identifier(&mut self) -> RSyntaxKind {
         self.assert_byte(b'`');
         let open = TextRange::at(self.text_position(), TextSize::from(1));
+
+        // Advance past opening backtick
         self.advance(1);
 
-        while let Some(byte) = self.current_byte() {
-            match byte {
-                b'`' => {
-                    self.advance(1);
-                    return IDENT;
+        let content_start = self.text_position();
+
+        // Advance through content
+        loop {
+            match self.current_byte() {
+                None => {
+                    let eof = TextRange::empty(self.text_position());
+                    self.push_diagnostic(unterminated_backtick_identifier(open, eof));
+                    return ERROR_TOKEN;
                 }
-                b'\\' => {
+                Some(b'`') => break,
+                Some(b'\\') => {
                     self.advance(1);
                     if let Some(escaped) = self.current_byte() {
                         self.advance_byte_or_char(escaped);
                     }
                 }
-                byte => self.advance_byte_or_char(byte),
+                Some(byte) => self.advance_byte_or_char(byte),
             }
         }
 
-        let eof = TextRange::empty(self.text_position());
-        self.push_diagnostic(unterminated_backtick_identifier(open, eof));
-        ERROR_TOKEN
+        let content_end = self.text_position();
+        let content = TextRange::new(content_start, content_end);
+
+        // Advance past closing backtick
+        self.advance(1);
+
+        // Now that we have the content range, validate any escapes
+        for escape in REscapes::new(&self.source()[content]) {
+            let escape = match escape {
+                Ok(escape) => escape,
+                Err(error) => {
+                    self.push_diagnostic(invalid_escape(error, content_start));
+                    return ERROR_TOKEN;
+                }
+            };
+
+            if let REscapeKind::Unicode(_) = escape.kind() {
+                let range = escape.range() + content_start;
+                self.push_diagnostic(unicode_escape_in_identifier(range));
+                return ERROR_TOKEN;
+            }
+        }
+
+        IDENT
     }
 
     /// The `byte >= 128` arm, which is also where the BOM is resolved
@@ -782,73 +798,112 @@ impl<'src> RLexer<'src> {
     // Strings
 
     fn consume_string(&mut self, delimiter: RStringDelimiter) -> RSyntaxKind {
-        let open = TextRange::at(
-            self.text_position(),
-            TextSize::from(delimiter.open_length() as u32),
-        );
-        self.advance(delimiter.open_length());
-
-        let terminated = match delimiter {
+        match delimiter {
             RStringDelimiter::Single | RStringDelimiter::Double => {
-                self.consume_quoted_string_content(delimiter.quote())
+                self.consume_quoted_string(delimiter)
             }
             RStringDelimiter::Raw {
                 quote,
                 hyphens,
                 bracket,
-            } => self.consume_raw_string_content(quote, hyphens, bracket),
-        };
-
-        if !terminated {
-            let eof = TextRange::empty(self.text_position());
-            self.push_diagnostic(unterminated_string(open, eof));
-            return ERROR_TOKEN;
+            } => self.consume_raw_string(quote, hyphens, bracket),
         }
-
-        self.advance(delimiter.close_length());
-        delimiter.kind()
     }
 
-    /// Everything up to the closing quote
-    fn consume_quoted_string_content(&mut self, quote: u8) -> bool {
-        while let Some(byte) = self.current_byte() {
-            match byte {
-                b'\\' => {
+    fn consume_quoted_string(&mut self, delimiter: RStringDelimiter) -> RSyntaxKind {
+        let open = TextRange::at(self.text_position(), TextSize::from(1));
+
+        // Advance past opening quote
+        self.advance(1);
+
+        let content_start = self.text_position();
+
+        // Advance through content
+        loop {
+            match self.current_byte() {
+                None => {
+                    let eof = TextRange::empty(self.text_position());
+                    self.push_diagnostic(unterminated_string(open, eof));
+                    return ERROR_TOKEN;
+                }
+                Some(b'\\') => {
                     self.advance(1);
                     if let Some(escaped) = self.current_byte() {
                         self.advance_byte_or_char(escaped);
                     }
                 }
-                byte if byte == quote => return true,
-                byte => self.advance_byte_or_char(byte),
+                Some(byte) if byte == delimiter.quote() => break,
+                Some(byte) => self.advance_byte_or_char(byte),
             }
         }
 
-        // Unterminated string
-        false
+        let content_end = self.text_position();
+        let content = TextRange::new(content_start, content_end);
+
+        // Advance past closing quote
+        self.advance(1);
+
+        // Now that we have the content range, validate any escapes
+        let mut saw_byte = false;
+        let mut saw_unicode = false;
+
+        for escape in REscapes::new(&self.source()[content]) {
+            let escape = match escape {
+                Ok(escape) => escape,
+                Err(error) => {
+                    self.push_diagnostic(invalid_escape(error, content_start));
+                    return ERROR_TOKEN;
+                }
+            };
+
+            match escape.kind() {
+                REscapeKind::Simple(_) => {}
+                REscapeKind::Byte(_) => saw_byte = true,
+                REscapeKind::Unicode(_) => saw_unicode = true,
+            }
+
+            if saw_byte && saw_unicode {
+                self.push_diagnostic(mixed_byte_and_unicode_escapes(
+                    escape.range() + content_start,
+                ));
+                return ERROR_TOKEN;
+            }
+        }
+
+        delimiter.kind()
     }
 
-    /// Everything up to the closing sequence
+    /// A raw string
     ///
     /// The subtle part is the closing bracket that turns out not to start one.
     /// It belongs to the body, and the scan carries on from the byte after it,
     /// or `r"(())"` and `r"-())-"` never find their close
     /// (r-lib/tree-sitter-r#162).
-    fn consume_raw_string_content(
+    fn consume_raw_string(
         &mut self,
         quote: u8,
         hyphens: u8,
         bracket: RawStringBracket,
-    ) -> bool {
-        while let Some(byte) = self.current_byte() {
-            if self.at_raw_string_close(quote, hyphens, bracket) {
-                return true;
-            }
+    ) -> RSyntaxKind {
+        // `r`, the quote, the hyphens, and the bracket
+        let open_length = 3 + usize::from(hyphens);
+        // The bracket, the hyphens, and the quote
+        let close_length = 2 + usize::from(hyphens);
+
+        let open = TextRange::at(self.text_position(), TextSize::from(open_length as u32));
+        self.advance(open_length);
+
+        while !self.at_raw_string_close(quote, hyphens, bracket) {
+            let Some(byte) = self.current_byte() else {
+                let eof = TextRange::empty(self.text_position());
+                self.push_diagnostic(unterminated_string(open, eof));
+                return ERROR_TOKEN;
+            };
             self.advance_byte_or_char(byte);
         }
 
-        // Unterminated string
-        false
+        self.advance(close_length);
+        R_RAW_STRING_LITERAL
     }
 
     /// Whether a whole closing sequence — the bracket, the hyphens, and the

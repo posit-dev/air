@@ -57,6 +57,22 @@ _foo_
 `\`
 ```
 
+## Invalid escape in backticks [error]
+
+```r
+`\q`
+```
+
+## Unicode escape in backticks [error]
+
+```r
+`\u0041`
+```
+
+```r
+`\x41\u0041`
+```
+
 ## Dots
 
 ```r

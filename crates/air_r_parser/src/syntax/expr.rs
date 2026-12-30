@@ -78,8 +78,10 @@ pub(crate) fn parse_expression(
         | T![na_complex]
         | T![na_character]) => parse_literal_expression(p, kind, R_NA_EXPRESSION),
         // Every ERROR_TOKEN already carries a lexer diagnostic, from
-        // `unexpected_character()`, `unterminated_string()`, or
-        // `unterminated_backtick_identifier()`
+        // `unexpected_character()`, `unterminated_string()`,
+        // `unterminated_backtick_identifier()`, `invalid_escape()`,
+        // `mixed_byte_and_unicode_escapes()`, or
+        // `unicode_escape_in_identifier()`
         ERROR_TOKEN => parse_literal_expression(p, ERROR_TOKEN, R_BOGUS_EXPRESSION),
         kind @ (R_SINGLE_QUOTED_STRING_LITERAL
         | R_DOUBLE_QUOTED_STRING_LITERAL

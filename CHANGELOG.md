@@ -23,6 +23,9 @@
 
 - `testthat/_snaps/` has been added to `default-exclude`s.
 
+- Air now reports invalid escapes in strings and backtick-quoted names as syntax
+  errors, like `"\q"`, `"\0"`, and `"\u0041\x41"`.
+
 - Fixed a number of language server issues with `line-ending`:
 
   - Explicit `line-ending = "crlf"` no longer inserts extra newlines into

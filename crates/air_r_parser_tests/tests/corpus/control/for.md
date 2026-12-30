@@ -56,6 +56,19 @@ for (..1 in 1:2) print(get("..1"))
 for (1 in x) y
 ```
 
+## A `for` variable with an invalid escape [error]
+
+```r
+for (`\q` in x) y
+for ("\q" in x) y
+```
+
+## A `for` variable with an unexpected character [error]
+
+```r
+for (€i in x) 1
+```
+
 ## A `for` with no variable [error]
 
 ```r

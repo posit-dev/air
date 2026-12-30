@@ -1,6 +1,10 @@
 #[macro_use]
 mod generated;
 pub mod argument_ext;
+mod decode;
+mod escape;
+pub mod identifier_ext;
+mod inner_text;
 pub mod string_ext;
 mod syntax_node;
 
@@ -12,6 +16,13 @@ pub use biome_rowan::TokenAtOffset;
 pub use biome_rowan::TokenText;
 pub use biome_rowan::TriviaPieceKind;
 pub use biome_rowan::WalkEvent;
+pub use decode::RDecodedBytes;
+pub use escape::REscape;
+pub use escape::REscapeError;
+pub use escape::REscapeErrorKind;
+pub use escape::REscapeKind;
+pub use escape::REscapes;
+pub use inner_text::RInnerText;
 pub use syntax_node::*;
 
 use biome_rowan::RawSyntaxKind;

@@ -304,6 +304,103 @@ test.R:1:1 parse ━━━━━━━━━━━━━━━━━━━━━
       │
 ```
 
+## Invalid escape in backticks [error]
+
+```r
+`\q`
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..4 "`\\q`" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@4..5 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unrecognized escape.
+
+  > 1 │ `\q`
+      │  ^^
+    2 │
+```
+
+## Unicode escape in backticks [error]
+
+```r
+`\u0041`
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..8 "`\\u0041`" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@8..9 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:2 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unicode escapes are not allowed in identifiers.
+
+  > 1 │ `\u0041`
+      │  ^^^^^^
+    2 │
+```
+
+```r
+`\x41\u0041`
+```
+
+```cst
+RRoot {
+    bom_token: missing (optional),
+    statements: RStatementList [
+        RExpressionStatement {
+            expression: RBogusExpression {
+                items: [
+                    ERROR_TOKEN@0..12 "`\\x41\\u0041`" [] [],
+                ],
+            },
+            semicolon_token: missing (optional),
+        },
+    ],
+    eof_token: EOF@12..13 "" [Newline("\n")] [],
+}
+```
+
+```diagnostics
+test.R:1:6 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unicode escapes are not allowed in identifiers.
+
+  > 1 │ `\x41\u0041`
+      │      ^^^^^^
+    2 │
+```
+
 ## Dots
 
 ```r

@@ -66,6 +66,47 @@ fn a_trailing_escape_does_not_run_past_the_end() {
 }
 
 #[test]
+fn invalid_escapes_are_error_tokens() {
+    assert_lex_err!(r#""\q""#, ERROR_TOKEN: 4 => "Unrecognized escape");
+    assert_lex_err!(r"'\0'", ERROR_TOKEN: 4 => "Nul characters are not allowed");
+}
+
+#[test]
+fn mixed_escapes_are_error_tokens() {
+    for source in [r#""\x41\u0041""#, r#""\u0041\n\101""#] {
+        check_lex(
+            source,
+            &[(ERROR_TOKEN, source.len() as u32)],
+            &["Can't mix byte and Unicode escapes"],
+        );
+    }
+
+    assert_lex!(r#""\n\x41\101""#, R_DOUBLE_QUOTED_STRING_LITERAL: 12);
+    assert_lex!(r#""\n\u0041\U41""#, R_DOUBLE_QUOTED_STRING_LITERAL: 14);
+}
+
+#[test]
+fn only_the_first_invalid_escape_is_reported() {
+    assert_lex_err!(r#""\q \w""#, ERROR_TOKEN: 7 => "Unrecognized escape");
+}
+
+#[test]
+fn an_escaped_quote_after_an_invalid_escape_does_not_close_the_string() {
+    assert_lex_err!(
+        r#""\q\"a" b"#,
+        ERROR_TOKEN: 7,
+        WHITESPACE: 1,
+        IDENT: 1
+        => "Unrecognized escape"
+    );
+}
+
+#[test]
+fn an_invalid_escape_in_an_unterminated_string_is_not_reported() {
+    assert_lex_err!(r#""\q"#, ERROR_TOKEN: 3 => "Unterminated string");
+}
+
+#[test]
 fn in_context() {
     assert_lex!(
         "x <- \"a\"",

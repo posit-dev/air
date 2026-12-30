@@ -1,6 +1,8 @@
 //! Constructors for every diagnostic the parser emits
 
-use crate::parser::RParser;
+use std::borrow::Cow;
+
+use air_r_syntax::REscapeError;
 use air_r_syntax::RSyntaxKind;
 use air_r_syntax::T;
 use biome_parser::EOF_STR;
@@ -9,7 +11,9 @@ use biome_parser::diagnostic::ParseDiagnostic;
 use biome_parser::token_source::TokenSource;
 use biome_rowan::TextLen;
 use biome_rowan::TextRange;
-use std::borrow::Cow;
+use biome_rowan::TextSize;
+
+use crate::parser::RParser;
 
 /// A backtick-quoted name that runs to the end of the file
 pub(crate) fn unterminated_backtick_identifier(open: TextRange, eof: TextRange) -> ParseDiagnostic {
@@ -52,6 +56,31 @@ pub(crate) fn unterminated_string(open: TextRange, eof: TextRange) -> ParseDiagn
         eof,
         "Reached the end of the file looking for a closing delimiter.",
     )
+}
+
+/// An invalid escape, like `"\q"`
+///
+/// `offset` is where the text starts in the file, since the escape error range
+/// is only relative to the string/identifier text
+pub(crate) fn invalid_escape(error: REscapeError, offset: TextSize) -> ParseDiagnostic {
+    ParseDiagnostic::new(format!("{error}."), error.range() + offset)
+}
+
+/// A string with multiple kinds of escapes, as in `"\u0041\x41"`, which R
+/// doesn't allow
+///
+/// Not reported by `REscapeError` because on their own each escape is valid. The
+/// lexer is in charge of tracking which types have been seen so far for a given
+/// string.
+pub(crate) fn mixed_byte_and_unicode_escapes(range: TextRange) -> ParseDiagnostic {
+    ParseDiagnostic::new("Can't mix byte and Unicode escapes in one string.", range)
+}
+
+/// A Unicode escape in an identifier, as in `` `\u0041` ``
+///
+/// R allows Unicode escapes in strings but not identifiers
+pub(crate) fn unicode_escape_in_identifier(range: TextRange) -> ParseDiagnostic {
+    ParseDiagnostic::new("Unicode escapes are not allowed in identifiers.", range)
 }
 
 /// An unterminated `(`, `[`, `[[`, or `{`
