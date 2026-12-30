@@ -53,6 +53,21 @@ function(a, 1 = 2, b) x
 function(= 1) x
 ```
 
+## A parameter with an invalid escape [error]
+
+```r
+function(`\q`) x
+function(`\q` = 1) x
+function(a, `\q`, b) x
+function("\q") x
+```
+
+## A parameter with an unexpected character [error]
+
+```r
+function(€a) 1
+```
+
 ## A missing comma between parameters [error]
 
 A name is a single token, so the token after one may well be another parameter.
