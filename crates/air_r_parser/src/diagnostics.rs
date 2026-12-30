@@ -1,6 +1,7 @@
 //! Constructors for every diagnostic the parser emits
 
-use crate::parser::RParser;
+use std::borrow::Cow;
+
 use air_r_syntax::REscapeError;
 use air_r_syntax::RSyntaxKind;
 use air_r_syntax::T;
@@ -11,7 +12,8 @@ use biome_parser::token_source::TokenSource;
 use biome_rowan::TextLen;
 use biome_rowan::TextRange;
 use biome_rowan::TextSize;
-use std::borrow::Cow;
+
+use crate::parser::RParser;
 
 /// A backtick-quoted name that runs to the end of the file
 pub(crate) fn unterminated_backtick_identifier(open: TextRange, eof: TextRange) -> ParseDiagnostic {

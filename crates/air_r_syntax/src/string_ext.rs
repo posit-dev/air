@@ -1,12 +1,13 @@
+use biome_rowan::SyntaxResult;
+use biome_rowan::TextRange;
+use biome_rowan::TextSize;
+
 use crate::RInnerText;
 use crate::RStringValue;
 use crate::RSyntaxKind::R_DOUBLE_QUOTED_STRING_LITERAL;
 use crate::RSyntaxKind::R_RAW_STRING_LITERAL;
 use crate::RSyntaxKind::R_SINGLE_QUOTED_STRING_LITERAL;
 use crate::decode::DecodeStrategy;
-use biome_rowan::SyntaxResult;
-use biome_rowan::TextRange;
-use biome_rowan::TextSize;
 
 impl RStringValue {
     /// The text between the delimiters

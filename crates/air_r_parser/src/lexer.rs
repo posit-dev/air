@@ -1,16 +1,6 @@
 #[cfg(test)]
 mod tests;
 
-use crate::diagnostics::invalid_escape;
-use crate::diagnostics::mixed_byte_and_unicode_escapes;
-use crate::diagnostics::unexpected_character;
-use crate::diagnostics::unicode_escape_in_identifier;
-use crate::diagnostics::unterminated_backtick_identifier;
-use crate::diagnostics::unterminated_exponent;
-use crate::diagnostics::unterminated_hexadecimal;
-use crate::diagnostics::unterminated_hexadecimal_binary_exponent;
-use crate::diagnostics::unterminated_special;
-use crate::diagnostics::unterminated_string;
 use air_r_syntax::REscapeKind;
 use air_r_syntax::REscapes;
 use air_r_syntax::RSyntaxKind;
@@ -28,6 +18,17 @@ use biome_rowan::TextRange;
 use biome_rowan::TextSize;
 use unicode_ident::is_xid_continue;
 use unicode_ident::is_xid_start;
+
+use crate::diagnostics::invalid_escape;
+use crate::diagnostics::mixed_byte_and_unicode_escapes;
+use crate::diagnostics::unexpected_character;
+use crate::diagnostics::unicode_escape_in_identifier;
+use crate::diagnostics::unterminated_backtick_identifier;
+use crate::diagnostics::unterminated_exponent;
+use crate::diagnostics::unterminated_hexadecimal;
+use crate::diagnostics::unterminated_hexadecimal_binary_exponent;
+use crate::diagnostics::unterminated_special;
+use crate::diagnostics::unterminated_string;
 
 /// Lex context for R
 ///
@@ -872,6 +873,8 @@ impl<'src> RLexer<'src> {
         delimiter.kind()
     }
 
+    /// A raw string
+    ///
     /// The subtle part is the closing bracket that turns out not to start one.
     /// It belongs to the body, and the scan carries on from the byte after it,
     /// or `r"(())"` and `r"-())-"` never find their close
